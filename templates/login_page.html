@@ -1,0 +1,875 @@
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Title</title>#}
+{#</head>#}
+{#<body>#}
+{#<form action="/myapp/login_post/" method="post">#}
+{#<h1>Login Page</h1>#}
+{#<label>Username</label><br><br>#}
+{#<input type="text" name="uname"><br><br>#}
+{#<label>Password</label><br><br>#}
+{#<input type="password" name="pwrd"><br><br>#}
+{#<button type="submit">Submit</button>#}
+{#</form>#}
+{#<a href="/myapp/user_register/">Users Register Here</a><br><br>#}
+{#<a href="/myapp/agent_register/">Agents Register Here</a><br><br>#}
+{#</body>#}
+{#</html>#}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In — WildscanAi</title>
+
+    <!-- Google Fonts: Instrument Serif & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            /* 60 / 30 / 10 Color System */
+            --canvas: #E9E8DC;
+            --canvas-elevated: #F3F2E9;
+            --canvas-border: rgba(16, 27, 25, 0.11);
+            --ink: #101B19;
+            --ink-muted: rgba(16, 27, 25, 0.62);
+            --ink-soft: rgba(16, 27, 25, 0.06);
+            --accent: #B7C99B;
+            --accent-glow: rgba(183, 201, 155, 0.35);
+
+            /* Motion Curves */
+            --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--canvas);
+            color: var(--ink);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 28px 20px;
+            position: relative;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Subtle Editorial Paper Grain */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.35;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+        }
+
+        /* Organic Ambient Light Pockets */
+        .ambient-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .ambient-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.55;
+            animation: organicDrift 18s ease-in-out infinite alternate;
+        }
+
+        .orb-1 {
+            width: 480px;
+            height: 480px;
+            background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+            top: -140px;
+            right: -100px;
+        }
+
+        .orb-2 {
+            width: 420px;
+            height: 420px;
+            background: radial-gradient(circle, rgba(16, 27, 25, 0.08) 0%, transparent 72%);
+            bottom: -140px;
+            left: -80px;
+            animation-delay: -7s;
+            animation-duration: 22s;
+        }
+
+        @keyframes organicDrift {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(28px, -22px) scale(1.06); }
+            100% { transform: translate(-24px, 26px) scale(0.96); }
+        }
+
+        /* Django Messages Toast Stack */
+        .toast-stack {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 380px;
+            width: calc(100% - 48px);
+        }
+
+        .toast {
+            background: var(--ink);
+            color: var(--canvas);
+            padding: 14px 16px;
+            border-radius: 14px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            box-shadow: 0 18px 40px -12px rgba(16, 27, 25, 0.35);
+            border: 1px solid rgba(183, 201, 155, 0.25);
+            animation: toastIn 0.55s var(--ease-out-expo) forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .toast.removing {
+            animation: toastOut 0.35s var(--ease-out-expo) forwards;
+        }
+
+        .toast-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: rgba(183, 201, 155, 0.16);
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .toast-body {
+            flex: 1;
+            font-size: 0.875rem;
+            line-height: 1.45;
+            padding-top: 2px;
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: rgba(233, 232, 220, 0.55);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 6px;
+            transition: color 0.2s, background 0.2s;
+        }
+
+        .toast-close:hover {
+            color: var(--canvas);
+            background: rgba(233, 232, 220, 0.1);
+        }
+
+        .toast-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 2px;
+            background: var(--accent);
+            width: 100%;
+            transform-origin: left;
+            animation: shrinkBar 5.5s linear forwards;
+        }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(-16px) scale(0.96); filter: blur(6px); }
+            to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+
+        @keyframes toastOut {
+            to { opacity: 0; transform: translateX(24px) scale(0.96); }
+        }
+
+        @keyframes shrinkBar {
+            from { transform: scaleX(1); }
+            to { transform: scaleX(0); }
+        }
+
+        /* Centered Boxed Shell: 65% Image Left / 35% Login Right */
+         /* Centered Boxed Shell: 64% Image Left / 36% Login Right */
+        .auth-shell {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 1240px;
+            background: var(--canvas-elevated);
+            border: 1px solid var(--canvas-border);
+            border-radius: 22px;
+            padding: 6px;
+            display: grid;
+            grid-template-columns: minmax(0, 64%) minmax(340px, 36%);
+            align-items: center;
+            box-shadow:
+                0 30px 70px -24px rgba(16, 27, 25, 0.14),
+                0 4px 16px -4px rgba(16, 27, 25, 0.05);
+            animation: shellReveal 0.85s var(--ease-out-expo) both;
+        }
+
+        /* Left Visual Photo Panel (Locked to Column Width, Exact 4:3 Ratio) */
+        .visual-panel {
+            background: var(--ink);
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            min-width: 0;
+            aspect-ratio: 4 / 3;
+        }
+
+        .hero-photo {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center center;
+            display: block;
+        }
+
+        /* Right Compact Form Surface (36% Share) */
+        .form-panel {
+            padding: 20px 26px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            --mx: 50%;
+            --my: 50%;
+        }
+        /* Cursor-Tracking Sage Spotlight */
+        .form-panel::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(
+                380px circle at var(--mx) var(--my),
+                rgba(183, 201, 155, 0.24),
+                transparent 65%
+            );
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+
+        .form-panel:hover::before {
+            opacity: 1;
+        }
+
+        .form-content {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+        }
+
+        /* Staggered Blur-to-Sharp Entrance */
+        .reveal {
+            opacity: 0;
+            animation: blurReveal 0.75s var(--ease-out-expo) forwards;
+            animation-delay: var(--d, 0.1s);
+        }
+
+        @keyframes blurReveal {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+                filter: blur(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+                filter: blur(0);
+            }
+        }
+
+        /* Brand Header inside Login Panel */
+        .brand-mark {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .brand-emblem {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--ink);
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.5s var(--ease-spring), background 0.3s, color 0.3s;
+        }
+
+        .brand-mark:hover .brand-emblem {
+            transform: rotate(-8deg) scale(1.06);
+            background: var(--accent);
+            color: var(--ink);
+        }
+
+        .brand-name {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 1.5rem;
+            color: var(--ink);
+            letter-spacing: 0.01em;
+        }
+
+        .brand-name span {
+            font-style: italic;
+            color: #4D6238;
+        }
+
+        .form-header {
+            margin-bottom: 24px;
+        }
+
+        .eyebrow {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .form-header h1 {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-weight: 400;
+            font-size: 2.5rem;
+            line-height: 1.05;
+            color: var(--ink);
+            margin-bottom: 6px;
+        }
+
+        .form-header p {
+            font-size: 0.87rem;
+            color: var(--ink-muted);
+            line-height: 1.5;
+        }
+
+        /* Form Fields */
+        .field-group {
+            margin-bottom: 18px;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            color: var(--ink);
+            margin-bottom: 7px;
+        }
+
+        .input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+            background: var(--canvas);
+            border: 1.5px solid var(--canvas-border);
+            border-radius: 13px;
+            padding: 4px 5px;
+            transition: border-color 0.25s ease, box-shadow 0.3s ease, background-color 0.25s ease, transform 0.25s var(--ease-out-expo);
+        }
+
+        .input-wrap:hover {
+            border-color: rgba(16, 27, 25, 0.24);
+        }
+
+        .input-wrap:focus-within {
+            background: #F8F8F2;
+            border-color: var(--ink);
+            box-shadow: 0 0 0 4px var(--accent-glow);
+            transform: translateY(-1px);
+        }
+
+        .input-icon-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            background: rgba(16, 27, 25, 0.05);
+            color: var(--ink-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background 0.3s var(--ease-out-expo), color 0.3s ease, transform 0.35s var(--ease-spring);
+        }
+
+        .input-wrap:focus-within .input-icon-badge {
+            background: var(--accent);
+            color: var(--ink);
+            transform: scale(1.04);
+        }
+
+        .input-wrap input {
+            width: 100%;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 500;
+            color: var(--ink);
+            padding: 9px 11px;
+        }
+
+        .input-wrap input::placeholder {
+            color: rgba(16, 27, 25, 0.38);
+            font-weight: 400;
+        }
+
+        .toggle-pw {
+            background: none;
+            border: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            color: var(--ink-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.2s, color 0.2s, transform 0.25s var(--ease-spring);
+        }
+
+        .toggle-pw:hover {
+            background: var(--ink-soft);
+            color: var(--ink);
+            transform: scale(1.08);
+        }
+
+        /* Liquid Pill Fill Submit Button */
+        .btn-submit {
+            position: relative;
+            width: 100%;
+            margin-top: 6px;
+            padding: 14px 22px;
+            border: none;
+            border-radius: 13px;
+            background: var(--ink);
+            color: var(--canvas);
+            font-family: inherit;
+            font-size: 0.93rem;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            cursor: pointer;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: transform 0.3s var(--ease-spring), box-shadow 0.35s ease, color 0.35s ease;
+            box-shadow: 0 12px 26px -10px rgba(16, 27, 25, 0.45);
+        }
+
+        .btn-submit .liquid-fill {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: var(--accent);
+            transform: translate(-50%, -50%);
+            transition: width 0.55s var(--ease-out-expo), height 0.55s var(--ease-out-expo);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .btn-submit:hover .liquid-fill {
+            width: 850px;
+            height: 850px;
+        }
+
+        .btn-submit:hover {
+            color: var(--ink);
+            transform: translateY(-2px);
+            box-shadow: 0 16px 30px -12px rgba(16, 27, 25, 0.28);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0) scale(0.99);
+        }
+
+        .btn-submit .btn-label,
+        .btn-submit .btn-arrow {
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-submit .btn-arrow {
+            display: inline-flex;
+            transition: transform 0.35s var(--ease-spring);
+        }
+
+        .btn-submit:hover .btn-arrow {
+            transform: translateX(4px);
+        }
+
+        /* Divider */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 24px 0 15px;
+            color: var(--ink-muted);
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--canvas-border);
+        }
+
+        /* Registration Role Cards */
+        .register-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .role-card {
+            text-decoration: none;
+            background: var(--canvas);
+            border: 1px solid var(--canvas-border);
+            border-radius: 13px;
+            padding: 13px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            color: var(--ink);
+            transition: border-color 0.25s ease, transform 0.35s var(--ease-out-expo), box-shadow 0.35s ease, background 0.25s ease;
+        }
+
+        .role-card:hover {
+            background: #F8F8F2;
+            border-color: var(--ink);
+            transform: translateY(-3px);
+            box-shadow: 0 14px 24px -14px rgba(16, 27, 25, 0.18);
+        }
+
+        .role-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .role-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            background: rgba(16, 27, 25, 0.06);
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s ease, transform 0.35s var(--ease-spring);
+        }
+
+        .role-card:hover .role-icon {
+            background: var(--accent);
+            transform: scale(1.08) rotate(-4deg);
+        }
+
+        .role-arrow {
+            color: var(--ink-muted);
+            transition: transform 0.3s var(--ease-spring), color 0.25s ease;
+        }
+
+        .role-card:hover .role-arrow {
+            color: var(--ink);
+            transform: translate(3px, -3px);
+        }
+
+        .role-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--ink);
+            line-height: 1.25;
+        }
+
+        .role-sub {
+            font-size: 0.72rem;
+            color: var(--ink-muted);
+            margin-top: 2px;
+        }
+
+        /* Responsive */
+        @media (max-width: 960px) {
+            .auth-shell {
+                grid-template-columns: 1fr;
+                max-width: 560px;
+            }
+
+            .visual-panel {
+                min-height: 0;
+                aspect-ratio: 4 / 3;
+            }
+
+            .form-panel {
+                padding: 30px 24px 26px;
+            }
+
+            .form-header h1 {
+                font-size: 2.25rem;
+            }
+        }
+
+        @media (max-width: 440px) {
+            .register-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Background Motion -->
+    <div class="ambient-layer" aria-hidden="true">
+        <div class="ambient-orb orb-1"></div>
+        <div class="ambient-orb orb-2"></div>
+    </div>
+
+    <!-- Django Messages Support -->
+    {% if messages %}
+    <div class="toast-stack" id="toastStack">
+        {% for message in messages %}
+        <div class="toast" role="alert">
+            <div class="toast-icon">
+                <i data-lucide="sparkles" width="15" height="15" stroke-width="1.6"></i>
+            </div>
+            <div class="toast-body">{{ message }}</div>
+            <button type="button" class="toast-close" aria-label="Dismiss notification" onclick="dismissToast(this.parentElement)">
+                <i data-lucide="x" width="15" height="15" stroke-width="1.75"></i>
+            </button>
+            <div class="toast-progress"></div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Centered Boxed Auth Layout (65% Image / 35% Form) -->
+    <main class="auth-shell">
+
+        <!-- Left Photo Panel -->
+        <aside class="visual-panel">
+            <img
+                src="{% static 'myapp/images/elephant new.jpg.png' %}"
+                alt="WildscanAi elephant in sunlit forest"
+                class="hero-photo"
+            >
+        </aside>
+
+        <!-- Right Compact Form Panel -->
+        <section class="form-panel" id="formPanel">
+            <div class="form-content">
+
+                <div class="brand-mark reveal" style="--d: 0.06s;">
+                    <div class="brand-emblem">
+                        <i data-lucide="scan-eye" width="18" height="18" stroke-width="1.6"></i>
+                    </div>
+                    <span class="brand-name">Wildscan<span>Ai</span></span>
+                </div>
+
+                <header class="form-header reveal" style="--d: 0.14s;">
+                    <span class="eyebrow">Member Access</span>
+                    <h1>Welcome back</h1>
+                    <p>Sign in with your credentials to continue.</p>
+                </header>
+
+                <form action="/myapp/login_post/" method="post" id="loginForm">
+                    {% csrf_token %}
+
+                    <div class="field-group reveal" style="--d: 0.22s;">
+                        <label class="field-label" for="uname">Username</label>
+                        <div class="input-wrap">
+                            <span class="input-icon-badge">
+                                <i data-lucide="user" width="16" height="16" stroke-width="1.6"></i>
+                            </span>
+                            <input
+                                type="text"
+                                id="uname"
+                                name="uname"
+                                placeholder="Enter your username"
+                                autocomplete="username"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="field-group reveal" style="--d: 0.3s;">
+                        <label class="field-label" for="pwrd">Password</label>
+                        <div class="input-wrap">
+                            <span class="input-icon-badge">
+                                <i data-lucide="lock" width="16" height="16" stroke-width="1.6"></i>
+                            </span>
+                            <input
+                                type="password"
+                                id="pwrd"
+                                name="pwrd"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required
+                            >
+                            <button type="button" class="toggle-pw" id="togglePw" aria-label="Show password">
+                                <i data-lucide="eye" width="16" height="16" stroke-width="1.6"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="reveal" style="--d: 0.38s;">
+                        <button type="submit" class="btn-submit" id="submitBtn">
+                            <span class="liquid-fill" id="liquidFill"></span>
+                            <span class="btn-label">Sign In</span>
+                            <span class="btn-arrow">
+                                <i data-lucide="arrow-right" width="17" height="17" stroke-width="1.75"></i>
+                            </span>
+                        </button>
+                    </div>
+                </form>
+
+                <div class="divider reveal" style="--d: 0.46s;">New to WildscanAi?</div>
+
+                <div class="register-grid reveal" style="--d: 0.54s;">
+                    <a href="/myapp/user_register/" class="role-card">
+                        <div class="role-top">
+                            <span class="role-icon">
+                                <i data-lucide="binoculars" width="16" height="16" stroke-width="1.6"></i>
+                            </span>
+                            <i data-lucide="arrow-up-right" width="15" height="15" stroke-width="1.7" class="role-arrow"></i>
+                        </div>
+                        <div>
+                            <div class="role-title">User Register</div>
+                            <div class="role-sub">Tours & wildlife scan</div>
+                        </div>
+                    </a>
+
+                    <a href="/myapp/agent_register/" class="role-card">
+                        <div class="role-top">
+                            <span class="role-icon">
+                                <i data-lucide="briefcase" width="16" height="16" stroke-width="1.6"></i>
+                            </span>
+                            <i data-lucide="arrow-up-right" width="15" height="15" stroke-width="1.7" class="role-arrow"></i>
+                        </div>
+                        <div>
+                            <div class="role-title">Agent Register</div>
+                            <div class="role-sub">Packages & guides</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Cursor-Tracking Sage Spotlight on Form Panel
+        const formPanel = document.getElementById('formPanel');
+        formPanel.addEventListener('mousemove', (e) => {
+            const rect = formPanel.getBoundingClientRect();
+            formPanel.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+            formPanel.style.setProperty('--my', `${e.clientY - rect.top}px`);
+        });
+
+        // Liquid Fill Coordinates on Submit Button
+        const submitBtn = document.getElementById('submitBtn');
+        const liquidFill = document.getElementById('liquidFill');
+        submitBtn.addEventListener('mouseenter', (e) => {
+            const rect = submitBtn.getBoundingClientRect();
+            liquidFill.style.left = `${e.clientX - rect.left}px`;
+            liquidFill.style.top = `${e.clientY - rect.top}px`;
+        });
+
+        // Password Visibility Toggle
+        const togglePw = document.getElementById('togglePw');
+        const pwInput = document.getElementById('pwrd');
+        togglePw.addEventListener('click', () => {
+            const isHidden = pwInput.type === 'password';
+            pwInput.type = isHidden ? 'text' : 'password';
+            togglePw.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+            togglePw.innerHTML = `<i data-lucide="${isHidden ? 'eye-off' : 'eye'}" width="16" height="16" stroke-width="1.6"></i>`;
+            lucide.createIcons();
+        });
+
+        // Toast Auto-Dismiss
+        function dismissToast(el) {
+            if (!el || el.classList.contains('removing')) return;
+            el.classList.add('removing');
+            setTimeout(() => el.remove(), 350);
+        }
+
+        document.querySelectorAll('.toast').forEach((toast) => {
+            setTimeout(() => dismissToast(toast), 5500);
+        });
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+

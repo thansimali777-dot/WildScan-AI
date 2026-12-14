@@ -1,0 +1,778 @@
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Title</title>#}
+{#</head>#}
+{#<body>#}
+{#<h1>Agent Home Page</h1>#}
+{#<a href="/myapp/agentview_profile/">View Profile</a>#}
+{#<a href="/myapp/guide_register/">Add Guide</a>#}
+{#<a href="/myapp/addtourismpackage/">Add Wildlife Tourism Package</a>#}
+{#<a href="/myapp/viewguides/">View Guides</a>#}
+{#<a href="/myapp/viewpackage/">View Package</a>#}
+{#<a href="/myapp/view_booked_package/">View Bookings</a>#}
+{#<a href="/myapp/addpackage/">Add Package</a>#}
+{#<a href="/myapp/view_popular_places/">popular WildLife places</a>#}
+{#<a href="/myapp/view_user_ratings/">view user ratings</a>#}
+{#<a href="/myapp/agent_view_tour_reports/">view Reports</a>#}
+{#<a href="/myapp/login_page/">Logout</a><br><br>#}
+{#<a href="/myapp/disease_detection_get/">Detect Plant Disease</a>#}
+{#<a href="/myapp/view_result/">View Result</a>#}
+{#<a href="/myapp/login_page/">Logout</a>#}
+{#</body>#}
+{#</html>#}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Home Page | Wildlife Scan AI</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        emeraldBrand: {
+                            50: '#ECFDF5',
+                            100: '#D1FAE5',
+                            200: '#A7F3D0',
+                            300: '#6EE7B7',
+                            400: '#34D399',
+                            500: '#10B981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065F46',
+                            900: '#064E3B',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Keyframes & Smooth Animations */
+        @keyframes spinSlow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulseRingGreen {
+            0% {
+                transform: scale(0.95);
+                opacity: 0.85;
+            }
+            70% {
+                transform: scale(1.24);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1.24);
+                opacity: 0;
+            }
+        }
+
+        @keyframes floatOrganic {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-10px) rotate(4deg);
+            }
+        }
+
+        @keyframes floatOrganicReverse {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+            50% {
+                transform: translateY(8px) rotate(-5deg);
+            }
+        }
+
+        @keyframes fadeSlideUp {
+            0% {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-spin-slow {
+            animation: spinSlow 10s linear infinite;
+        }
+
+        .animate-pulse-ring {
+            animation: pulseRingGreen 2.5s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        }
+
+        .animate-float-slow {
+            animation: floatOrganic 6.5s ease-in-out infinite;
+        }
+
+        .animate-float-reverse {
+            animation: floatOrganicReverse 7.5s ease-in-out infinite;
+        }
+
+        /* Staggered Entrance Utilities */
+        .stagger-1 { animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both; }
+        .stagger-2 { animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both; }
+        .stagger-3 { animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.19s both; }
+        .stagger-4 { animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.26s both; }
+        .stagger-5 { animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.33s both; }
+
+        /* Profile Dropdown Smooth Transition */
+        .profile-dropdown {
+            opacity: 0;
+            transform: translateY(-10px) scale(0.96);
+            pointer-events: none;
+            transition: opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+            transform-origin: top right;
+        }
+
+        .profile-dropdown.is-open {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        /* Emerald Elevated Shadows & Card Hover Physics */
+        .shadow-emerald-soft {
+            box-shadow: 0 12px 32px -6px rgba(4, 120, 87, 0.10), 0 4px 12px -2px rgba(6, 78, 59, 0.04);
+        }
+
+        .card-emerald-hover {
+            transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                        box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+                        border-color 0.32s ease;
+        }
+
+        .card-emerald-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 38px -8px rgba(4, 120, 87, 0.18), 0 8px 16px -4px rgba(16, 185, 129, 0.10);
+            border-color: #10B981;
+        }
+
+        /* Subtle Organic Botanical Dot Matrix */
+        .bg-dot-emerald {
+            background-image: radial-gradient(rgba(16, 185, 129, 0.16) 1.25px, transparent 1.25px);
+            background-size: 24px 24px;
+        }
+    </style>
+</head>
+<body class="bg-[#F4F9F6] text-slate-800 antialiased min-h-screen flex flex-col selection:bg-emeraldBrand-700 selection:text-white">
+
+    <!-- Top Sticky Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-emeraldBrand-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+
+            <!-- Left: Wildlife Scan AI Brand Logo & Agent Portal Badge -->
+            <a href="/myapp/agent_home/" class="flex items-center gap-3.5 group">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emeraldBrand-700 to-emeraldBrand-500 flex items-center justify-center text-white shadow-md shadow-emeraldBrand-700/25 group-hover:scale-105 transition-transform duration-300">
+                    <!-- Wildlife Scan Leaf & Lens Emblem SVG -->
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 3.75H6A2.25 2.25 0 003.75 6v1.5M16.5 3.75H18A2.25 2.25 0 0120.25 6v1.5m0 9V18A2.25 2.25 0 0118 20.25h-1.5m-9 0H6A2.25 2.25 0 013.75 18v-1.5" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5c3.5 0 5.5-2.5 5.5-6.5-4 0-6.5 2-6.5 5.5 0 .35.03.68.1 1H12z" fill="currentColor" fill-opacity="0.2" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5c-2.5 0-4.5-1.5-4.5-4.5 2.5 0 4.5 1.5 4.5 4.5z" />
+                    </svg>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-2.5">
+                    <span class="font-display font-extrabold text-xl tracking-tight text-emeraldBrand-900">
+                        Wildlife Scan <span class="text-emeraldBrand-600">AI</span>
+                    </span>
+                    <span class="inline-flex items-center w-fit text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emeraldBrand-100 text-emeraldBrand-800 border border-emeraldBrand-200">
+                        Agent Portal
+                    </span>
+                </div>
+            </a>
+
+            <!-- Right: Animated Circular Profile Button + Dropdown Menu -->
+            <div class="relative" id="profileMenuWrapper">
+                <button
+                    type="button"
+                    id="profileMenuButton"
+                    aria-expanded="false"
+                    aria-haspopup="true"
+                    aria-label="Open agent profile menu"
+                    class="group relative w-12 h-12 rounded-full flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-emeraldBrand-500 focus:ring-offset-2 cursor-pointer"
+                >
+                    <!-- Soft Green Expanding Pulse Ring -->
+                    <span class="absolute inset-0 rounded-full border-2 border-emeraldBrand-500/75 animate-pulse-ring"></span>
+                    <!-- Rotating Dashed Emerald Ring -->
+                    <span class="absolute inset-0 rounded-full border-2 border-dashed border-emeraldBrand-500 animate-spin-slow"></span>
+                    <!-- Round Circular Avatar Core -->
+                    <span class="relative w-10 h-10 rounded-full bg-gradient-to-tr from-emeraldBrand-800 via-emeraldBrand-700 to-emeraldBrand-500 text-white flex items-center justify-center shadow-md shadow-emeraldBrand-700/30 group-hover:scale-105 transition-transform duration-300">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                        </svg>
+                    </span>
+                    <!-- Active Status Dot -->
+                    <span class="absolute bottom-0.5 right-0.5 w-3 h-3 rounded-full bg-emeraldBrand-400 ring-2 ring-white"></span>
+                </button>
+
+                <!-- Animated Profile Dropdown Menu -->
+                <div
+                    id="profileDropdownMenu"
+                    role="menu"
+                    aria-orientation="vertical"
+                    aria-labelledby="profileMenuButton"
+                    class="profile-dropdown absolute right-0 mt-3 w-64 rounded-2xl bg-white border border-emeraldBrand-100 shadow-2xl shadow-emeraldBrand-900/15 py-2 z-50"
+                >
+                    <!-- Dropdown Header -->
+                    <div class="px-4 py-3 border-b border-emeraldBrand-50 flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-full bg-emeraldBrand-100 text-emeraldBrand-700 flex items-center justify-center font-display font-bold text-sm flex-shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold text-emeraldBrand-900 truncate">Tourism Agent</p>
+                            <p class="text-xs text-emeraldBrand-600 font-medium">Wildlife Scan AI</p>
+                        </div>
+                    </div>
+
+                    <!-- Profile Links -->
+                    <div class="p-1.5 space-y-1">
+                        <!-- 1. View Profile -->
+                        <a href="/myapp/agentview_profile/" role="menuitem" class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-emeraldBrand-50 hover:text-emeraldBrand-700 transition-colors">
+                            <span class="w-8 h-8 rounded-lg bg-emeraldBrand-50 text-emeraldBrand-600 group-hover:bg-emeraldBrand-700 group-hover:text-white flex items-center justify-center transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                                </svg>
+                            </span>
+                            <span>View Profile</span>
+                        </a>
+
+                        <!-- 2. Edit Profile -->
+                        <a href="/myapp/editagentprofile/" role="menuitem" class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-emeraldBrand-50 hover:text-emeraldBrand-700 transition-colors">
+                            <span class="w-8 h-8 rounded-lg bg-emeraldBrand-50 text-emeraldBrand-600 group-hover:bg-emeraldBrand-700 group-hover:text-white flex items-center justify-center transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
+                                </svg>
+                            </span>
+                            <span>Edit Profile</span>
+                        </a>
+
+                        <!-- 3. Change Password -->
+                        <a href="/myapp/agentchange_password/" role="menuitem" class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-emeraldBrand-50 hover:text-emeraldBrand-700 transition-colors">
+                            <span class="w-8 h-8 rounded-lg bg-emeraldBrand-50 text-emeraldBrand-600 group-hover:bg-emeraldBrand-700 group-hover:text-white flex items-center justify-center transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                                </svg>
+                            </span>
+                            <span>Change Password</span>
+                        </a>
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="my-1 border-t border-slate-100"></div>
+
+                    <!-- 4. Logout (Subtle Red Danger Hover) -->
+                    <div class="p-1.5">
+                        <a href="/myapp/login_page/" role="menuitem" class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-red-50 hover:text-red-600 transition-colors">
+                            <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 group-hover:bg-red-500 group-hover:text-white flex items-center justify-center transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+                                </svg>
+                            </span>
+                            <span>Logout</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- Main Dashboard Content -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+        <!-- Django Flash Messages Block -->
+        {% if messages %}
+        <div class="stagger-1 mb-6 space-y-3" id="djangoMessagesContainer">
+            {% for message in messages %}
+            <div class="flex items-center justify-between gap-4 px-5 py-4 rounded-2xl bg-white border {% if 'error' in message.tags or 'danger' in message.tags %}border-red-200 bg-red-50/40{% else %}border-emeraldBrand-200{% endif %} shadow-emerald-soft text-slate-800">
+                <div class="flex items-center gap-3.5">
+                    {% if 'error' in message.tags or 'danger' in message.tags %}
+                    <span class="w-9 h-9 rounded-full bg-red-100 text-red-600 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                        </svg>
+                    </span>
+                    {% else %}
+                    <span class="w-9 h-9 rounded-full bg-emeraldBrand-100 text-emeraldBrand-700 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </span>
+                    {% endif %}
+                    <p class="text-sm font-medium text-slate-800">{{ message }}</p>
+                </div>
+                <button type="button" onclick="this.parentElement.remove()" aria-label="Dismiss notification" class="p-1.5 rounded-lg text-slate-400 hover:text-emeraldBrand-700 hover:bg-emeraldBrand-50 transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Hero Welcome Banner -->
+        <section class="stagger-1 relative overflow-hidden rounded-3xl bg-white border border-emeraldBrand-100 shadow-emerald-soft p-7 sm:p-10 mb-11 bg-dot-emerald">
+            <!-- Floating Organic Emerald Orbs & Botanical Leaf Accent -->
+            <div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-gradient-to-br from-emeraldBrand-400/20 to-emeraldBrand-100/10 blur-2xl animate-float-slow"></div>
+            <div class="pointer-events-none absolute -bottom-24 -left-20 w-72 h-72 rounded-full bg-emeraldBrand-200/30 blur-2xl animate-float-reverse"></div>
+
+            <!-- Decorative Floating Organic Leaf SVG -->
+            <div class="pointer-events-none hidden lg:flex absolute right-10 top-6 text-emeraldBrand-500/15 animate-float-slow">
+                <svg class="w-28 h-28" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 008 20C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z"/>
+                </svg>
+            </div>
+
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-7">
+                <div class="max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emeraldBrand-50 border border-emeraldBrand-200 text-emeraldBrand-700 text-xs font-bold uppercase tracking-wider mb-4">
+                        <span class="w-2 h-2 rounded-full bg-emeraldBrand-500 animate-ping"></span>
+                        <span>Eco-Tourism Operations Hub</span>
+                    </div>
+                    <h1 class="font-display text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-emeraldBrand-900 tracking-tight leading-tight mb-3">
+                        Agent Home Page
+                    </h1>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                        Welcome to the <span class="font-semibold text-emeraldBrand-900">Wildlife Scan AI</span> Command Center. Curate wildlife sanctuary packages, onboard certified field guides, track traveler bookings, and review expedition feedback.
+                    </p>
+                </div>
+
+                <!-- Quick Action CTA Buttons -->
+                <div class="flex flex-wrap items-center gap-3 flex-shrink-0">
+                    <a
+                        href="/myapp/addtourismpackage/"
+                        class="inline-flex items-center gap-2.5 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-emeraldBrand-700 to-emeraldBrand-600 hover:from-emeraldBrand-800 hover:to-emeraldBrand-700 text-white text-sm font-bold shadow-lg shadow-emeraldBrand-700/25 hover:shadow-xl hover:shadow-emeraldBrand-700/35 transform hover:-translate-y-0.5 transition-all duration-200"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                        </svg>
+                        <span>New Wildlife Package</span>
+                    </a>
+
+                    <a
+                        href="/myapp/view_booked_package/"
+                        class="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-emeraldBrand-50 hover:bg-emeraldBrand-100 text-emeraldBrand-800 border border-emeraldBrand-200 text-sm font-bold transition-all duration-200 hover:-translate-y-0.5"
+                    >
+                        <svg class="w-4 h-4 text-emeraldBrand-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+                        </svg>
+                        <span>View Bookings</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 1: Packages & Places (4 Cards) -->
+        <section class="stagger-2 mb-11">
+            <div class="flex items-center justify-between mb-5 px-1">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-emeraldBrand-100 text-emeraldBrand-700 flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z" />
+                        </svg>
+                    </span>
+                    <div>
+                        <h2 class="font-display text-xl font-bold text-emeraldBrand-900">Packages &amp; Places</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">Create and explore wildlife tourism packages and sanctuaries</p>
+                    </div>
+                </div>
+                <span class="hidden sm:inline-flex items-center px-3 py-1 rounded-full bg-white border border-emeraldBrand-200 text-emeraldBrand-700 text-xs font-bold">
+                    4 Modules
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- 1. Add Wildlife Tourism Package -->
+                <a href="/myapp/addtourismpackage/" class="group relative bg-white rounded-3xl p-6 border border-emeraldBrand-100 shadow-emerald-soft card-emerald-hover flex flex-col justify-between overflow-hidden">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-emeraldBrand-50 rounded-bl-full -mr-4 -mt-4 transition-transform duration-300 group-hover:scale-110"></div>
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-emeraldBrand-50 group-hover:bg-emeraldBrand-700 text-emeraldBrand-700 group-hover:text-white flex items-center justify-center mb-5 transition-colors duration-300 shadow-xs">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v6m3-3H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <h3 class="font-display text-lg font-bold text-emeraldBrand-900 group-hover:text-emeraldBrand-700 transition-colors mb-2 leading-snug">
+                            Add Wildlife Tourism Package
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed mb-6">
+                            Launch curated eco-safari itineraries with sanctuary routes, pricing, and durations.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-3.5 border-t border-emeraldBrand-50 text-xs sm:text-sm font-bold text-emeraldBrand-700">
+                        <span>Create Tourism</span>
+                        <span class="w-7 h-7 rounded-full bg-emeraldBrand-50 group-hover:bg-emeraldBrand-700 group-hover:text-white flex items-center justify-center transition-colors">
+                            <svg class="w-3.5 h-3.5 transform group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                            </svg>
+                        </span>
+                    </div>
+                </a>
+
+                <!-- 2. Add Package -->
+                <a href="/myapp/addpackage/" class="group relative bg-white rounded-3xl p-6 border border-emeraldBrand-100 shadow-emerald-soft card-emerald-hover flex flex-col justify-between overflow-hidden">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-emeraldBrand-50 rounded-bl-full -mr-4 -mt-4 transition-transform duration-300 group-hover:scale-110"></div>
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-emeraldBrand-50 group-hover:bg-emeraldBrand-700 text-emeraldBrand-700 group-hover:text-white flex items-center justify-center mb-5 transition-colors duration-300 shadow-xs">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
+                            </svg>
+                        </div>
+                        <h3 class="font-display text-lg font-bold text-emeraldBrand-900 group-hover:text-emeraldBrand-700 transition-colors mb-2 leading-snug">
+                            Add Package
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed mb-6">
+                            Configure standard tour packages, custom group tiers, and expedition schedules.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-3.5 border-t border-emeraldBrand-50 text-xs sm:text-sm font-bold text-emeraldBrand-700">
+                        <span>Add Package</span>
+                        <span class="w-7 h-7 rounded-full bg-emeraldBrand-50 group-hover:bg-emeraldBrand-700 group-hover:text-white flex items-center justify-center transition-colors">
+                            <svg class="w-3.5 h-3.5 transform group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                            </svg>
+                        </span>
+                    </div>
+                </a>
+
+                <!-- 3. View Package -->
+                <a href="/myapp/viewpackage/" class="group relative bg-white rounded-3xl p-6 border border-emeraldBrand-100 shadow-emerald-soft card-emerald-hover flex flex-col justify-between overflow-hidden">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-emeraldBrand-50 rounded-bl-full -mr-4 -mt-4 transition-transform duration-300 group-hover:scale-110"></div>
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-emeraldBrand-50 group-hover:bg-emeraldBrand-700 text-emeraldBrand-700 group-hover:text-white flex items-center justify-center mb-5 transition-colors duration-300 shadow-xs">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+                            </svg>
+                        </div>
+                        <h3 class="font-display text-lg font-bold text-emeraldBrand-900 group-hover:text-emeraldBrand-700 transition-colors mb-2 leading-snug">
+                            View Package
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed mb-6">
+                            Browse, update, and manage all active wildlife tourism packages in your catalog.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-3.5 border-t border-emeraldBrand-50 text-xs sm:text-sm font-bold text-emeraldBrand-700">
+                        <span>Browse Catalog</span>
+                        <span class="w-7 h-7 rounded-full bg-emeraldBrand-50 group-hover:bg-emeraldBrand-700 group-hover:text-white flex items-center justify-center transition-colors">
+                            <svg class="w-3.5 h-3.5 transform group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                            </svg>
+                        </span>
+                    </div>
+                </a>
+
+                <!-- 4. Popular Wildlife Places -->
+                <a href="/myapp/view_popular_places/" class="group relative bg-white rounded-3xl p-6 border border-emeraldBrand-100 shadow-emerald-soft card-emerald-hover flex flex-col justify-between overflow-hidden">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-emeraldBrand-50 rounded-bl-full -mr-4 -mt-4 transition-transform duration-300 group-hover:scale-110"></div>
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-emeraldBrand-50 group-hover:bg-emeraldBrand-700 text-emeraldBrand-700 group-hover:text-white flex items-center justify-center mb-5 transition-colors duration-300 shadow-xs">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                            </svg>
+                        </div>
+                        <h3 class="font-display text-lg font-bold text-emeraldBrand-900 group-hover:text-emeraldBrand-700 transition-colors mb-2 leading-snug">
+                            Popular Wildlife Places
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed mb-6">
+                            Explore top-rated national parks, tiger reserves, and biodiversity hotspots.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-3.5 border-t border-emeraldBrand-50 text-xs sm:text-sm font-bold text-emeraldBrand-700">
+                        <span>Explore Places</span>
+                        <span class="w-7 h-7 rounded-full bg-emeraldBrand-50 group-hover:bg-emeraldBrand-700 group-hover:text-white flex items-center justify-center transition-colors">
+                            <svg class="w-3.5 h-3.5 transform group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                            </svg>
+                        </span>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- SECTION 2: Guides & Bookings (3 Cards) -->
+        <section class="stagger-3 mb-11">
+            <div class="flex items-center justify-between mb-5 px-1">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-emeraldBrand-100 text-emeraldBrand-700 flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" />
+                        </svg>
+                    </span>
+                    <div>
+                        <h2 class="font-display text-xl font-bold text-emeraldBrand-900">Guides &amp; Bookings</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">Register field guides, manage rosters, and oversee traveler reservations</p>
+                    </div>
+                </div>
+                <span class="hidden sm:inline-flex items-center px-3 py-1 rounded-full bg-white border border-emeraldBrand-200 text-emeraldBrand-700 text-xs font-bold">
+                    3 Modules
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- 5. Add Guide -->
+                <a href="/myapp/guide_register/" class="group relative bg-white rounded-3xl p-7 border border-emeraldBrand-100 shadow-emerald-soft card-emerald-hover flex flex-col justify-between overflow-hidden">
+                    <div class="absolute top-0 right-0 w-28 h-28 bg-emeraldBrand-50 rounded-bl-full -mr-5 -mt-5 transition-transform duration-300 group-hover:scale-110"></div>
+                    <div>
+                        <div class="w-13 h-13 w-12 h-12 rounded-2xl bg-emeraldBrand-50 group-hover:bg-emeraldBrand-700 text-emeraldBrand-700 group-hover:text-white flex items-center justify-center mb-5 transition-colors duration-300 shadow-xs">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM4 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 0110.374 21c-2.331 0-4.512-.645-6.374-1.766z" />
+                            </svg>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-emeraldBrand-900 group-hover:text-emeraldBrand-700 transition-colors mb-2">
+                            Add Guide
+                        </h3>
+                        <p class="text-sm text-slate-500 leading-relaxed mb-6">
+                            Onboard new certified wildlife guides with credentials, contact details, and base sanctuary.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 border-t border-emeraldBrand-50 text-sm font-bold text-emeraldBrand-700">
+                        <span>Register Guide</span>
+                        <span class="w-8 h-8 rounded-full bg-emeraldBrand-50 group-hover:bg-emeraldBrand-700 group-hover:text-white flex items-center justify-center transition-colors">
+                            <svg class="w-4 h-4 transform group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                            </svg>
+                        </span>
+                    </div>
+                </a>
+
+                <!-- 6. View Guides -->
+                <a href="/myapp/viewguides/" class="group relative bg-white rounded-3xl p-7 border border-emeraldBrand-100 shadow-emerald-soft card-emerald-hover flex flex-col justify-between overflow-hidden">
+                    <div class="absolute top-0 right-0 w-28 h-28 bg-emeraldBrand-50 rounded-bl-full -mr-5 -mt-5 transition-transform duration-300 group-hover:scale-110"></div>
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-emeraldBrand-50 group-hover:bg-emeraldBrand-700 text-emeraldBrand-700 group-hover:text-white flex items-center justify-center mb-5 transition-colors duration-300 shadow-xs">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+                            </svg>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-emeraldBrand-900 group-hover:text-emeraldBrand-700 transition-colors mb-2">
+                            View Guides
+                        </h3>
+                        <p class="text-sm text-slate-500 leading-relaxed mb-6">
+                            Inspect your active guide roster, availability, and package assignment status.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 border-t border-emeraldBrand-50 text-sm font-bold text-emeraldBrand-700">
+                        <span>Manage Roster</span>
+                        <span class="w-8 h-8 rounded-full bg-emeraldBrand-50 group-hover:bg-emeraldBrand-700 group-hover:text-white flex items-center justify-center transition-colors">
+                            <svg class="w-4 h-4 transform group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                            </svg>
+                        </span>
+                    </div>
+                </a>
+
+                <!-- 7. View Bookings -->
+                <a href="/myapp/view_booked_package/" class="group relative bg-white rounded-3xl p-7 border border-emeraldBrand-100 shadow-emerald-soft card-emerald-hover flex flex-col justify-between overflow-hidden">
+                    <div class="absolute top-0 right-0 w-28 h-28 bg-emeraldBrand-50 rounded-bl-full -mr-5 -mt-5 transition-transform duration-300 group-hover:scale-110"></div>
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-emeraldBrand-50 group-hover:bg-emeraldBrand-700 text-emeraldBrand-700 group-hover:text-white flex items-center justify-center mb-5 transition-colors duration-300 shadow-xs">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 010 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 010-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375z" />
+                            </svg>
+                        </div>
+                        <h3 class="font-display text-xl font-bold text-emeraldBrand-900 group-hover:text-emeraldBrand-700 transition-colors mb-2">
+                            View Bookings
+                        </h3>
+                        <p class="text-sm text-slate-500 leading-relaxed mb-6">
+                            Track traveler package reservations, travel dates, and guide dispatch allocations.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 border-t border-emeraldBrand-50 text-sm font-bold text-emeraldBrand-700">
+                        <span>Open Bookings</span>
+                        <span class="w-8 h-8 rounded-full bg-emeraldBrand-50 group-hover:bg-emeraldBrand-700 group-hover:text-white flex items-center justify-center transition-colors">
+                            <svg class="w-4 h-4 transform group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                            </svg>
+                        </span>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- SECTION 3: Reports & Feedback (2 Cards) -->
+        <section class="stagger-4">
+            <div class="flex items-center justify-between mb-5 px-1">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-emeraldBrand-100 text-emeraldBrand-700 flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+                        </svg>
+                    </span>
+                    <div>
+                        <h2 class="font-display text-xl font-bold text-emeraldBrand-900">Reports &amp; Feedback</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">Audit post-expedition guide reports and traveler satisfaction ratings</p>
+                    </div>
+                </div>
+                <span class="hidden sm:inline-flex items-center px-3 py-1 rounded-full bg-white border border-emeraldBrand-200 text-emeraldBrand-700 text-xs font-bold">
+                    2 Modules
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- 8. View Tour Reports -->
+                <a href="/myapp/agent_view_tour_reports/" class="group relative bg-white rounded-3xl p-7 border border-emeraldBrand-100 shadow-emerald-soft card-emerald-hover flex flex-col justify-between overflow-hidden">
+                    <div class="absolute top-0 right-0 w-28 h-28 bg-emeraldBrand-50 rounded-bl-full -mr-5 -mt-5 transition-transform duration-300 group-hover:scale-110"></div>
+                    <div class="flex items-start gap-4 mb-6">
+                        <div class="w-13 h-13 w-12 h-12 rounded-2xl bg-emeraldBrand-50 group-hover:bg-emeraldBrand-700 text-emeraldBrand-700 group-hover:text-white flex items-center justify-center flex-shrink-0 transition-colors duration-300 shadow-xs">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-display text-xl font-bold text-emeraldBrand-900 group-hover:text-emeraldBrand-700 transition-colors mb-1.5">
+                                View Tour Reports
+                            </h3>
+                            <p class="text-sm text-slate-500 leading-relaxed">
+                                Review wildlife sighting logs, trail conditions, and expedition updates submitted by your field guides.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 border-t border-emeraldBrand-50 text-sm font-bold text-emeraldBrand-700">
+                        <span>Inspect Field Reports</span>
+                        <span class="w-8 h-8 rounded-full bg-emeraldBrand-50 group-hover:bg-emeraldBrand-700 group-hover:text-white flex items-center justify-center transition-colors">
+                            <svg class="w-4 h-4 transform group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                            </svg>
+                        </span>
+                    </div>
+                </a>
+
+                <!-- 9. View User Ratings -->
+                <a href="/myapp/view_user_ratings/" class="group relative bg-white rounded-3xl p-7 border border-emeraldBrand-100 shadow-emerald-soft card-emerald-hover flex flex-col justify-between overflow-hidden">
+                    <div class="absolute top-0 right-0 w-28 h-28 bg-emeraldBrand-50 rounded-bl-full -mr-5 -mt-5 transition-transform duration-300 group-hover:scale-110"></div>
+                    <div class="flex items-start gap-4 mb-6">
+                        <div class="w-12 h-12 rounded-2xl bg-emeraldBrand-50 group-hover:bg-emeraldBrand-700 text-emeraldBrand-700 group-hover:text-white flex items-center justify-center flex-shrink-0 transition-colors duration-300 shadow-xs">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-display text-xl font-bold text-emeraldBrand-900 group-hover:text-emeraldBrand-700 transition-colors mb-1.5">
+                                View User Ratings
+                            </h3>
+                            <p class="text-sm text-slate-500 leading-relaxed">
+                                Monitor traveler reviews, package ratings, and service quality feedback across completed tours.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 border-t border-emeraldBrand-50 text-sm font-bold text-emeraldBrand-700">
+                        <span>View Traveler Ratings</span>
+                        <span class="w-8 h-8 rounded-full bg-emeraldBrand-50 group-hover:bg-emeraldBrand-700 group-hover:text-white flex items-center justify-center transition-colors">
+                            <svg class="w-4 h-4 transform group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                            </svg>
+                        </span>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Clean Minimal Footer -->
+    <footer class="bg-white border-t border-emeraldBrand-100 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-slate-500">
+            <p class="flex items-center gap-2 font-semibold text-emeraldBrand-900">
+                <span class="w-2 h-2 rounded-full bg-emeraldBrand-500"></span>
+                <span>Wildlife Scan AI &mdash; Agent Portal</span>
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-5">
+                <a href="/myapp/viewpackage/" class="hover:text-emeraldBrand-700 transition-colors">Packages</a>
+                <a href="/myapp/viewguides/" class="hover:text-emeraldBrand-700 transition-colors">Guides</a>
+                <a href="/myapp/view_booked_package/" class="hover:text-emeraldBrand-700 transition-colors">Bookings</a>
+                <a href="/myapp/agent_view_tour_reports/" class="hover:text-emeraldBrand-700 transition-colors">Reports</a>
+                <a href="/myapp/login_page/" class="hover:text-red-600 transition-colors">Logout</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Interactive Dropdown & Outside-Click Handling Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const profileWrapper = document.getElementById('profileMenuWrapper');
+            const profileButton = document.getElementById('profileMenuButton');
+            const profileDropdown = document.getElementById('profileDropdownMenu');
+
+            if (!profileWrapper || !profileButton || !profileDropdown) return;
+
+            const toggleDropdown = (forceState) => {
+                const isOpen = typeof forceState === 'boolean'
+                    ? forceState
+                    : !profileDropdown.classList.contains('is-open');
+
+                profileDropdown.classList.toggle('is-open', isOpen);
+                profileButton.setAttribute('aria-expanded', String(isOpen));
+            };
+
+            // Toggle dropdown on circular profile button click
+            profileButton.addEventListener('click', (event) => {
+                event.stopPropagation();
+                toggleDropdown();
+            });
+
+            // Close dropdown when clicking anywhere outside
+            document.addEventListener('click', (event) => {
+                if (!profileWrapper.contains(event.target)) {
+                    toggleDropdown(false);
+                }
+            });
+
+            // Close dropdown on Escape key press
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && profileDropdown.classList.contains('is-open')) {
+                    toggleDropdown(false);
+                    profileButton.focus();
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

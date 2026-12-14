@@ -1,0 +1,943 @@
+{##}
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Update Guide</title>#}
+{#</head>#}
+{#<body>#}
+{#<h1>Update Guide</h1>#}
+{##}
+{#<form action="/myapp/agent_edit_guide_post/" method="post" enctype="multipart/form-data">#}
+{##}
+{#    <label>Name</label><br><br>#}
+{#    <input type="text" name="name" value="{{ data.name }}"><br><br>#}
+{##}
+{#    <label>Email</label><br><br>#}
+{#    <input type="email" name="email" value="{{ data.email }}"><br><br>#}
+{##}
+{#    <label>Phone Number</label><br><br>#}
+{#    <input type="tel" name="phone" value="{{ data.phone }}"><br><br>#}
+{##}
+{#    <label>Place</label><br><br>#}
+{#    <input type="text" name="place" value="{{ data.place }}"><br><br>#}
+{##}
+{#    <label>Image</label><br><br>#}
+{#    <input type="file" name="image"><br><br>#}
+{##}
+{#    {% if data.photo %}#}
+{#        <img src="{{ data.photo.url }}" width="100">#}
+{#    {% endif %}#}
+{##}
+{#    <button type="submit">Update</button>#}
+{#</form>#}
+{##}
+{#<a href="/login_page/">Login</a>#}
+{#<a href="/myapp/agent_home/">Home Page</a>#}
+{#</body>#}
+{##}
+{#</html>#}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Guide | Wildlife Scan AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-page: #F4F9F6;
+            --bg-surface: #FFFFFF;
+            --emerald-950: #022C22;
+            --emerald-900: #064E3B;
+            --emerald-800: #065F46;
+            --emerald-700: #047857;
+            --emerald-600: #059669;
+            --emerald-500: #10B981;
+            --emerald-200: #A7F3D0;
+            --emerald-100: #D1FAE5;
+            --emerald-50: #ECFDF5;
+            --text-main: #0F172A;
+            --text-muted: #475569;
+            --border-light: #E2E8F0;
+            --shadow-card: 0 22px 50px -16px rgba(6, 78, 59, 0.14);
+            --shadow-hover: 0 12px 28px -6px rgba(5, 150, 105, 0.28);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-page);
+            background-image:
+                radial-gradient(at 12% 12%, rgba(16, 185, 129, 0.1) 0px, transparent 45%),
+                radial-gradient(at 88% 85%, rgba(4, 120, 87, 0.08) 0px, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Animations */
+        @keyframes pulseRing {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            70% { transform: scale(1.28); opacity: 0; }
+            100% { transform: scale(1.28); opacity: 0; }
+        }
+
+        @keyframes spinDashed {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes floatOrb {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(4deg); }
+        }
+
+        /* Sticky Navbar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(5, 150, 105, 0.12);
+            padding: 0.85rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: var(--emerald-950);
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--emerald-600), var(--emerald-900));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25);
+        }
+
+        .brand-text {
+            font-weight: 800;
+            font-size: 1.15rem;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            background: var(--emerald-50);
+            color: var(--emerald-700);
+            border: 1px solid var(--emerald-100);
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1.1rem;
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--emerald-900);
+            background: var(--emerald-50);
+            border: 1px solid var(--emerald-100);
+            padding: 0.52rem 1rem;
+            border-radius: 999px;
+            transition: all 0.25s ease;
+        }
+
+        .btn-back:hover {
+            background: var(--emerald-600);
+            color: #FFFFFF;
+            border-color: var(--emerald-600);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 15px rgba(5, 150, 105, 0.2);
+        }
+
+        /* Animated Circular Profile Button */
+        .profile-wrapper {
+            position: relative;
+        }
+
+        .profile-trigger {
+            position: relative;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, var(--emerald-500), var(--emerald-800));
+            color: #FFFFFF;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.25s ease;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
+        }
+
+        .profile-trigger::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 1.5px dashed var(--emerald-500);
+            animation: spinDashed 14s linear infinite;
+            pointer-events: none;
+        }
+
+        .profile-trigger::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.35);
+            z-index: -1;
+            animation: pulseRing 2.4s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        }
+
+        .profile-trigger:hover {
+            transform: scale(1.06);
+        }
+
+        .profile-dropdown {
+            position: absolute;
+            top: calc(100% + 12px);
+            right: 0;
+            width: 220px;
+            background: var(--bg-surface);
+            border: 1px solid rgba(5, 150, 105, 0.14);
+            border-radius: 16px;
+            box-shadow: 0 20px 40px -12px rgba(2, 44, 34, 0.18);
+            padding: 0.5rem;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-8px) scale(0.97);
+            transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 200;
+        }
+
+        .profile-dropdown.open {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+
+        .dropdown-header {
+            padding: 0.6rem 0.85rem;
+            border-bottom: 1px solid #F1F5F9;
+            margin-bottom: 0.35rem;
+        }
+
+        .dropdown-header span {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--emerald-600);
+        }
+
+        .dropdown-header strong {
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.62rem 0.85rem;
+            text-decoration: none;
+            color: var(--text-main);
+            font-size: 0.875rem;
+            font-weight: 500;
+            border-radius: 10px;
+            transition: all 0.18s ease;
+        }
+
+        .dropdown-item:hover {
+            background: var(--emerald-50);
+            color: var(--emerald-700);
+            transform: translateX(3px);
+        }
+
+        .dropdown-item.logout {
+            color: #DC2626;
+            margin-top: 0.25rem;
+            border-top: 1px solid #F1F5F9;
+            padding-top: 0.7rem;
+            border-radius: 0 0 10px 10px;
+        }
+
+        .dropdown-item.logout:hover {
+            background: #FEF2F2;
+            color: #B91C1C;
+        }
+
+        /* Main Container */
+        .container {
+            width: 100%;
+            max-width: 780px;
+            margin: 2.25rem auto 3.5rem;
+            padding: 0 1.25rem;
+            animation: fadeUp 0.55s ease-out both;
+        }
+
+        /* Django Messages */
+        .messages-stack {
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .alert-msg {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.9rem 1.15rem;
+            border-radius: 14px;
+            background: var(--emerald-50);
+            border: 1px solid var(--emerald-500);
+            color: var(--emerald-900);
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.12);
+        }
+
+        .alert-msg.error {
+            background: #FEF2F2;
+            border-color: #EF4444;
+            color: #991B1B;
+        }
+
+        /* Form Card */
+        .form-card {
+            background: var(--bg-surface);
+            border-radius: 24px;
+            border: 1px solid rgba(5, 150, 105, 0.14);
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
+        }
+
+        .card-banner {
+            position: relative;
+            background: linear-gradient(135deg, var(--emerald-900) 0%, var(--emerald-700) 55%, var(--emerald-500) 100%);
+            padding: 2rem 2.25rem;
+            color: #FFFFFF;
+            overflow: hidden;
+        }
+
+        .card-banner::after {
+            content: '';
+            position: absolute;
+            right: -30px;
+            top: -30px;
+            width: 170px;
+            height: 170px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            animation: floatOrb 6s ease-in-out infinite;
+        }
+
+        .banner-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(6px);
+            padding: 0.3rem 0.8rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 0.65rem;
+        }
+
+        .card-banner h1 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.35rem;
+        }
+
+        .card-banner p {
+            font-size: 0.92rem;
+            color: rgba(255, 255, 255, 0.88);
+        }
+
+        .form-body {
+            padding: 2.25rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.35rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--emerald-950);
+        }
+
+        .label-hint {
+            font-size: 0.76rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            color: var(--emerald-600);
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .form-control {
+            width: 100%;
+            font-family: inherit;
+            font-size: 0.94rem;
+            color: var(--text-main);
+            background: #F8FAFC;
+            border: 1.5px solid var(--border-light);
+            border-radius: 14px;
+            padding: 0.82rem 1rem 0.82rem 2.65rem;
+            transition: all 0.22s ease;
+            outline: none;
+        }
+
+        .form-control:hover {
+            border-color: #CBD5E1;
+            background: #FFFFFF;
+        }
+
+        .form-control:focus {
+            background: #FFFFFF;
+            border-color: var(--emerald-500);
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.14);
+        }
+
+        /* Circular Guide Avatar Uploader */
+        .avatar-upload-box {
+            display: flex;
+            align-items: center;
+            gap: 1.35rem;
+            padding: 1.15rem 1.35rem;
+            border-radius: 18px;
+            background: var(--emerald-50);
+            border: 1.5px dashed rgba(5, 150, 105, 0.35);
+            transition: all 0.25s ease;
+        }
+
+        .avatar-upload-box:hover {
+            border-color: var(--emerald-600);
+            background: #E4F8EE;
+        }
+
+        .avatar-ring {
+            position: relative;
+            width: 86px;
+            height: 86px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            background: linear-gradient(135deg, var(--emerald-500), var(--emerald-800));
+            padding: 3px;
+            box-shadow: 0 8px 20px rgba(5, 150, 105, 0.22);
+        }
+
+        .avatar-ring::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 1.5px dashed var(--emerald-500);
+            animation: spinDashed 18s linear infinite;
+            pointer-events: none;
+        }
+
+        .avatar-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            color: var(--emerald-600);
+        }
+
+        .avatar-inner img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .avatar-meta {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .avatar-title {
+            font-size: 0.94rem;
+            font-weight: 700;
+            color: var(--emerald-950);
+            margin-bottom: 0.2rem;
+        }
+
+        .avatar-sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 0.65rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .btn-choose-file {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: #FFFFFF;
+            color: var(--emerald-800);
+            border: 1.5px solid var(--emerald-200);
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 0.48rem 0.95rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-choose-file:hover {
+            background: var(--emerald-600);
+            color: #FFFFFF;
+            border-color: var(--emerald-600);
+        }
+
+        .btn-choose-file input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        /* Form Actions */
+        .form-actions {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #F1F5F9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-links {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-secondary-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--emerald-800);
+            background: var(--emerald-50);
+            border: 1.5px solid var(--emerald-200);
+            padding: 0.72rem 1.2rem;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary-link:hover {
+            background: var(--emerald-600);
+            color: #FFFFFF;
+            border-color: var(--emerald-600);
+        }
+
+        .btn-submit {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.55rem;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            background: linear-gradient(135deg, var(--emerald-600), var(--emerald-800));
+            border: none;
+            padding: 0.85rem 1.9rem;
+            border-radius: 14px;
+            cursor: pointer;
+            box-shadow: 0 10px 22px -6px rgba(5, 150, 105, 0.4);
+            transition: all 0.25s ease;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        @media (max-width: 640px) {
+            .navbar {
+                padding: 0.75rem 1rem;
+            }
+            .brand-badge {
+                display: none;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .form-body, .card-banner {
+                padding: 1.5rem;
+            }
+            .avatar-upload-box {
+                flex-direction: column;
+                text-align: center;
+            }
+            .avatar-sub {
+                white-space: normal;
+            }
+            .form-actions {
+                flex-direction: column-reverse;
+                align-items: stretch;
+            }
+            .footer-links {
+                justify-content: center;
+            }
+            .btn-submit {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation -->
+    <header class="navbar">
+        <a href="/myapp/agent_home/" class="brand">
+            <div class="brand-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                </svg>
+            </div>
+            <span class="brand-text">Wildlife Scan AI</span>
+            <span class="brand-badge">Agent Portal</span>
+        </a>
+
+        <div class="nav-right">
+            <a href="/myapp/agent_home/" class="btn-back">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m15 18-6-6 6-6"/>
+                </svg>
+                Home Page
+            </a>
+
+            <!-- Animated Circular Profile Button -->
+            <div class="profile-wrapper">
+                <button type="button" class="profile-trigger" id="profileBtn" aria-label="Agent Profile Menu">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                </button>
+
+                <div class="profile-dropdown" id="profileMenu">
+                    <div class="dropdown-header">
+                        <span>Signed in as</span>
+                        <strong>Wildlife Agent</strong>
+                    </div>
+                    <a href="/myapp/agentview_profile/" class="dropdown-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+                        View Profile
+                    </a>
+                    <a href="/myapp/editagentprofile/" class="dropdown-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                        Edit Profile
+                    </a>
+                    <a href="/myapp/agentchange_password/" class="dropdown-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        Change Password
+                    </a>
+                    <a href="/myapp/login_page/" class="dropdown-item logout">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                        Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Form Section -->
+    <main class="container">
+        {% if messages %}
+        <div class="messages-stack">
+            {% for message in messages %}
+            <div class="alert-msg {% if message.tags == 'error' %}error{% endif %}">
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="form-card">
+            <div class="card-banner">
+                <span class="banner-tag">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                    Guide Directory
+                </span>
+                <h1>Update Guide</h1>
+                <p>Modify contact details, assigned wildlife location, or profile photo for this guide.</p>
+            </div>
+
+            <form action="/myapp/agent_edit_guide_post/" method="post" enctype="multipart/form-data" class="form-body" id="updateGuideForm">
+                {% csrf_token %}
+
+                <div class="form-grid">
+                    <!-- Name -->
+                    <div class="form-group">
+                        <label class="form-label" for="nameInput">
+                            <span>Name</span>
+                            <span class="label-hint">Full name</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            </span>
+                            <input type="text" name="name" id="nameInput" class="form-control" value="{{ data.name }}" required>
+                        </div>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="form-group">
+                        <label class="form-label" for="emailInput">
+                            <span>Email</span>
+                            <span class="label-hint">Email address</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                            </span>
+                            <input type="email" name="email" id="emailInput" class="form-control" value="{{ data.email }}" required>
+                        </div>
+                    </div>
+
+                    <!-- Phone Number -->
+                    <div class="form-group">
+                        <label class="form-label" for="phoneInput">
+                            <span>Phone Number</span>
+                            <span class="label-hint">Contact number</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                            </span>
+                            <input type="tel" name="phone" id="phoneInput" class="form-control" value="{{ data.phone }}" required>
+                        </div>
+                    </div>
+
+                    <!-- Place -->
+                    <div class="form-group">
+                        <label class="form-label" for="placeInput">
+                            <span>Place</span>
+                            <span class="label-hint">Assigned location</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                            </span>
+                            <input type="text" name="place" id="placeInput" class="form-control" value="{{ data.place }}" required>
+                        </div>
+                    </div>
+
+                    <!-- Image -->
+                    <div class="form-group full-width">
+                        <label class="form-label" for="imageInput">
+                            <span>Image</span>
+                            <span class="label-hint">Optional replacement photo</span>
+                        </label>
+
+                        <div class="avatar-upload-box">
+                            <div class="avatar-ring">
+                                <div class="avatar-inner">
+                                    {% if data.photo %}
+                                    <img id="guidePreview" src="{{ data.photo.url }}" alt="{{ data.name }}">
+                                    {% else %}
+                                    <img id="guidePreview" src="" alt="{{ data.name }}" style="display:none;">
+                                    <svg id="guideFallbackSvg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="avatar-meta">
+                                <div class="avatar-title">Guide Profile Photo</div>
+                                <div class="avatar-sub" id="guideFileName">
+                                    {% if data.photo %}Current photo active{% else %}No photo uploaded{% endif %}
+                                </div>
+                                <label class="btn-choose-file">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                                    <span>Choose New Image</span>
+                                    <input type="file" name="image" id="imageInput" accept="image/*">
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <div class="footer-links">
+                        <a href="/login_page/" class="btn-secondary-link">Login</a>
+                        <a href="/myapp/agent_home/" class="btn-secondary-link">Home Page</a>
+                    </div>
+
+                    <button type="submit" class="btn-submit" id="submitBtn">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span>Update</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        // Profile Dropdown Toggle
+        const profileBtn = document.getElementById('profileBtn');
+        const profileMenu = document.getElementById('profileMenu');
+
+        profileBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            profileMenu.classList.toggle('open');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!profileMenu.contains(e.target) && !profileBtn.contains(e.target)) {
+                profileMenu.classList.remove('open');
+            }
+        });
+
+        // Guide Image Live Preview
+        const imageInput = document.getElementById('imageInput');
+        const guidePreview = document.getElementById('guidePreview');
+        const guideFallbackSvg = document.getElementById('guideFallbackSvg');
+        const guideFileName = document.getElementById('guideFileName');
+
+        imageInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                guidePreview.src = ev.target.result;
+                guidePreview.style.display = 'block';
+                if (guideFallbackSvg) guideFallbackSvg.style.display = 'none';
+                guideFileName.textContent = file.name;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Submit Button Loading Feedback
+        const updateGuideForm = document.getElementById('updateGuideForm');
+        const submitBtn = document.getElementById('submitBtn');
+        updateGuideForm.addEventListener('submit', () => {
+            submitBtn.style.opacity = '0.85';
+            submitBtn.innerHTML = '<span>Updating...</span>';
+        });
+    </script>
+</body>
+</html>

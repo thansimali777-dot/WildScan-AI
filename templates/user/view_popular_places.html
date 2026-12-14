@@ -1,0 +1,807 @@
+{#<!DOCTYPE html>#}
+{#<html>#}
+{#<head>#}
+{#    <title>Popular Wildlife Places</title>#}
+{#</head>#}
+{#<body>#}
+{##}
+{#<h1>Popular Wildlife Places</h1>#}
+{##}
+{#<table border="1">#}
+{#    <tr>#}
+{#        <th>Place Name</th>#}
+{#        <th>Description</th>#}
+{#        <th>Image</th>#}
+{#        <th>Location</th>#}
+{#        <th>Type</th>#}
+{#        <th>Latitude</th>#}
+{#        <th>Longitude</th>#}
+{#        <th>Map</th>#}
+{#        <th>Review</th>#}
+{##}
+{#    </tr>#}
+{##}
+{#    {% for i in data %}#}
+{#    <tr>#}
+{#        <td>{{ i.place_name }}</td>#}
+{#        <td>{{ i.description }}</td>#}
+{#        <td>#}
+{#            <img src="{{ i.image.url }}" width="150" height="150">#}
+{#        </td>#}
+{#        <td>{{ i.location }}</td>#}
+{#        <td>{{ i.type }}</td>#}
+{#        <td>{{ i.latitute }}</td>#}
+{#        <td>{{ i.longitude }}</td>#}
+{#        <td>#}
+{#            <a href="https://www.google.com/maps?q={{ i.latitute }},{{ i.longitude }}" target="_blank">View Location</a>#}
+{#        </td>#}
+{##}
+{#        <td>#}
+{#            <a href="/myapp/review_places/{{ i.id }}">Review</a>#}
+{#        </td>#}
+{#    </tr>#}
+{#    {% endfor %}#}
+{#</table>#}
+{#<a href="/myapp/user_home/">Home Page</a>#}
+{#</body>#}
+{#</html>#}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Popular Wildlife Places — WildscanAi</title>
+
+    <!-- Google Fonts: Instrument Serif & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            /* WildscanAi 3-Color Palette */
+            --ivory: #E9E8DC;
+            --forest: #101B19;
+            --sage: #B7C99B;
+
+            --forest-12: rgba(16, 27, 25, 0.12);
+            --forest-62: rgba(16, 27, 25, 0.62);
+            --sage-20: rgba(183, 201, 155, 0.2);
+            --sage-35: rgba(183, 201, 155, 0.35);
+
+            /* Neumorphism Depth Tokens (Derived from #E9E8DC & #101B19) */
+            --neu-dark: rgba(16, 27, 25, 0.13);
+            --neu-dark-strong: rgba(16, 27, 25, 0.18);
+            --neu-light: rgba(255, 255, 255, 0.78);
+
+            --neu-raised: 10px 10px 22px var(--neu-dark), -10px -10px 22px var(--neu-light);
+            --neu-raised-sm: 6px 6px 14px var(--neu-dark), -6px -6px 14px var(--neu-light);
+            --neu-inset: inset 5px 5px 11px var(--neu-dark), inset -5px -5px 11px var(--neu-light);
+            --neu-inset-sm: inset 3px 3px 7px var(--neu-dark), inset -3px -3px 7px var(--neu-light);
+
+            --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--ivory);
+            color: var(--forest);
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Django Messages Toast Stack */
+        .toast-stack {
+            position: fixed;
+            top: 22px;
+            right: 22px;
+            z-index: 120;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 360px;
+            width: calc(100% - 44px);
+        }
+
+        .toast {
+            background: var(--forest);
+            color: var(--ivory);
+            padding: 13px 15px;
+            border-radius: 14px;
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+            box-shadow: 0 18px 40px -12px rgba(16, 27, 25, 0.35);
+            border: 1px solid var(--sage-35);
+            animation: toastIn 0.55s var(--ease-out-expo) forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .toast.removing { animation: toastOut 0.35s var(--ease-out-expo) forwards; }
+
+        .toast-icon {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            background: var(--sage-20);
+            color: var(--sage);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .toast-body { flex: 1; font-size: 0.86rem; line-height: 1.45; padding-top: 2px; }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: rgba(233, 232, 220, 0.68);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 6px;
+        }
+
+        .toast-close:hover { color: var(--ivory); }
+
+        .toast-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 2px;
+            background: var(--sage);
+            width: 100%;
+            transform-origin: left;
+            animation: shrinkBar 5.5s linear forwards;
+        }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(-16px) scale(0.96); filter: blur(6px); }
+            to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+        @keyframes toastOut { to { opacity: 0; transform: translateX(24px) scale(0.96); } }
+        @keyframes shrinkBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+        /* Page Container */
+        .page-wrap {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 28px 24px 80px;
+        }
+
+        /* Neumorphic Top Bar */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 14px 22px;
+            border-radius: 22px;
+            background: var(--ivory);
+            box-shadow: var(--neu-raised-sm);
+            margin-bottom: 38px;
+        }
+
+        .brand-mark {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            text-decoration: none;
+        }
+
+        .brand-emblem {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: var(--forest);
+            color: var(--sage);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 4px 4px 10px var(--neu-dark);
+            transition: transform 0.45s var(--ease-spring), background 0.25s, color 0.25s;
+        }
+
+        .brand-mark:hover .brand-emblem {
+            transform: rotate(-8deg) scale(1.06);
+            background: var(--sage);
+            color: var(--forest);
+        }
+
+        .brand-name {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 1.65rem;
+            color: var(--forest);
+        }
+
+        .brand-name span { font-style: italic; }
+
+        .neu-home-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 14px;
+            background: var(--ivory);
+            color: var(--forest);
+            text-decoration: none;
+            font-size: 0.84rem;
+            font-weight: 600;
+            box-shadow: var(--neu-raised-sm);
+            transition: box-shadow 0.25s ease, transform 0.25s var(--ease-spring), color 0.2s ease;
+        }
+
+        .neu-home-btn:hover {
+            box-shadow: var(--neu-inset-sm);
+            transform: scale(0.98);
+        }
+
+        /* Header & Controls */
+        .hero-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 28px;
+            animation: riseIn 0.7s var(--ease-out-expo) both;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.11em;
+            text-transform: uppercase;
+            color: var(--forest-62);
+            margin-bottom: 8px;
+        }
+
+        .hero-head h1 {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-weight: 400;
+            font-size: 3.15rem;
+            line-height: 1;
+            color: var(--forest);
+        }
+
+        .hero-head h1 em { font-style: italic; }
+
+        /* Neumorphic Recessed Search Input */
+        .neu-search {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 18px;
+            border-radius: 16px;
+            background: var(--ivory);
+            box-shadow: var(--neu-inset);
+            min-width: 280px;
+            transition: box-shadow 0.25s ease;
+        }
+
+        .neu-search:focus-within {
+            box-shadow: var(--neu-inset), 0 0 0 2px var(--sage);
+        }
+
+        .neu-search input {
+            width: 100%;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: var(--forest);
+        }
+
+        .neu-search input::placeholder { color: var(--forest-62); }
+
+        /* Neumorphic Type Filter Pills */
+        .filter-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 36px;
+            animation: riseIn 0.75s var(--ease-out-expo) both;
+            animation-delay: 0.06s;
+        }
+
+        .neu-pill {
+            padding: 9px 18px;
+            border: none;
+            border-radius: 14px;
+            background: var(--ivory);
+            color: var(--forest);
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: var(--neu-raised-sm);
+            transition: box-shadow 0.25s ease, background 0.25s ease, color 0.25s ease, transform 0.25s var(--ease-spring);
+            text-transform: capitalize;
+        }
+
+        .neu-pill:hover {
+            transform: translateY(-1px);
+        }
+
+        .neu-pill.active {
+            box-shadow: var(--neu-inset-sm);
+            color: var(--forest);
+            background: linear-gradient(145deg, rgba(183, 201, 155, 0.25), rgba(233, 232, 220, 0.9));
+        }
+
+        /* 3-Column Neumorphic Card Grid */
+        .places-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 30px;
+        }
+
+        .place-card {
+            background: var(--ivory);
+            border-radius: 28px;
+            padding: 18px;
+            box-shadow: var(--neu-raised);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 18px;
+            opacity: 0;
+            animation: riseIn 0.7s var(--ease-out-expo) forwards;
+            transition: transform 0.4s var(--ease-spring), box-shadow 0.4s ease;
+        }
+
+        .place-card.hidden { display: none; }
+
+        .place-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 14px 14px 28px var(--neu-dark-strong), -12px -12px 26px var(--neu-light);
+        }
+
+        /* Recessed Cover Image Frame */
+        .cover-well {
+            position: relative;
+            border-radius: 20px;
+            padding: 7px;
+            background: var(--ivory);
+            box-shadow: var(--neu-inset-sm);
+        }
+
+        .cover-frame {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            aspect-ratio: 16 / 10;
+            background: var(--forest);
+        }
+
+        .cover-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.65s var(--ease-out-expo);
+        }
+
+        .place-card:hover .cover-frame img {
+            transform: scale(1.07);
+        }
+
+        /* Floating Type Pill */
+        .type-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(16, 27, 25, 0.86);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid var(--sage-35);
+            color: var(--sage);
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        /* Card Content */
+        .card-body {
+            padding: 0 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .place-title {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-weight: 400;
+            font-size: 1.95rem;
+            line-height: 1.08;
+            color: var(--forest);
+        }
+
+        .place-desc {
+            font-size: 0.86rem;
+            line-height: 1.62;
+            color: var(--forest-62);
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Recessed Location & Coordinates Well */
+        .geo-well {
+            border-radius: 15px;
+            padding: 12px 14px;
+            background: var(--ivory);
+            box-shadow: var(--neu-inset-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            margin-top: auto;
+        }
+
+        .geo-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.78rem;
+        }
+
+        .geo-loc {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            color: var(--forest);
+        }
+
+        .geo-coords {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--forest-62);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Card Action Buttons */
+        .card-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding: 0 4px 2px;
+        }
+
+        .btn-map {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: var(--ivory);
+            color: var(--forest);
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 700;
+            box-shadow: var(--neu-raised-sm);
+            transition: box-shadow 0.25s ease, transform 0.25s var(--ease-spring);
+        }
+
+        .btn-map:hover {
+            box-shadow: var(--neu-inset-sm);
+            transform: scale(0.98);
+        }
+
+        .btn-review {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: var(--forest);
+            color: var(--ivory);
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 700;
+            box-shadow: 5px 5px 12px var(--neu-dark), -4px -4px 10px var(--neu-light);
+            transition: background 0.25s ease, color 0.25s ease, transform 0.3s var(--ease-spring);
+        }
+
+        .btn-review:hover {
+            background: var(--sage);
+            color: var(--forest);
+            transform: translateY(-2px);
+        }
+
+        /* Empty State */
+        .empty-state {
+            border-radius: 28px;
+            padding: 64px 24px;
+            text-align: center;
+            background: var(--ivory);
+            box-shadow: var(--neu-inset);
+            animation: riseIn 0.7s var(--ease-out-expo) both;
+        }
+
+        .empty-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 16px;
+            border-radius: 18px;
+            background: var(--ivory);
+            box-shadow: var(--neu-raised-sm);
+            color: var(--forest);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .empty-state h2 {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 2rem;
+            font-weight: 400;
+            margin-bottom: 6px;
+        }
+
+        .empty-state p {
+            font-size: 0.88rem;
+            color: var(--forest-62);
+        }
+
+        @keyframes riseIn {
+            from { opacity: 0; transform: translateY(18px); filter: blur(5px); }
+            to { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+
+        @media (max-width: 680px) {
+            .hero-head h1 { font-size: 2.45rem; }
+            .neu-search { width: 100%; min-width: 0; }
+            .places-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Django Messages -->
+    {% if messages %}
+    <div class="toast-stack" id="toastStack">
+        {% for message in messages %}
+        <div class="toast" role="alert">
+            <div class="toast-icon">
+                <i data-lucide="sparkles" width="15" height="15" stroke-width="1.6"></i>
+            </div>
+            <div class="toast-body">{{ message }}</div>
+            <button type="button" class="toast-close" aria-label="Dismiss" onclick="dismissToast(this.parentElement)">
+                <i data-lucide="x" width="15" height="15" stroke-width="1.75"></i>
+            </button>
+            <div class="toast-progress"></div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main class="page-wrap">
+
+        <!-- Neumorphic Top Bar -->
+        <header class="topbar">
+            <a href="/myapp/user_home/" class="brand-mark">
+                <div class="brand-emblem">
+                    <i data-lucide="scan-eye" width="20" height="20" stroke-width="1.6"></i>
+                </div>
+                <span class="brand-name">Wildscan<span>Ai</span></span>
+            </a>
+
+            <a href="/myapp/user_home/" class="neu-home-btn">
+                <i data-lucide="arrow-left" width="15" height="15" stroke-width="1.8"></i>
+                Home Page
+            </a>
+        </header>
+
+        <!-- Header & Search -->
+        <section class="hero-head">
+            <div>
+                <span class="eyebrow">
+                    <i data-lucide="trees" width="13" height="13"></i>
+                    Sanctuaries &amp; Reserves
+                </span>
+                <h1>Popular <em>Wildlife Places</em></h1>
+            </div>
+
+            {% if data %}
+            <div class="neu-search">
+                <i data-lucide="search" width="16" height="16" color="rgba(16,27,25,0.55)"></i>
+                <input type="text" id="placeSearch" placeholder="Search places or locations..." aria-label="Search wildlife places">
+            </div>
+            {% endif %}
+        </section>
+
+        {% if data %}
+        <!-- Dynamic Type Filter Pills -->
+        <div class="filter-row" id="filterRow" role="tablist">
+            <button type="button" class="neu-pill active" data-type="all">All Places ({{ data|length }})</button>
+        </div>
+
+        <!-- Neumorphic Cards Grid -->
+        <section class="places-grid" id="placesGrid">
+            {% for i in data %}
+            <article
+                class="place-card"
+                data-type="{{ i.type|lower }}"
+                data-search="{{ i.place_name|lower }} {{ i.location|lower }} {{ i.type|lower }} {{ i.description|lower }}"
+                style="animation-delay: {{ forloop.counter0 }}00ms;"
+            >
+                <div>
+                    <!-- Recessed Cover Image Frame -->
+                    <div class="cover-well">
+                        <div class="cover-frame">
+                            <img src="{{ i.image.url }}" alt="{{ i.place_name }}" loading="lazy">
+                            <span class="type-badge">
+                                <i data-lucide="compass" width="12" height="12"></i>
+                                {{ i.type }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Place Info -->
+                <div class="card-body">
+                    <h2 class="place-title">{{ i.place_name }}</h2>
+                    <p class="place-desc">{{ i.description }}</p>
+
+                    <!-- Recessed Location & GPS Coordinates -->
+                    <div class="geo-well">
+                        <div class="geo-row">
+                            <span class="geo-loc">
+                                <i data-lucide="map-pin" width="14" height="14" stroke-width="2"></i>
+                                {{ i.location }}
+                            </span>
+                        </div>
+                        <div class="geo-row">
+                            <span class="geo-coords">Lat: {{ i.latitute }}</span>
+                            <span class="geo-coords">Lng: {{ i.longitude }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions: Map & Review -->
+                <div class="card-actions">
+                    <a
+                        href="https://www.google.com/maps?q={{ i.latitute }},{{ i.longitude }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn-map"
+                    >
+                        <i data-lucide="map" width="15" height="15" stroke-width="1.8"></i>
+                        View Location
+                    </a>
+
+                    <a href="/myapp/review_places/{{ i.id }}" class="btn-review">
+                        <i data-lucide="star" width="15" height="15" stroke-width="1.8"></i>
+                        Review
+                    </a>
+                </div>
+            </article>
+            {% endfor %}
+        </section>
+        {% else %}
+        <section class="empty-state">
+            <div class="empty-icon">
+                <i data-lucide="trees" width="28" height="28" stroke-width="1.6"></i>
+            </div>
+            <h2>No Wildlife Places Found</h2>
+            <p>Check back soon as new sanctuaries and reserves are added to WildscanAi.</p>
+        </section>
+        {% endif %}
+
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        // Dynamic Type Filters + Live Search
+        const cards = Array.from(document.querySelectorAll('.place-card'));
+        const filterRow = document.getElementById('filterRow');
+        const placeSearch = document.getElementById('placeSearch');
+
+        if (filterRow && cards.length) {
+            const uniqueTypes = [...new Set(cards.map((c) => c.dataset.type).filter(Boolean))];
+            uniqueTypes.forEach((type) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'neu-pill';
+                btn.dataset.type = type;
+                btn.textContent = type;
+                filterRow.appendChild(btn);
+            });
+
+            let activeType = 'all';
+
+            function applyFilters() {
+                const q = (placeSearch ? placeSearch.value : '').trim().toLowerCase();
+                cards.forEach((card) => {
+                    const matchType = activeType === 'all' || card.dataset.type === activeType;
+                    const matchQuery = !q || card.dataset.search.includes(q);
+                    card.classList.toggle('hidden', !(matchType && matchQuery));
+                });
+            }
+
+            const pills = filterRow.querySelectorAll('.neu-pill');
+            pills.forEach((pill) => {
+                pill.addEventListener('click', () => {
+                    pills.forEach((p) => p.classList.remove('active'));
+                    pill.classList.add('active');
+                    activeType = pill.dataset.type;
+                    applyFilters();
+                });
+            });
+
+            if (placeSearch) placeSearch.addEventListener('input', applyFilters);
+        }
+
+        // Toast Auto-Dismiss
+        function dismissToast(el) {
+            if (!el || el.classList.contains('removing')) return;
+            el.classList.add('removing');
+            setTimeout(() => el.remove(), 350);
+        }
+        document.querySelectorAll('.toast').forEach((toast) => {
+            setTimeout(() => dismissToast(toast), 5500);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,950 @@
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Title</title>#}
+{#</head>#}
+{#<body>#}
+{#<h1>Review</h1>#}
+{#<table border="1">#}
+{#    <tr>#}
+{#        <th>Name</th>#}
+{#        <th>Place</th>#}
+{#        <th>Review</th>#}
+{#        <th>Rating</th>#}
+{#        {% for i in data %}#}
+{#            <tr>#}
+{#            <td>{{ i.USER.name }}</td>#}
+{#            <td>{{ i.PLACE.place_name }}</td>#}
+{#            <td>{{ i.review }}</td>#}
+{#            <td>{{ i.rating }}</td>#}
+{#            </tr>#}
+{#        {% endfor %}#}
+{#    </tr>#}
+{#</table>#}
+{#<a href="/myapp/user_home/">Home Page</a>#}
+{#</body>#}
+{#</html>#}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reviews — WildscanAi</title>
+
+    <!-- Google Fonts: Instrument Serif & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            /* 60% #E9E8DC | 30% #101B19 | 10% #B7C99B */
+            --ivory: #E9E8DC;
+            --ivory-elevated: #F2F1E7;
+            --forest: #101B19;
+            --sage: #B7C99B;
+
+            --forest-06: rgba(16, 27, 25, 0.06);
+            --forest-12: rgba(16, 27, 25, 0.12);
+            --forest-20: rgba(16, 27, 25, 0.2);
+            --forest-62: rgba(16, 27, 25, 0.62);
+
+            --ivory-10: rgba(233, 232, 220, 0.1);
+            --ivory-18: rgba(233, 232, 220, 0.18);
+            --ivory-70: rgba(233, 232, 220, 0.7);
+
+            --sage-18: rgba(183, 201, 155, 0.18);
+            --sage-35: rgba(183, 201, 155, 0.35);
+
+            --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--ivory);
+            color: var(--forest);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Subtle Editorial Paper Grain */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.32;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+        }
+
+        /* Django Messages Toast Stack */
+        .toast-stack {
+            position: fixed;
+            top: 22px;
+            right: 22px;
+            z-index: 120;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 360px;
+            width: calc(100% - 44px);
+        }
+
+        .toast {
+            background: var(--forest);
+            color: var(--ivory);
+            padding: 13px 15px;
+            border-radius: 14px;
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+            box-shadow: 0 18px 40px -12px rgba(16, 27, 25, 0.35);
+            border: 1px solid var(--sage-35);
+            animation: toastIn 0.55s var(--ease-out-expo) forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .toast.removing { animation: toastOut 0.35s var(--ease-out-expo) forwards; }
+
+        .toast-icon {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            background: var(--sage-18);
+            color: var(--sage);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .toast-body { flex: 1; font-size: 0.86rem; line-height: 1.45; padding-top: 2px; }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: var(--ivory-70);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 6px;
+        }
+
+        .toast-close:hover { color: var(--ivory); background: var(--ivory-10); }
+
+        .toast-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 2px;
+            background: var(--sage);
+            width: 100%;
+            transform-origin: left;
+            animation: shrinkBar 5.5s linear forwards;
+        }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(-16px) scale(0.96); filter: blur(6px); }
+            to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+        @keyframes toastOut { to { opacity: 0; transform: translateX(24px) scale(0.96); } }
+        @keyframes shrinkBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+        /* Sticky Top Bar */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            padding: 15px 24px;
+            background: rgba(233, 232, 220, 0.84);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--forest-12);
+        }
+
+        .topbar-inner {
+            max-width: 1160px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand-mark {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .brand-emblem {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--forest);
+            color: var(--sage);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.45s var(--ease-spring), background 0.25s, color 0.25s;
+        }
+
+        .brand-mark:hover .brand-emblem {
+            transform: rotate(-8deg) scale(1.06);
+            background: var(--sage);
+            color: var(--forest);
+        }
+
+        .brand-name {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 1.6rem;
+            color: var(--forest);
+        }
+
+        .brand-name span { font-style: italic; }
+
+        .home-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            border: 1.5px solid var(--forest-20);
+            background: var(--ivory);
+            color: var(--forest);
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 600;
+            transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.3s var(--ease-spring);
+        }
+
+        .home-link:hover {
+            background: var(--forest);
+            color: var(--ivory);
+            border-color: var(--forest);
+            transform: translateY(-1px);
+        }
+
+        /* Main Page Container */
+        .page-wrap {
+            position: relative;
+            z-index: 1;
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 36px 24px 80px;
+        }
+
+        /* Dark Live Analytics Summary Banner (#101B19) */
+        .analytics-banner {
+            background: var(--forest);
+            color: var(--ivory);
+            border-radius: 26px;
+            padding: 34px 38px;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 32px;
+            align-items: center;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 26px 56px -24px rgba(16, 27, 25, 0.4);
+            animation: riseIn 0.75s var(--ease-out-expo) both;
+        }
+
+        .analytics-banner::before {
+            content: "";
+            position: absolute;
+            width: 340px;
+            height: 340px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--sage-18) 0%, transparent 70%);
+            right: -80px;
+            top: -110px;
+            pointer-events: none;
+        }
+
+        .banner-left { position: relative; z-index: 1; }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: var(--sage-18);
+            border: 1px solid var(--sage-35);
+            color: var(--sage);
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .banner-left h1 {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-weight: 400;
+            font-size: 2.95rem;
+            line-height: 1.02;
+            color: var(--ivory);
+            margin-bottom: 10px;
+        }
+
+        .banner-left h1 em { color: var(--sage); font-style: italic; }
+
+        .banner-left p {
+            font-size: 0.88rem;
+            color: var(--ivory-70);
+            line-height: 1.55;
+        }
+
+        /* Right Live Score & Distribution Bars */
+        .banner-right {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 26px;
+            background: var(--ivory-10);
+            border: 1px solid var(--ivory-18);
+            border-radius: 20px;
+            padding: 20px 24px;
+        }
+
+        .avg-block {
+            text-align: center;
+            padding-right: 22px;
+            border-right: 1px dashed var(--ivory-18);
+            flex-shrink: 0;
+        }
+
+        .avg-score {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 3.1rem;
+            line-height: 1;
+            color: var(--sage);
+        }
+
+        .avg-sub {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--ivory-70);
+            margin-top: 6px;
+        }
+
+        .dist-bars {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .dist-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--ivory-70);
+        }
+
+        .dist-track {
+            flex: 1;
+            height: 6px;
+            border-radius: 999px;
+            background: var(--ivory-10);
+            overflow: hidden;
+        }
+
+        .dist-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: var(--sage);
+            transition: width 0.9s var(--ease-out-expo);
+        }
+
+        /* Filter & Search Bar */
+        .controls-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 28px;
+            animation: riseIn 0.8s var(--ease-out-expo) both;
+            animation-delay: 0.06s;
+        }
+
+        .star-filters {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .filter-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 15px;
+            border-radius: 999px;
+            border: 1.5px solid var(--forest-20);
+            background: var(--ivory-elevated);
+            color: var(--forest);
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.3s var(--ease-spring);
+        }
+
+        .filter-chip:hover {
+            border-color: var(--forest);
+            transform: translateY(-1px);
+        }
+
+        .filter-chip.active {
+            background: var(--forest);
+            color: var(--sage);
+            border-color: var(--forest);
+        }
+
+        .search-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 15px;
+            border-radius: 999px;
+            border: 1.5px solid var(--forest-20);
+            background: var(--ivory-elevated);
+            min-width: 260px;
+            transition: border-color 0.25s ease, box-shadow 0.3s ease;
+        }
+
+        .search-wrap:focus-within {
+            border-color: var(--forest);
+            box-shadow: 0 0 0 4px var(--sage-35);
+        }
+
+        .search-wrap input {
+            width: 100%;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--forest);
+        }
+
+        .search-wrap input::placeholder { color: var(--forest-62); }
+
+        /* Editorial Testimonial Grid */
+        .review-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+            gap: 22px;
+        }
+
+        .review-card {
+            position: relative;
+            background: var(--ivory-elevated);
+            border: 1.5px solid var(--forest-20);
+            border-radius: 22px;
+            padding: 26px 26px 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 20px;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s var(--ease-out-expo), transform 0.6s var(--ease-out-expo), border-color 0.25s ease, box-shadow 0.35s ease;
+            --mx: 50%;
+            --my: 50%;
+        }
+
+        .review-card.in-view {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .review-card.hidden { display: none; }
+
+        /* Cursor-Tracking Sage Spotlight */
+        .review-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(300px circle at var(--mx) var(--my), var(--sage-35), transparent 65%);
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            pointer-events: none;
+        }
+
+        .review-card:hover::before { opacity: 1; }
+
+        .review-card:hover {
+            border-color: var(--forest);
+            transform: translateY(-5px);
+            box-shadow: 0 22px 44px -22px rgba(16, 27, 25, 0.24);
+        }
+
+        /* Subtle Top Accent Strip on Hover */
+        .review-card::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--forest);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s var(--ease-out-expo);
+        }
+
+        .review-card:hover::after { transform: scaleX(1); }
+
+        /* Oversized Serif Quote Watermark */
+        .quote-mark {
+            position: absolute;
+            top: 10px;
+            right: 22px;
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 5.5rem;
+            line-height: 1;
+            color: var(--forest-06);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .card-top {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .place-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: var(--forest);
+            color: var(--sage);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            max-width: 72%;
+        }
+
+        .place-pill span {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .rating-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: var(--sage);
+            color: var(--forest);
+            font-size: 0.78rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .review-body {
+            position: relative;
+            z-index: 1;
+            font-size: 0.94rem;
+            line-height: 1.68;
+            color: var(--forest);
+        }
+
+        .card-foot {
+            position: relative;
+            z-index: 1;
+            padding-top: 16px;
+            border-top: 1px dashed var(--forest-12);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .reviewer {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .reviewer-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--forest);
+            color: var(--sage);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.82rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .reviewer-name {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--forest);
+        }
+
+        .reviewer-role {
+            font-size: 0.7rem;
+            color: var(--forest-62);
+        }
+
+        .visual-stars {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .visual-stars svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            border: 1.5px dashed var(--forest-20);
+            border-radius: 24px;
+            padding: 64px 24px;
+            text-align: center;
+            background: var(--ivory-elevated);
+            animation: riseIn 0.7s var(--ease-out-expo) both;
+        }
+
+        .empty-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 16px;
+            border-radius: 18px;
+            background: var(--forest);
+            color: var(--sage);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .empty-state h2 {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 2rem;
+            font-weight: 400;
+            margin-bottom: 6px;
+        }
+
+        .empty-state p {
+            font-size: 0.88rem;
+            color: var(--forest-62);
+        }
+
+        @keyframes riseIn {
+            from { opacity: 0; transform: translateY(18px); filter: blur(6px); }
+            to { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+
+        @media (max-width: 860px) {
+            .analytics-banner {
+                grid-template-columns: 1fr;
+                padding: 28px 24px;
+            }
+            .banner-left h1 { font-size: 2.35rem; }
+        }
+
+        @media (max-width: 560px) {
+            .banner-right { flex-direction: column; align-items: stretch; gap: 16px; }
+            .avg-block { border-right: none; border-bottom: 1px dashed var(--ivory-18); padding-right: 0; padding-bottom: 14px; }
+            .search-wrap { width: 100%; min-width: 0; }
+            .review-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Django Messages -->
+    {% if messages %}
+    <div class="toast-stack" id="toastStack">
+        {% for message in messages %}
+        <div class="toast" role="alert">
+            <div class="toast-icon">
+                <i data-lucide="sparkles" width="15" height="15" stroke-width="1.6"></i>
+            </div>
+            <div class="toast-body">{{ message }}</div>
+            <button type="button" class="toast-close" aria-label="Dismiss" onclick="dismissToast(this.parentElement)">
+                <i data-lucide="x" width="15" height="15" stroke-width="1.75"></i>
+            </button>
+            <div class="toast-progress"></div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Sticky Top Bar -->
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="/myapp/user_home/" class="brand-mark">
+                <div class="brand-emblem">
+                    <i data-lucide="scan-eye" width="19" height="19" stroke-width="1.6"></i>
+                </div>
+                <span class="brand-name">Wildscan<span>Ai</span></span>
+            </a>
+
+            <a href="/myapp/user_home/" class="home-link">
+                <i data-lucide="arrow-left" width="15" height="15" stroke-width="1.8"></i>
+                Home Page
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="page-wrap">
+
+        <!-- Live Analytics Banner -->
+        <section class="analytics-banner">
+            <div class="banner-left">
+                <span class="eyebrow">
+                    <i data-lucide="message-square-quote" width="13" height="13"></i>
+                    Explorer Feedback
+                </span>
+                <h1>Sanctuary <em>Reviews</em></h1>
+                <p>Real field notes and ratings shared by travelers across WildscanAi wildlife destinations.</p>
+            </div>
+
+            <div class="banner-right">
+                <div class="avg-block">
+                    <div class="avg-score" id="avgScore">0.0</div>
+                    <div class="avg-sub" id="totalReviews">{{ data|length }} Review{{ data|length|pluralize }}</div>
+                </div>
+
+                <div class="dist-bars" id="distBars">
+                    <div class="dist-row"><span>5★</span><div class="dist-track"><div class="dist-fill" data-star="5"></div></div></div>
+                    <div class="dist-row"><span>4★</span><div class="dist-track"><div class="dist-fill" data-star="4"></div></div></div>
+                    <div class="dist-row"><span>3★</span><div class="dist-track"><div class="dist-fill" data-star="3"></div></div></div>
+                    <div class="dist-row"><span>2★</span><div class="dist-track"><div class="dist-fill" data-star="2"></div></div></div>
+                    <div class="dist-row"><span>1★</span><div class="dist-track"><div class="dist-fill" data-star="1"></div></div></div>
+                </div>
+            </div>
+        </section>
+
+        {% if data %}
+        <!-- Filter & Search Controls -->
+        <section class="controls-bar">
+            <div class="star-filters" id="starFilters" role="tablist">
+                <button type="button" class="filter-chip active" data-star="all">All</button>
+                <button type="button" class="filter-chip" data-star="5">5 ★</button>
+                <button type="button" class="filter-chip" data-star="4">4 ★</button>
+                <button type="button" class="filter-chip" data-star="3">3 ★</button>
+                <button type="button" class="filter-chip" data-star="2">2 ★</button>
+                <button type="button" class="filter-chip" data-star="1">1 ★</button>
+            </div>
+
+            <div class="search-wrap">
+                <i data-lucide="search" width="15" height="15" color="rgba(16,27,25,0.55)"></i>
+                <input type="text" id="reviewSearch" placeholder="Search place or reviewer..." aria-label="Search reviews">
+            </div>
+        </section>
+
+        <!-- Editorial Review Wall -->
+        <section class="review-grid" id="reviewGrid">
+            {% for i in data %}
+            <article
+                class="review-card"
+                data-rating="{{ i.rating }}"
+                data-search="{{ i.USER.name|lower }} {{ i.PLACE.place_name|lower }} {{ i.review|lower }}"
+            >
+                <span class="quote-mark" aria-hidden="true">“</span>
+
+                <div>
+                    <div class="card-top">
+                        <span class="place-pill">
+                            <i data-lucide="map-pin" width="12" height="12"></i>
+                            <span>{{ i.PLACE.place_name }}</span>
+                        </span>
+                        <span class="rating-badge">
+                            <i data-lucide="star" width="12" height="12" fill="currentColor"></i>
+                            {{ i.rating }}
+                        </span>
+                    </div>
+
+                    <p class="review-body" style="margin-top: 18px;">{{ i.review }}</p>
+                </div>
+
+                <footer class="card-foot">
+                    <div class="reviewer">
+                        <span class="reviewer-avatar">{{ i.USER.name|slice:":1"|upper }}</span>
+                        <div>
+                            <div class="reviewer-name">{{ i.USER.name }}</div>
+                            <div class="reviewer-role">Verified Explorer</div>
+                        </div>
+                    </div>
+
+                    <div class="visual-stars" data-score="{{ i.rating }}" aria-label="{{ i.rating }} out of 5 stars"></div>
+                </footer>
+            </article>
+            {% endfor %}
+        </section>
+        {% else %}
+        <section class="empty-state">
+            <div class="empty-icon">
+                <i data-lucide="feather" width="26" height="26" stroke-width="1.6"></i>
+            </div>
+            <h2>No Reviews Yet</h2>
+            <p>Once explorers share their experiences from wildlife sanctuaries, they will appear here.</p>
+        </section>
+        {% endif %}
+
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        const cards = Array.from(document.querySelectorAll('.review-card'));
+
+        // 1. Render Visual Stars + Compute Live Rating Analytics
+        const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+        let sum = 0;
+
+        cards.forEach((card) => {
+            const raw = parseFloat(card.dataset.rating) || 0;
+            const rounded = Math.min(5, Math.max(1, Math.round(raw)));
+            sum += raw;
+            counts[rounded] = (counts[rounded] || 0) + 1;
+
+            const starBox = card.querySelector('.visual-stars');
+            if (starBox) {
+                let html = '';
+                for (let s = 1; s <= 5; s++) {
+                    const filled = s <= rounded;
+                    html += `<svg viewBox="0 0 24 24" fill="${filled ? '#101B19' : 'none'}" stroke="#101B19" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+                }
+                starBox.innerHTML = html;
+            }
+        });
+
+        const avgScoreEl = document.getElementById('avgScore');
+        if (avgScoreEl && cards.length > 0) {
+            avgScoreEl.textContent = (sum / cards.length).toFixed(1);
+            requestAnimationFrame(() => {
+                document.querySelectorAll('.dist-fill').forEach((bar) => {
+                    const star = Number(bar.dataset.star);
+                    const pct = ((counts[star] || 0) / cards.length) * 100;
+                    bar.style.width = `${pct}%`;
+                });
+            });
+        }
+
+        // 2. Scroll-Triggered Stagger Reveal via IntersectionObserver
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry, idx) => {
+                if (entry.isIntersecting) {
+                    entry.target.style.transitionDelay = `${(idx % 6) * 60}ms`;
+                    entry.target.classList.add('in-view');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.08 });
+
+        cards.forEach((card) => observer.observe(card));
+
+        // 3. Cursor-Tracking Sage Spotlight
+        cards.forEach((card) => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+                card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+            });
+        });
+
+        // 4. Star Filter & Live Search
+        const filterChips = document.querySelectorAll('.filter-chip');
+        const reviewSearch = document.getElementById('reviewSearch');
+        let activeStar = 'all';
+
+        function applyFilters() {
+            const q = (reviewSearch ? reviewSearch.value : '').trim().toLowerCase();
+            cards.forEach((card) => {
+                const score = String(Math.round(parseFloat(card.dataset.rating) || 0));
+                const matchStar = activeStar === 'all' || score === activeStar;
+                const matchQuery = !q || card.dataset.search.includes(q);
+                card.classList.toggle('hidden', !(matchStar && matchQuery));
+            });
+        }
+
+        filterChips.forEach((chip) => {
+            chip.addEventListener('click', () => {
+                filterChips.forEach((c) => c.classList.remove('active'));
+                chip.classList.add('active');
+                activeStar = chip.dataset.star;
+                applyFilters();
+            });
+        });
+
+        if (reviewSearch) reviewSearch.addEventListener('input', applyFilters);
+
+        // 5. Toast Auto-Dismiss
+        function dismissToast(el) {
+            if (!el || el.classList.contains('removing')) return;
+            el.classList.add('removing');
+            setTimeout(() => el.remove(), 350);
+        }
+        document.querySelectorAll('.toast').forEach((toast) => {
+            setTimeout(() => dismissToast(toast), 5500);
+        });
+    </script>
+</body>
+</html>

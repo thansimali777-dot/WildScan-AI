@@ -1,0 +1,1007 @@
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Title</title>#}
+{#</head>#}
+{#<body>#}
+{#<h1>Guide Home Page</h1>#}
+{#<a href="/myapp/guideview_profile/">View Profile</a>#}
+{#<a href="/myapp/view_assigned_package/">view assigned package</a>#}
+{#<a href="/myapp/guide_view_tour_reports/">view Reports</a>#}
+{#<a href="/myapp/guide_add_report/">Write Reports</a>#}
+{#<a href="/myapp/login_page/">Logout</a><br><br>#}
+{#</body>#}
+{#</html>#}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{#<!doctype html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#<meta charset="utf-8">#}
+{#<meta name="viewport" content="width=device-width, initial-scale=1">#}
+{#<title>WildScan AI — Discover the Wild. Protect the Future.</title>#}
+{#<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>#}
+{#<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..500;1,6..72,200..500&family=Instrument+Sans:wght@400;500&display=swap" rel="stylesheet">#}
+{#<style>#}
+{#:root{--ink:#08110c;--forest:#0f2118;--moss:#2c4030;--olive:#8a8f6a;--fog:#d9ddcd;--paper:#e9e7da;--sun:#e2c98f;#}
+{#--serif:"Newsreader","Iowan Old Style",Georgia,serif;--sans:"Instrument Sans","Helvetica Neue",Arial,sans-serif;--pad:clamp(22px,5.5vw,104px)}#}
+{#*{box-sizing:border-box;margin:0;padding:0}#}
+{#html{scroll-behavior:smooth;background:var(--ink)}#}
+{#body{font-family:var(--sans);color:var(--fog);-webkit-font-smoothing:antialiased;overflow-x:hidden}#}
+{#a{color:inherit;text-decoration:none}#}
+{#a:focus-visible{outline:1px solid var(--sun);outline-offset:5px}#}
+{##}
+{#header{position:fixed;z-index:30;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:28px var(--pad);transition:opacity .5s}#}
+{#header.off{opacity:0;pointer-events:none}#}
+{#.brand{font:400 25px var(--serif);letter-spacing:.01em}.brand i{font-weight:300;color:var(--sun)}#}
+{#nav{display:flex;gap:38px;font-size:14px}#}
+{#nav a{opacity:.8}nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:1px}#}
+{##}
+{##journey{height:820vh;position:relative}#}
+{##stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--ink)}#}
+{##scenes{position:absolute;inset:0;isolation:isolate}#}
+{#.scene{position:absolute;inset:0;opacity:0;visibility:hidden;overflow:hidden}#}
+{#.cam{position:absolute;inset:-4%;will-change:transform}#}
+{#.cam>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#}
+{#.soft{will-change:opacity}#}
+{#.grade,.shade{position:absolute;inset:0;pointer-events:none}#}
+{#canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#}
+{#.shade{background:#}
+{# linear-gradient(to top,rgba(5,12,8,.86) 0%,rgba(5,12,8,.45) 24%,transparent 52%),#}
+{# linear-gradient(to right,rgba(5,12,8,.5),transparent 55%),#}
+{# radial-gradient(120% 90% at 55% 45%,transparent 45%,rgba(4,10,7,.72) 100%)}#}
+{##}
+{#.copy{position:absolute;z-index:12;left:var(--pad);bottom:clamp(56px,11vh,130px);max-width:min(900px,calc(100% - 2*var(--pad)));opacity:0;pointer-events:none}#}
+{#.copy h1,.copy h2{font-family:var(--serif);font-weight:300;letter-spacing:-.015em;text-shadow:0 2px 40px rgba(0,0,0,.45);text-wrap:balance}#}
+{#.copy h1{font-size:clamp(48px,7.6vw,132px);line-height:.98}#}
+{#.copy h1 em,.copy h2 em{font-style:italic;font-weight:200;color:#efe6cc}#}
+{#.copy h1 span{display:block}#}
+{#.copy h2{font-size:clamp(40px,5.6vw,96px);line-height:1.02;max-width:11em}#}
+{#.copy p{font-size:clamp(16px,1.2vw,19px);line-height:1.65;max-width:34em;margin-top:26px;color:#e3e5d8}#}
+{#.field{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:28px;padding-top:16px;border-top:1px solid rgba(226,232,214,.3);font-size:13px;color:#c7ccb8;width:fit-content;min-width:min(420px,100%)}#}
+{#.field i{font-family:var(--serif);font-size:16px}#}
+{##}
+{##cue{position:absolute;z-index:14;right:var(--pad);bottom:56px;display:flex;flex-direction:column;align-items:center;gap:14px;font-size:13px}#}
+{##cue b{display:block;width:1px;height:76px;background:rgba(230,232,215,.22);position:relative;overflow:hidden}#}
+{##cue b:after{content:"";position:absolute;left:0;top:-50%;width:1px;height:50%;background:var(--fog);animation:drip 2.6s cubic-bezier(.6,0,.3,1) infinite}#}
+{#@keyframes drip{to{top:100%}}#}
+{##}
+{##rail{position:absolute;z-index:14;right:calc(var(--pad)/2);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;transition:opacity .5s}#}
+{##rail a{display:flex;justify-content:flex-end;align-items:center;gap:12px;font-size:12px;height:24px}#}
+{##rail a span{opacity:0;transition:opacity .3s}#rail a:hover span,#rail a:focus-visible span,#rail a.on span{opacity:.9}#}
+{##rail a:after{content:"";width:14px;height:1px;background:currentColor;opacity:.45;transition:width .4s,opacity .4s}#}
+{##rail a.on:after{width:34px;opacity:1}#}
+{##}
+{#/* conservation */#}
+{##conservation{background:var(--paper);color:#17261b;position:relative;z-index:2;padding:clamp(90px,15vh,190px) var(--pad)}#}
+{#.dawn{position:absolute;left:0;right:0;bottom:100%;height:34vh;background:linear-gradient(to top,var(--paper),rgba(233,231,218,.55) 35%,transparent);pointer-events:none}#}
+{#.lead{display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(36px,8vw,150px);align-items:end}#}
+{#.lead h2{font:300 clamp(40px,5vw,84px)/1.04 var(--serif);letter-spacing:-.015em;text-wrap:balance}#}
+{#.lead p{font-size:18px;line-height:1.75;color:#3d4a3b;max-width:33em}#}
+{#.steps{margin-top:clamp(80px,12vh,150px);list-style:none}#}
+{#.steps li{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:clamp(20px,4vw,70px);padding:46px 0;border-top:1px solid rgba(23,38,27,.22)}#}
+{#.steps h3{font:300 clamp(30px,2.8vw,46px)/1.1 var(--serif)}#}
+{#.steps p{line-height:1.75;font-size:17px;color:#2f3d30;max-width:35em}#}
+{#.steps small{font-size:14px;line-height:1.7;color:#646c4f}#}
+{#.quote{margin:clamp(70px,11vh,140px) auto 0;max-width:20em;text-align:center;font:italic 200 clamp(32px,3.8vw,62px)/1.2 var(--serif);text-wrap:balance}#}
+{#.note{text-align:center;margin-top:28px;font-size:14px;color:#646c4f}#}
+{#.rise{opacity:0;transform:translateY(26px);transition:opacity 1.1s ease,transform 1.1s cubic-bezier(.2,.7,.2,1)}#}
+{#.rise.in{opacity:1;transform:none}#}
+{##}
+{#footer{background:var(--forest);position:relative;overflow:hidden;padding:130px var(--pad) 46px;min-height:78vh;display:flex;flex-direction:column;justify-content:space-between;gap:90px}#}
+{#footer canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#}
+{#footer>*:not(canvas){position:relative}#}
+{#.foot-top{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;flex-wrap:wrap}#}
+{#footer h2{font:200 clamp(44px,6.4vw,112px)/1 var(--serif);letter-spacing:-.02em}#}
+{#footer nav{flex-wrap:wrap}#}
+{#.credits{margin-top:22px;font-size:12.5px;line-height:2;color:#a9b09a;border-top:1px solid rgba(217,221,205,.18);padding-top:26px}#}
+{#.credits a{text-decoration:underline;text-underline-offset:3px}#}
+{##}
+{#@media(max-width:820px){#}
+{# header nav{display:none}#rail{display:none}#cue{right:var(--pad);bottom:18px;flex-direction:row}#cue b{height:34px}#}
+{# .lead,.steps li{grid-template-columns:1fr}.copy{bottom:84px}#}
+{#}#}
+{#@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#cue b:after{animation:none}.rise{opacity:1;transform:none;transition:none}}#}
+{#</style>#}
+{#</head>#}
+{#<body>#}
+{##}
+{#<header id="top">#}
+{#  <a class="brand" href="#top">WildScan <i>AI</i></a>#}
+{#  <nav><a href="#journey" data-go="1">The journey</a><a href="#conservation">Conservation</a><a href="#footer">Contact</a></nav>#}
+{#</header>#}
+{##}
+{#<main>#}
+{#<section id="journey" aria-label="A walk through the forest at dawn">#}
+{#  <div id="stage">#}
+{#    <div id="scenes"></div>#}
+{#    <canvas class="fx" id="fx" aria-hidden="true"></canvas>#}
+{##}
+{#    <article class="copy">#}
+{#      <h1><span>Discover the Wild.</span><span><em>Protect the Future.</em></span></h1>#}
+{#      <p>WildScan AI is a conservation project that uses computer vision and sound recognition to find, identify and watch over the animals of the forest, without disturbing them.</p>#}
+{#    </article>#}
+{#    <article class="copy">#}
+{#      <h2>The Guardians <em>of the Forest.</em></h2>#}
+{#      <p>Elephants open paths, carry seeds for kilometres and dig water holes that other animals drink from.</p>#}
+{#      <div class="field"><span>Asian elephant</span><i>Elephas maximus</i><span>IUCN: Endangered</span></div>#}
+{#    </article>#}
+{#    <article class="copy">#}
+{#      <h2>Silent. Powerful. <em>Essential.</em></h2>#}
+{#      <p>Where tigers thrive, the whole food chain beneath them is usually healthy too.</p>#}
+{#      <div class="field"><span>Bengal tiger</span><i>Panthera tigris tigris</i><span>IUCN (tiger): Endangered</span></div>#}
+{#    </article>#}
+{#    <article class="copy">#}
+{#      <h2>Every Life <em>Matters.</em></h2>#}
+{#      <p>Chital graze the clearings and sound the alarm when a predator moves. The forest listens to them.</p>#}
+{#      <div class="field"><span>Chital, or spotted deer</span><i>Axis axis</i><span>IUCN: Least Concern</span></div>#}
+{#    </article>#}
+{#    <article class="copy">#}
+{#      <h2>Nature's Hidden <em>Wonders.</em></h2>#}
+{#      <p>Leopards rest above the ground and are easy to walk beneath without ever knowing.</p>#}
+{#      <div class="field"><span>Leopard</span><i>Panthera pardus</i><span>IUCN: Vulnerable</span></div>#}
+{#    </article>#}
+{#    <article class="copy">#}
+{#      <h2>A World Worth <em>Protecting.</em></h2>#}
+{#      <p>Above the canopy, macaws carry colour and seed from one end of a rainforest to the other.</p>#}
+{#      <div class="field"><span>Macaws</span><i>Ara</i><span>Central and South America</span></div>#}
+{#    </article>#}
+{##}
+{#    <nav id="rail" aria-label="Scenes"></nav>#}
+{#    <div id="cue" aria-hidden="true"><span>Scroll to enter</span><b></b></div>#}
+{#  </div>#}
+{#</section>#}
+{##}
+{#<section id="conservation">#}
+{#  <div class="dawn"></div>#}
+{#  <div class="lead rise">#}
+{#    <h2>A forest is too large to watch with human eyes alone.</h2>#}
+{#    <p>Habitat loss, poaching and conflict with people are pushing many species into smaller and smaller spaces. Protecting them starts with knowing where they are. Cameras and microphones can gather that evidence day and night; AI helps people read it in time to act.</p>#}
+{#  </div>#}
+{#  <ol class="steps">#}
+{#    <li class="rise"><h3>See without disturbing</h3><p>Motion-triggered camera traps photograph whatever passes. A vision model sets aside the empty frames of swaying leaves and suggests a species for the rest, so researchers spend their hours on animals.</p><small>Camera traps<br>Species recognition</small></li>#}
+{#    <li class="rise"><h3>Know each individual</h3><p>A tiger's stripes and a leopard's rosettes are as distinct as fingerprints. Pattern matching links new photographs to known animals, which turns sightings into population counts.</p><small>Stripe and spot matching<br>Population monitoring</small></li>#}
+{#    <li class="rise"><h3>Listen to the canopy</h3><p>Much of a rainforest is heard long before it is seen. Acoustic models pick out bird calls and elephant rumbles, and can flag sounds such as chainsaws or gunshots.</p><small>Acoustic sensors<br>Threat detection</small></li>#}
+{#    <li class="rise"><h3>Act while it counts</h3><p>An alert can reach a ranger or a village when an elephant herd nears farmland or a vehicle enters a protected zone. People make the decision; the system gives them time to make it.</p><small>Early warning<br>Human–wildlife conflict</small></li>#}
+{#  </ol>#}
+{#  <p class="quote rise">Technology cannot save a forest. People who know what is in it can.</p>#}
+{#  <p class="note rise">Every identification should be checked by a field expert before it informs a decision.</p>#}
+{#</section>#}
+{#</main>#}
+{##}
+{#<footer id="footer">#}
+{#  <canvas id="leaves" aria-hidden="true"></canvas>#}
+{#  <div class="foot-top">#}
+{#    <h2>Stay with<br><em>the wild.</em></h2>#}
+{#    <nav><a href="#top">Return to the forest</a><a href="#conservation">Conservation</a></nav>#}
+{#  </div>#}
+{#  <div>#}
+{#    <a class="brand" href="#top">WildScan <i>AI</i></a>#}
+{#    <p class="credits" id="credits">Photography from Wikimedia Commons. Each link gives the photographer and licence; images are cropped and colour-graded here. </p>#}
+{#  </div>#}
+{#</footer>#}
+{##}
+{#<script>#}
+{#/* ---------- PHOTOGRAPHS ----------#}
+{#   Each scene tries its files in order. fx / fy = where the animal sits (0–1); change these to reframe.#}
+{#   To use your own photo, put its path (e.g. "photos/tiger.jpg") first in the list. */#}
+{#const SCENES=[#}
+{# {name:"Arrival", fx:.62,fy:.45, filter:"saturate(.6) sepia(.18) brightness(.82) contrast(.96)", tint:"linear-gradient(165deg,rgba(214,222,196,.28),rgba(20,48,32,.42))",#}
+{#  files:["Elephas maximus (Bandipur).jpg","Asian Elephant (Elephas maximus) (7852943934).jpg"]},#}
+{# {name:"Elephant",fx:.55,fy:.42, filter:"saturate(.78) sepia(.12) brightness(.9) contrast(1.05)", tint:"linear-gradient(180deg,rgba(150,170,130,.2),rgba(14,36,24,.35))",#}
+{#  files:["Asian Elephant (Elephas maximus) (7852943934).jpg","Indian Elephant (Elephas maximus indicus) (2855002866).jpg","Elephas maximus (Bandipur).jpg"]},#}
+{# {name:"Tiger",   fx:.52,fy:.42, filter:"saturate(.92) brightness(.72) contrast(1.16)", tint:"linear-gradient(120deg,rgba(6,26,18,.5),rgba(10,34,22,.12) 50%,rgba(2,10,8,.6))",#}
+{#  files:["Bengal tiger (Panthera tigris tigris) female 3.jpg","Tigress at Jim Corbett National Park.jpg"]},#}
+{# {name:"Deer",    fx:.5,fy:.45,  filter:"saturate(.88) sepia(.14) brightness(1) contrast(1.02)", tint:"linear-gradient(215deg,rgba(255,220,145,.28),rgba(50,80,40,.18) 60%,rgba(12,30,18,.3))",#}
+{#  files:["Axis axis (Nagarhole, 2010).jpg","Spotted deer (Axis axis) male.jpg","Spotted deer (Axis axis) female.jpg"]},#}
+{# {name:"Leopard", fx:.52,fy:.4,  filter:"saturate(.75) sepia(.2) brightness(.74) contrast(1.18)", tint:"linear-gradient(200deg,rgba(214,160,85,.22),rgba(12,24,22,.3) 45%,rgba(3,8,8,.66))",#}
+{#  files:["001 Juvenile leopard in the Serengeti National Park Photo by Giles Laurent.jpg","Leopard on the tree.jpg"]},#}
+{# {name:"Birds",   fx:.5,fy:.45,  filter:"saturate(1.02) brightness(.94) contrast(1.05)", tint:"linear-gradient(180deg,rgba(235,215,160,.16),rgba(14,46,34,.25))",#}
+{#  files:["Ara ararauna -Bonito, Mato Grosso do Sul, Brazil -flying-8.jpg","Scarlet Macaws in flight.jpg","Chestnut-fronted macaws (Ara severus) in flight Antioquia.jpg"]}#}
+{#];#}
+{##}
+{#/* MD5 gives Wikimedia's direct image path for a filename */#}
+{#function md5(s){const b=new TextEncoder().encode(s),n=((b.length+8>>6)+1)*16,w=new Uint32Array(n);#}
+{# b.forEach((c,i)=>w[i>>2]|=c<<(i%4*8));w[b.length>>2]|=128<<(b.length%4*8);w[n-2]=b.length*8;#}
+{# let h=[1732584193,4023233417,2562383102,271733878];#}
+{# const S=[7,12,17,22,5,9,14,20,4,11,16,23,6,10,15,21];#}
+{# for(let o=0;o<n;o+=16){let[a,x,c,d]=h;for(let i=0;i<64;i++){let f,g;#}
+{#  if(i<16){f=x&c|~x&d;g=i}else if(i<32){f=d&x|~d&c;g=(5*i+1)%16}else if(i<48){f=x^c^d;g=(3*i+5)%16}else{f=c^(x|~d);g=7*i%16}#}
+{#  const r=S[(i>>4)*4+i%4],v=(a+f+(Math.abs(Math.sin(i+1))*2**32>>>0)+w[o+g])|0;a=d;d=c;c=x;x=(x+(v<<r|v>>>32-r))|0}#}
+{#  h=[h[0]+a>>>0,h[1]+x>>>0,h[2]+c>>>0,h[3]+d>>>0]}#}
+{# return h.map(v=>[0,8,16,24].map(k=>(v>>>k&255).toString(16).padStart(2,"0")).join("")).join("")}#}
+{#function sources(f){#}
+{# if(f.includes("/")||f.startsWith("data:"))return[f];#}
+{# const u=f.replace(/ /g,"_"),h=md5(u),e=encodeURIComponent(u),base="https://upload.wikimedia.org/wikipedia/commons/",p=h[0]+"/"+h.slice(0,2)+"/"+e;#}
+{# return[base+"thumb/"+p+"/1920px-"+e, base+p, "https://commons.wikimedia.org/wiki/Special:FilePath/"+e+"?width=1920"];#}
+{#}#}
+{##}
+{#const $=s=>document.querySelector(s), clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), ease=t=>t*t*(3-2*t), lerp=(a,b,t)=>a+(b-a)*t, seg=(v,a,b)=>ease(clamp((v-a)/(b-a)));#}
+{#const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;#}
+{#let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;#}
+{#const make=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return c};#}
+{##}
+{#/* ---------- the jungle: hand-built in depth layers ---------- */#}
+{#function paintForest(k){#}
+{# const W0=1600,H0=900; seed=211+k*977;#}
+{# /* light, haze, shadow, density, clearing width */#}
+{# const T=[["#c9d2b4","148,166,138","#07140d",1,.16],["#d2cfa6","134,152,112","#08150c",1,.2],["#6f8f7a","52,88,70","#010805",1.45,.07],#}
+{#          ["#f3dfa4","172,172,112","#0d1c0e",.75,.34],["#b99a68","84,92,74","#030a08",1.15,.18],["#eee6bc","140,170,128","#0a1b10",1,.24]][k];#}
+{# const [glow,haze,deep,dense,open]=T, hz=haze.split(",").map(Number), dk=[1,3,5].map(i=>parseInt(deep.slice(i,i+2),16));#}
+{# const tone=(d,l=0)=>`rgb(${dk.map((v,i)=>Math.max(0,Math.min(255,lerp(hz[i],v,d)+l))|0)})`;   /* d: 0 far → 1 near */#}
+{# const side=()=>{const u=rnd();return (u<.5?rnd()*(.5-open):.5+open+rnd()*(.5-open))*W0};#}
+{# const layer=()=>{const c=make(W0,H0);return[c,c.getContext("2d")]};#}
+{##}
+{# function leaf(g,x,y,a,l,w,d){g.save();g.translate(x,y);g.rotate(a);#}
+{#  const gr=g.createLinearGradient(0,-w,0,w);gr.addColorStop(0,tone(d,22));gr.addColorStop(.5,tone(d,2));gr.addColorStop(1,tone(d,-8));g.fillStyle=gr;#}
+{#  g.beginPath();g.moveTo(0,0);g.bezierCurveTo(l*.25,-w,l*.7,-w*.85,l,w*.15);g.bezierCurveTo(l*.65,w*.8,l*.25,w,0,0);g.fill();#}
+{#  g.strokeStyle=tone(d,26);g.globalAlpha=.45;g.lineWidth=Math.max(.6,w*.05);g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(l*.5,-w*.08,l,w*.15);g.stroke();g.restore()}#}
+{# function clump(g,x,y,r,n,d,sz){for(let i=0;i<n;i++){const a=rnd()*6.28,q=Math.sqrt(rnd())*r;leaf(g,x+Math.cos(a)*q,y+Math.sin(a)*q*.6,rnd()*2.6+.3,sz*(.6+rnd()),sz*.24,d)}}#}
+{# function frond(g,x,y,a,len,d){let px=x,py=y;const bend=(Math.cos(a)>=0?1:-1)*(1.3+rnd()*.7),n=22;#}
+{#  for(let i=0;i<n;i++){const t=i/n,aa=a+bend*t*t,nx=px+Math.cos(aa)*len/n,ny=py+Math.sin(aa)*len/n;#}
+{#   g.strokeStyle=tone(d,8);g.lineWidth=(1-t)*len*.016+1;g.beginPath();g.moveTo(px,py);g.lineTo(nx,ny);g.stroke();#}
+{#   const l=len*.24*Math.sin(Math.PI*(t*.85+.1));leaf(g,nx,ny,aa+1.05,l,l*.11,d);leaf(g,nx,ny,aa-1.05,l,l*.11,d);px=nx;py=ny}}#}
+{# function broad(g,x,y,a,l,d){g.strokeStyle=tone(d,4);g.lineWidth=l*.025;g.beginPath();g.moveTo(x,H0+20);g.quadraticCurveTo(x,y+80,x,y);g.stroke();#}
+{#  leaf(g,x,y,a,l,l*.36,d);g.strokeStyle=tone(d,-14);g.lineWidth=1.5;g.save();g.translate(x,y);g.rotate(a);#}
+{#  for(let i=1;i<9;i++){const u=i/9*l*.85;for(const s of[-1,1]){g.beginPath();g.moveTo(u,0);g.quadraticCurveTo(u+l*.07,s*l*.08,u+l*.14,s*l*.24*Math.sin(Math.PI*i/10));g.stroke()}}g.restore()}#}
+{# function trunk(g,x,w,d){const lean=(rnd()-.5)*90;#}
+{#  const gr=g.createLinearGradient(x-w,0,x+w,0);gr.addColorStop(0,tone(d,-10));gr.addColorStop(.7,tone(d,2));gr.addColorStop(1,tone(d,30));g.fillStyle=gr;#}
+{#  g.beginPath();g.moveTo(x-w*.4+lean,-20);g.bezierCurveTo(x-w*.6,300,x-w*.4,620,x-w*1.7,H0+20);g.lineTo(x+w*1.7,H0+20);g.bezierCurveTo(x+w*.4,620,x+w*.6,300,x+w*.4+lean,-20);g.fill();#}
+{#  for(let i=0;i<w*3;i++){const yy=rnd()*H0,xx=x+(rnd()-.5)*w*.8+lean*(1-yy/H0)*.5;g.strokeStyle=tone(d,rnd()<.5?-14:16);g.globalAlpha=.5;g.lineWidth=1+rnd()*2;g.beginPath();g.moveTo(xx,yy);g.lineTo(xx+(rnd()-.5)*6,yy+10+rnd()*40);g.stroke()}g.globalAlpha=1;#}
+{#  if(w>18)for(let i=0;i<90;i++){const yy=rnd()*H0;leaf(g,x+(rnd()-.5)*w,yy,rnd()*6.28,8+rnd()*14,4,d)}}#}
+{# function vine(g,x,d){const ex=x+(rnd()-.5)*380,sag=200+rnd()*500;g.strokeStyle=tone(d,6);g.lineWidth=1.5+rnd()*3;g.beginPath();g.moveTo(x,-10);g.quadraticCurveTo((x+ex)/2+80,sag*1.5,ex,-10);g.stroke();#}
+{#  for(let i=1;i<26;i++){const t=i/26,qx=(1-t)*(1-t)*x+2*t*(1-t)*((x+ex)/2+80)+t*t*ex,qy=-10+2*t*(1-t)*(sag*1.5+10);if(rnd()<.6)leaf(g,qx,qy,1+rnd()*1.2,12+rnd()*16,5,d)}}#}
+{# function mist(g,y,al){const m=g.createLinearGradient(0,y-230,0,y+230);m.addColorStop(0,`rgba(${haze},0)`);m.addColorStop(.5,`rgba(${haze},${al})`);m.addColorStop(1,`rgba(${haze},0)`);g.fillStyle=m;g.fillRect(0,y-230,W0,460)}#}
+{##}
+{# const [far,f]=layer();#}
+{# const sky=f.createRadialGradient(W0*.6,H0*.22,20,W0*.55,H0*.4,W0*.75);sky.addColorStop(0,glow);sky.addColorStop(.45,tone(0));sky.addColorStop(1,tone(.65));f.fillStyle=sky;f.fillRect(0,0,W0,H0);#}
+{# for(const d of[.08,.24]){for(let i=0;i<26*dense;i++){const x=rnd()*W0;trunk(f,x,3+rnd()*7+d*14,d)}#}
+{#  for(let i=0;i<30*dense;i++)clump(f,rnd()*W0,rnd()*H0*.42,55+rnd()*80,70,d,16);#}
+{#  for(let i=0;i<22;i++)clump(f,rnd()*W0,H0*(.78+rnd()*.16),70,70,d,18);mist(f,H0*.7,.55)}#}
+{##}
+{# const [mid,m]=layer();#}
+{# for(let i=0;i<5*dense;i++)trunk(m,side(),16+rnd()*26,.5);#}
+{# for(let i=0;i<9*dense;i++)vine(m,rnd()*W0,.52);#}
+{# for(let i=0;i<5;i++){const x=side(),y=330+rnd()*260;m.strokeStyle=tone(.55);m.lineWidth=13;m.beginPath();m.moveTo(x,H0);m.quadraticCurveTo(x+20,(y+H0)/2,x,y);m.stroke();#}
+{#  for(let j=0;j<9;j++)frond(m,x,y,-Math.PI+j*Math.PI/8+(rnd()-.5)*.3,150+rnd()*110,.55)}#}
+{# for(let i=0;i<16*dense;i++)clump(m,rnd()*W0,rnd()*180,110,110,.55,26);#}
+{# mist(m,H0*.82,.34);#}
+{##}
+{# const [near,n]=layer();#}
+{# n.fillStyle=tone(.88);n.beginPath();n.moveTo(0,H0);for(let x=0;x<=W0;x+=80)n.lineTo(x,H0-60-rnd()*45);n.lineTo(W0,H0);n.fill();#}
+{# for(const e of[-1,1]){const x=e<0?70+rnd()*80:W0-70-rnd()*80;trunk(n,x,46+rnd()*22,.82);for(let j=0;j<3;j++)vine(n,x+(rnd()-.5)*160,.85)}#}
+{# for(let i=0;i<34*dense;i++){const x=side(),y=H0-10-rnd()*70;for(let j=0;j<5;j++)frond(n,x,y,-Math.PI*(.1+j*.2),90+rnd()*130,.74+rnd()*.2)}#}
+{# for(let i=0;i<14*dense;i++){const left=rnd()<.5,x=left?rnd()*W0*(.34-open*.4):W0-rnd()*W0*(.34-open*.4);broad(n,x,H0-90-rnd()*200,(left?-.9:-2.25)+(rnd()-.5),170+rnd()*150,.8+rnd()*.18)}#}
+{# if(k===4){n.strokeStyle=tone(.9);n.lineCap="round";n.lineWidth=58;n.beginPath();n.moveTo(W0+40,330);n.bezierCurveTo(1150,430,850,470,430,450);n.stroke();#}
+{#  n.lineWidth=5;n.strokeStyle=tone(.6,18);n.beginPath();n.moveTo(W0,305);n.bezierCurveTo(1150,404,850,444,450,428);n.stroke();for(let i=0;i<9;i++)clump(n,460+rnd()*1000,470+rnd()*20,45,25,.88,24)}#}
+{# return[far,mid,near]}#}
+{##}
+{#/* ---------- build scenes ---------- */#}
+{#const scenes=SCENES.map((s,i)=>{#}
+{# const el=document.createElement("div");el.className="scene";#}
+{# el.innerHTML='<div class="cam"></div><div class="grade"></div><div class="shade"></div>';#}
+{# const cam=el.firstChild;el.children[1].style.background=s.tint;#}
+{# const layers=paintForest(i);cam.append(...layers);#}
+{# $("#scenes").appendChild(el);#}
+{# const o={...s,el,cam,soft:null,layers};#}
+{# const queue=s.files.flatMap(f=>sources(f).map(u=>({f,u})));#}
+{# (function next(){const q=queue.shift();if(!q){credit(o,null);return}#}
+{#  const img=new Image();img.alt=s.name;img.decoding="async";#}
+{#  img.onload=()=>{const pos=`${s.fx*100}% ${s.fy*100}%`;img.style.objectPosition=pos;img.style.filter=s.filter;#}
+{#   /* a tiny copy, upscaled, is a cheap "seen through mist" version */#}
+{#   const sm=make(96,Math.max(1,Math.round(96*img.naturalHeight/img.naturalWidth)));sm.getContext("2d").drawImage(img,0,0,sm.width,sm.height);#}
+{#   sm.style.objectPosition=pos;sm.style.filter=s.filter+" blur(6px)";sm.className="soft";#}
+{#   cam.replaceChildren(img,sm);o.soft=sm;o.layers=null;credit(o,q.f);dirty=true};#}
+{#  img.onerror=next;img.src=q.u})();#}
+{# return o});#}
+{##}
+{#const credited={};#}
+{#function credit(o,file){#}
+{# if(!file||file.includes("/")||file.startsWith("data:")||credited[file])return;credited[file]=1;#}
+{# const a=document.createElement("a");a.href="https://commons.wikimedia.org/wiki/File:"+encodeURIComponent(file.replace(/ /g,"_"));a.target="_blank";a.rel="noopener";#}
+{# a.textContent=o.name==="Arrival"?"Opening elephant":o.name;$("#credits").append(a," · ");#}
+{#}#}
+{##}
+{#/* ---------- atmosphere textures ---------- */#}
+{#function fogTexture(sd){const N=256,c=make(N,N),g=c.getContext("2d"),im=g.createImageData(N,N);seed=sd;#}
+{# const oct=[4,8,16,32,64].map(n=>({n,v:Array.from({length:n*n},rnd)}));#}
+{# for(let y=0;y<N;y++)for(let x=0;x<N;x++){let s=0,a=.5;#}
+{#  for(const{n,v}of oct){const px=x/N*n,py=y/N*n,x0=px|0,y0=py|0,tx=ease(px-x0),ty=ease(py-y0),at=(i,j)=>v[(j%n)*n+(i%n)];#}
+{#   s+=a*lerp(lerp(at(x0,y0),at(x0+1,y0),tx),lerp(at(x0,y0+1),at(x0+1,y0+1),tx),ty);a*=.52}#}
+{#  const i=(y*N+x)*4;im.data[i]=206;im.data[i+1]=214;im.data[i+2]=192;im.data[i+3]=ease(clamp((s-.34)*2.4))*ease(clamp(Math.min(y,N-1-y)/(N*.34)))*255}#}
+{# g.putImageData(im,0,0);return c}#}
+{#const fogA=fogTexture(11),fogB=fogTexture(53);#}
+{##}
+{#/* blurred, near-black foliage that frames the lens */#}
+{#function foliage(sd,flip){const c=make(900,900),g=c.getContext("2d");seed=sd;#}
+{# if("filter"in g)g.filter="blur(3px)";#}
+{# const leaf=(x,y,a,l,col)=>{g.save();g.translate(x,y);g.rotate(a);g.fillStyle=col;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(l*.4,-l*.24,l,l*.04);g.quadraticCurveTo(l*.45,l*.2,0,0);g.fill();g.restore()};#}
+{# for(let b=0;b<8;b++){let x=-30,y=rnd()*520,a=(rnd()-.35)*1.2;const len=14+rnd()*16,col=`rgb(${4+rnd()*8|0},${17+rnd()*16|0},${10+rnd()*9|0})`;#}
+{#  g.strokeStyle=col;g.lineWidth=4;g.beginPath();g.moveTo(x,y);#}
+{#  const pts=[];for(let i=0;i<len;i++){x+=Math.cos(a)*19;y+=Math.sin(a)*19;a+=.035;g.lineTo(x,y);pts.push([x,y,a])}g.stroke();#}
+{#  pts.forEach(([px,py,pa],i)=>{const l=(75+rnd()*65)*(1-i/len*.55);leaf(px,py,pa+.8+rnd()*.4,l,col);leaf(px,py,pa-.8-rnd()*.4,l,col)})}#}
+{# if(!flip)return c;const m=make(900,900),mg=m.getContext("2d");mg.translate(900,0);mg.scale(-1,1);mg.drawImage(c,0,0);return m}#}
+{#const leafL=foliage(5,false),leafR=foliage(91,true);#}
+{#function trunk(sd){const c=make(300,900),g=c.getContext("2d");seed=sd;if("filter"in g)g.filter="blur(5px)";#}
+{# g.fillStyle="#030b07";g.beginPath();g.moveTo(90,-20);g.bezierCurveTo(125,300,75,600,40,920);g.lineTo(245,920);g.bezierCurveTo(190,620,215,280,190,-20);g.fill();#}
+{# g.strokeStyle="#0a1b11";for(let i=0;i<60;i++){const x=95+rnd()*95,y=rnd()*900;g.lineWidth=1+rnd()*3;g.beginPath();g.moveTo(x,y);g.lineTo(x+(rnd()-.5)*12,y+30+rnd()*80);g.stroke()}return c}#}
+{#const trunkA=trunk(3),trunkB=trunk(44);#}
+{#seed=123;#}
+{#const motes=Array.from({length:60},()=>({x:rnd(),y:rnd(),r:.4+rnd()*1.7,s:.2+rnd(),p:rnd()*7}));#}
+{#const birds=Array.from({length:17},(_,i)=>({y:.08+rnd()*.5,off:rnd(),z:.35+rnd()*.85,p:rnd()*7,col:["#c23b22","#1f6fa8","#e0a526","#2f8f5b","#d85a2a"][i%5],tip:["#1f5f9e","#0f3d66","#1b6f8f","#1e5f7a","#1d4f8c"][i%5]}));#}
+{##}
+{#/* ---------- render ---------- */#}
+{#const stage=$("#stage"),cv=$("#fx"),g=cv.getContext("2d"),journey=$("#journey"),copies=[...document.querySelectorAll(".copy")],cue=$("#cue"),rail=$("#rail"),head=$("header");#}
+{#let W,H,DPR,dirty=true,p=0,target=0,mx=0,my=0,smx=0,smy=0;#}
+{#/* mist, sunlight, darkness, foliage for each scene */#}
+{#const MOOD=[[.45,.5,0,.8],[.4,.3,0,.7],[.2,.06,.3,1],[.14,1,0,.55],[.24,.45,.22,.85],[.1,.7,0,.6]];#}
+{##}
+{#function size(){DPR=Math.min(devicePixelRatio||1,1.5);W=stage.clientWidth;H=stage.clientHeight;cv.width=W*DPR;cv.height=H*DPR;dirty=true}#}
+{#const N=SCENES.length;#}
+{#const scrollRange=()=>journey.offsetHeight-innerHeight;#}
+{#function goTo(i){scrollTo({top:journey.offsetTop+scrollRange()*(i===0?0:(i+.55)/N),behavior:reduced?"auto":"smooth"})}#}
+{#SCENES.forEach((s,i)=>{const a=document.createElement("a");a.href="#journey";a.innerHTML=`<span>${s.name}</span>`;a.onclick=e=>{e.preventDefault();goTo(i)};rail.appendChild(a)});#}
+{#$('[data-go]').onclick=e=>{e.preventDefault();goTo(1)};#}
+{##}
+{#function fog(tex,alpha,y,h,speed,t,scale){#}
+{# if(alpha<=.01)return;g.globalAlpha=clamp(alpha);const w=Math.round(Math.max(W,900)*scale);let x=-Math.round(((t*speed+p*w*.25)%w+w)%w);#}
+{# for(;x<W;x+=w)g.drawImage(tex,x,y,w,h)}#}
+{##}
+{#function frame(now){#}
+{# const t=reduced?0:now/1000;#}
+{# target=clamp((scrollY-journey.offsetTop)/scrollRange())*N;#}
+{# p=reduced?target:p+(target-p)*.085; if(Math.abs(target-p)<.001)p=target;#}
+{# smx+=(mx-smx)*.04;smy+=(my-smy)*.04;#}
+{# const visible=scrollY<journey.offsetTop+journey.offsetHeight;#}
+{# head.classList.toggle("off",!visible&&$("#footer").getBoundingClientRect().top>60);#}
+{# if(visible||dirty){dirty=false;draw(t)}#}
+{# requestAnimationFrame(frame)}#}
+{##}
+{#function draw(t){#}
+{# const i=Math.min(N-1,p|0), local=p-i;#}
+{# scenes.forEach((s,k)=>{#}
+{#  const d=p-k;                       /* 0 → 1 while this scene owns the screen */#}
+{#  const inA=k===0?1:seg(d,-.2,.16), alive=d>-.2&&d<1.18;#}
+{#  s.el.style.visibility=alive?"visible":"hidden";if(!alive)return;#}
+{#  s.el.style.opacity=inA;s.el.style.zIndex=k;#}
+{#  const q=clamp((d+.2)/1.35), emerge=k===0?.45+.3*seg(d,0,.8):seg(d,-.08,.5);#}
+{#  let scale=lerp(1.02,1.14,q),x=0,y=0;#}
+{#  if(k===0)scale=1.04+d*.14;#}
+{#  if(k===2){x=lerp(2.4,-2.4,q);y=Math.sin(q*3.14)*.5}           /* camera follows the tiger */#}
+{#  if(k===3){scale=lerp(1.12,1.03,q)}                             /* the clearing opens out */#}
+{#  if(k===4){y=lerp(-2.6,2,q);x=lerp(-1,.8,q)}                    /* tilt up to the branch */#}
+{#  if(k===5){y=lerp(-3.4,2.8,q)}                                  /* rise through the canopy */#}
+{#  if(reduced){scale=1.03;x=y=0}#}
+{#  s.cam.style.transformOrigin=`${s.fx*100}% ${s.fy*100}%`;#}
+{#  s.cam.style.transform=`translate3d(${x-smx*.5}%,${y-smy*.4}%,0) scale(${scale})`;#}
+{#  /* depth: near plants travel further than far ones */#}
+{#  if(s.layers&&!reduced)s.layers.forEach((c,n)=>{c.style.transformOrigin="50% 70%";c.style.transform=`translate3d(${-smx*n*.9}%,${(q-.5)*-n*1.2-smy*n*.5}%,0) scale(${1+q*n*.07})`});#}
+{#  if(s.soft)s.soft.style.opacity=(1-emerge)*.92;#}
+{#  /* a new place opens outward from the animal, like mist parting */#}
+{#  if(k&&inA<1){const r=lerp(5,130,inA),m=`radial-gradient(ellipse at ${s.fx*100}% ${s.fy*100}%,#000 ${r*.45}%,transparent ${r}%)`;s.el.style.maskImage=s.el.style.webkitMaskImage=m}#}
+{#  else s.el.style.maskImage=s.el.style.webkitMaskImage="none";#}
+{# });#}
+{##}
+{# copies.forEach((c,k)=>{const d=p-k;#}
+{#  const a=k===0?1-seg(d,.45,.8):seg(d,.16,.42)*(k===N-1?1:1-seg(d,.8,.98));#}
+{#  c.style.opacity=a;c.style.transform=`translate3d(0,${reduced?0:(1-a)*(d>.6?-34:34)}px,0)`;c.style.visibility=a>0?"visible":"hidden"});#}
+{# cue.style.opacity=1-seg(p,.05,.35);#}
+{# [...rail.children].forEach((a,k)=>a.classList.toggle("on",k===i));#}
+{##}
+{# /* atmosphere */#}
+{# g.setTransform(DPR,0,0,DPR,0,0);g.globalAlpha=1;g.globalCompositeOperation="source-over";g.clearRect(0,0,W,H);#}
+{# const j=Math.min(N-1,i+1),blend=seg(local,.72,1),mood=n=>lerp(MOOD[i][n],MOOD[j][n],blend);#}
+{# const surge=i<N-1?Math.exp(-((local-.94)**2)/.012):0; const surge0=i>0?Math.exp(-((local+.06)**2)/.012):0;#}
+{# const mist=mood(0)+Math.max(surge,surge0)*.55, sun=mood(1), dark=mood(2), leaf=mood(3);#}
+{##}
+{# if(dark>0){const r=g.createRadialGradient(W*.54,H*.42,H*.12,W*.54,H*.42,W*.66);r.addColorStop(0,"rgba(2,9,6,0)");r.addColorStop(1,`rgba(2,9,6,${dark*1.8})`);g.fillStyle=r;g.fillRect(0,0,W,H)}#}
+{##}
+{# g.globalCompositeOperation="screen";#}
+{# const breathe=.82+.18*Math.sin(t*.32);#}
+{# for(let r=0;r<5;r++){const x=W*(.52+r*.13)+Math.sin(t*.11+r*2)*30,w=W*(.022+.018*((r*7)%3));#}
+{#  g.save();g.translate(x,-H*.12);g.rotate(.42+r*.015);#}
+{#  const lg=g.createLinearGradient(-w,0,w,0);const al=sun*breathe*(.09+.03*Math.sin(t*.5+r*1.7));#}
+{#  lg.addColorStop(0,"rgba(255,226,160,0)");lg.addColorStop(.5,`rgba(255,226,160,${Math.max(0,al)})`);lg.addColorStop(1,"rgba(255,226,160,0)");#}
+{#  g.fillStyle=lg;g.fillRect(-w,0,w*2,H*1.35);g.restore()}#}
+{# g.globalCompositeOperation="source-over";#}
+{##}
+{# fog(fogA,mist*.55,H*.08,H*.8,9,t,1.5);#}
+{# fog(fogB,mist*.85,H*.42,H*.75,19,t,1.15);#}
+{# fog(fogA,mist*.4,H*.66,H*.55,-13,t+90,.9);#}
+{# g.globalAlpha=1;#}
+{##}
+{# g.fillStyle="#f1e3b4";#}
+{# for(const m of motes){const x=((m.x+t*.004*m.s+Math.sin(t*.3+m.p)*.01)%1)*W,y=((m.y-t*.007*m.s-p*.12*m.s)%1+1)%1*H;#}
+{#  g.globalAlpha=(.12+.22*(.5+.5*Math.sin(t*m.s+m.p)))*(.35+sun*.65);g.beginPath();g.arc(x,y,m.r,0,7);g.fill()}#}
+{# g.globalAlpha=1;#}
+{##}
+{# /* trunks slide aside as the tiger is found */#}
+{# const d2=p-2;#}
+{# if(d2>-.2&&d2<1.1){const a=seg(d2,-.2,.05)*(1-seg(d2,.85,1.1)),open=seg(d2,0,.75),tw=H*.36;g.globalAlpha=a*.96;#}
+{#  g.drawImage(trunkA,lerp(W*.26,-tw*.45,open),0,tw,H);g.drawImage(trunkB,lerp(W*.62,W-tw*.5,open),0,tw,H);g.globalAlpha=1}#}
+{##}
+{# /* birds */#}
+{# const d5=p-5;#}
+{# if(d5>-.1){const a=seg(d5,-.1,.25);#}
+{#  for(const b of birds){const u=((b.off+t*.028*b.z+d5*.55*b.z)%1),x=lerp(-120,W+120,u),y=H*b.y+Math.sin(u*9+b.p)*26-d5*H*.1*b.z,s=b.z*Math.min(1.2,W/1300),f=Math.sin(t*(7-b.z*2)+b.p);#}
+{#   g.save();g.translate(x,y);g.scale(s,s);g.rotate(Math.cos(u*9+b.p)*.09);g.globalAlpha=a*(.55+b.z*.35);#}
+{#   const wing=(dir,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(8,0);g.quadraticCurveTo(2,dir*f*20-3,-16,dir*f*36);g.quadraticCurveTo(-10,dir*f*12+2,-9,1);g.fill()};#}
+{#   wing(.65,b.tip);#}
+{#   g.fillStyle=b.col;g.beginPath();g.moveTo(25,-1);g.quadraticCurveTo(18,-7,7,-5);g.quadraticCurveTo(-7,-5,-17,-1);g.lineTo(-46,4);g.lineTo(-16,4);g.quadraticCurveTo(3,8,19,3);g.fill();#}
+{#   wing(1,b.col);g.restore()}#}
+{#  g.globalAlpha=1}#}
+{##}
+{# /* near foliage: the fastest parallax layer, parting at each new scene */#}
+{# const part=(surge+surge0)*.06, s=Math.max(H*.72,W*.34), sway=Math.sin(t*.45)*.008;#}
+{# const rise=seg(p,4.75,5.6)*H*1.3;#}
+{# g.globalAlpha=leaf;#}
+{# g.save();g.translate(-s*(.16+part)-smx*16,-s*.2+rise-p*6-smy*10);g.rotate(sway);g.drawImage(leafL,0,0,s,s);g.restore();#}
+{# g.save();g.translate(W+s*(.14+part)-smx*24,-s*.3+rise+Math.sin(p*1.3)*18-smy*12);g.rotate(-sway);g.drawImage(leafR,-s,0,s,s);g.restore();#}
+{# g.save();g.translate(W+s*(.2+part)-smx*30,H+s*.24+rise*.5);g.rotate(Math.PI+sway);g.drawImage(leafL,0,0,s,s);g.restore();#}
+{# g.globalAlpha=1;#}
+{#}#}
+{##}
+{#/* footer canopy */#}
+{#function footer(){const c=$("#leaves"),r=c.parentElement.getBoundingClientRect();c.width=r.width;c.height=r.height;const x=c.getContext("2d"),s=Math.min(760,r.width*.6);#}
+{# x.globalAlpha=.28;x.drawImage(fogA,0,r.height*.35,r.width,r.height*.7);x.globalAlpha=.85;x.drawImage(leafR,r.width-s*.82,-s*.28,s,s);x.globalAlpha=.6;x.drawImage(leafL,-s*.45,r.height-s*.6,s,s)}#}
+{##}
+{#addEventListener("resize",()=>{size();footer()});#}
+{#addEventListener("pointermove",e=>{if(reduced||e.pointerType==="touch")return;mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1},{passive:true});#}
+{#const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add("in")),{threshold:.15});#}
+{#document.querySelectorAll(".rise").forEach(e=>io.observe(e));#}
+{#size();footer();requestAnimationFrame(frame);#}
+{#</script>#}
+{#</body>#}
+{#</html>#}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guide Home Page | Wildlife Scan AI</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#FFF8F3',
+                            100: '#FFEDE0',
+                            200: '#FFD6BA',
+                            300: '#FFB585',
+                            400: '#FF8533',
+                            500: '#FF6B00',
+                            600: '#E05A00',
+                            700: '#B84700',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Animations & Keyframes */
+        @keyframes spinSlow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulseRing {
+            0% {
+                transform: scale(0.95);
+                opacity: 0.85;
+            }
+            70% {
+                transform: scale(1.22);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1.22);
+                opacity: 0;
+            }
+        }
+
+        @keyframes fadeUp {
+            0% {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-spin-slow {
+            animation: spinSlow 9s linear infinite;
+        }
+
+        .animate-pulse-ring {
+            animation: pulseRing 2.4s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        }
+
+        .stagger-1 { animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both; }
+        .stagger-2 { animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both; }
+        .stagger-3 { animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both; }
+        .stagger-4 { animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.30s both; }
+
+        /* Dropdown Menu Smooth Transition */
+        .profile-dropdown {
+            opacity: 0;
+            transform: translateY(-10px) scale(0.96);
+            pointer-events: none;
+            transition: opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+            transform-origin: top right;
+        }
+
+        .profile-dropdown.is-open {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        /* Soft Orange Glow Shadows */
+        .shadow-orange-soft {
+            box-shadow: 0 12px 32px -6px rgba(255, 107, 0, 0.11), 0 4px 12px -2px rgba(255, 107, 0, 0.05);
+        }
+
+        .shadow-orange-hover {
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .shadow-orange-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 38px -8px rgba(255, 107, 0, 0.22), 0 8px 16px -4px rgba(255, 107, 0, 0.1);
+            border-color: #FF8533;
+        }
+
+        /* Subtle background dot pattern */
+        .bg-dot-orange {
+            background-image: radial-gradient(rgba(255, 107, 0, 0.14) 1.2px, transparent 1.2px);
+            background-size: 24px 24px;
+        }
+    </style>
+</head>
+<body class="bg-brand-50/60 text-slate-800 antialiased min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-brand-100">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+
+            <!-- Left: Wildlife Scan AI Brand Logo & Badge -->
+            <a href="#" class="flex items-center gap-3.5 group">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-500 to-orange-500 flex items-center justify-center text-white shadow-md shadow-brand-500/25 group-hover:scale-105 transition-transform duration-300">
+                    <!-- Wildlife Scan / Paw & Lens SVG Icon -->
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 3.75H6A2.25 2.25 0 003.75 6v1.5M16.5 3.75H18A2.25 2.25 0 0120.25 6v1.5m0 9V18A2.25 2.25 0 0118 20.25h-1.5m-9 0H6A2.25 2.25 0 013.75 18v-1.5" />
+                        <circle cx="12" cy="13" r="3" fill="currentColor" fill-opacity="0.2"></circle>
+                        <circle cx="8.5" cy="9.5" r="1" fill="currentColor"></circle>
+                        <circle cx="12" cy="8.5" r="1" fill="currentColor"></circle>
+                        <circle cx="15.5" cy="9.5" r="1" fill="currentColor"></circle>
+                    </svg>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-2.5">
+                    <span class="font-display font-extrabold text-xl tracking-tight text-slate-900">
+                        Wildlife Scan <span class="text-brand-500">AI</span>
+                    </span>
+                    <span class="inline-flex items-center w-fit text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-brand-100 text-brand-600 border border-brand-200/70">
+                        Guide Portal
+                    </span>
+                </div>
+            </a>
+
+            <!-- Right: Single Circular Round Profile Button + Dropdown Menu -->
+            <div class="relative" id="profileMenuWrapper">
+                <button
+                    type="button"
+                    id="profileMenuButton"
+                    aria-expanded="false"
+                    aria-haspopup="true"
+                    aria-label="Open profile menu"
+                    class="group relative w-12 h-12 rounded-full flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 cursor-pointer"
+                >
+                    <!-- Expanding Pulse Ring -->
+                    <span class="absolute inset-0 rounded-full border-2 border-brand-500/70 animate-pulse-ring"></span>
+                    <!-- Rotating Dashed Orange Border -->
+                    <span class="absolute inset-0 rounded-full border-2 border-dashed border-brand-400 animate-spin-slow"></span>
+                    <!-- Round Circular Avatar Core -->
+                    <span class="relative w-10 h-10 rounded-full bg-gradient-to-tr from-brand-600 to-brand-400 text-white flex items-center justify-center shadow-md shadow-brand-500/30 group-hover:scale-105 transition-transform duration-300">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                        </svg>
+                    </span>
+                    <!-- Active Online Indicator -->
+                    <span class="absolute bottom-0.5 right-0.5 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+                </button>
+
+                <!-- Animated Dropdown Menu -->
+                <div
+                    id="profileDropdownMenu"
+                    role="menu"
+                    aria-orientation="vertical"
+                    aria-labelledby="profileMenuButton"
+                    class="profile-dropdown absolute right-0 mt-3 w-64 rounded-2xl bg-white border border-brand-100 shadow-2xl shadow-brand-500/15 py-2 z-50"
+                >
+                    <!-- Dropdown Header -->
+                    <div class="px-4 py-3 border-b border-brand-50 flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center font-display font-bold text-sm flex-shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold text-slate-900 truncate">Guide Account</p>
+                            <p class="text-xs text-brand-600 font-medium">Wildlife Scan AI</p>
+                        </div>
+                    </div>
+
+                    <!-- Profile Links -->
+                    <div class="p-1.5 space-y-1">
+                        <!-- 1. View Profile -->
+                        <a href="/myapp/guideview_profile/" role="menuitem" class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
+                            <span class="w-8 h-8 rounded-lg bg-brand-50 text-brand-500 group-hover:bg-brand-500 group-hover:text-white flex items-center justify-center transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                                </svg>
+                            </span>
+                            <span>View Profile</span>
+                        </a>
+
+                        <!-- 2. Edit Profile -->
+                        <a href="/myapp/editguideprofile/" role="menuitem" class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
+                            <span class="w-8 h-8 rounded-lg bg-brand-50 text-brand-500 group-hover:bg-brand-500 group-hover:text-white flex items-center justify-center transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
+                                </svg>
+                            </span>
+                            <span>Edit Profile</span>
+                        </a>
+
+                        <!-- 3. Change Password -->
+                        <a href="/myapp/guidechange_password/" role="menuitem" class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
+                            <span class="w-8 h-8 rounded-lg bg-brand-50 text-brand-500 group-hover:bg-brand-500 group-hover:text-white flex items-center justify-center transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                                </svg>
+                            </span>
+                            <span>Change Password</span>
+                        </a>
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="my-1 border-t border-slate-100"></div>
+
+                    <!-- 4. Logout (Subtle Red/Danger Hover State) -->
+                    <div class="p-1.5">
+                        <a href="/myapp/login_page/" role="menuitem" class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-red-50 hover:text-red-600 transition-colors">
+                            <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 group-hover:bg-red-500 group-hover:text-white flex items-center justify-center transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+                                </svg>
+                            </span>
+                            <span>Logout</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- Main Dashboard Content -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+        <!-- Django Flash Messages Alert Block -->
+        {% if messages %}
+        <div class="stagger-1 mb-6 space-y-3" id="djangoMessagesContainer">
+            {% for message in messages %}
+            <div class="flex items-center justify-between gap-4 px-5 py-4 rounded-2xl bg-white border border-brand-200 shadow-orange-soft text-slate-800">
+                <div class="flex items-center gap-3.5">
+                    <span class="w-9 h-9 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+                        </svg>
+                    </span>
+                    <p class="text-sm font-medium text-slate-800">{{ message }}</p>
+                </div>
+                <button type="button" onclick="this.parentElement.remove()" aria-label="Dismiss notification" class="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Welcoming Guide Home Page Banner -->
+        <section class="stagger-1 relative overflow-hidden rounded-3xl bg-white border border-brand-100 shadow-orange-soft p-7 sm:p-10 mb-10 bg-dot-orange">
+            <!-- Soft Orange Ambient Glows -->
+            <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-gradient-to-br from-brand-400/20 to-brand-200/10 blur-2xl"></div>
+            <div class="pointer-events-none absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-brand-100/50 blur-2xl"></div>
+
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div class="max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-600 text-xs font-semibold mb-4">
+                        <span class="w-2 h-2 rounded-full bg-brand-500 animate-ping"></span>
+                        <span>Expedition Operations Active</span>
+                    </div>
+                    <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-3">
+                        Guide Home Page
+                    </h1>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                        Welcome back to <span class="font-semibold text-slate-800">Wildlife Scan AI</span>. Review your assigned wildlife tour packages, inspect past expedition logs, or file new field reports below.
+                    </p>
+                </div>
+
+                <!-- Decorative Expedition Status Pill -->
+                <div class="flex-shrink-0">
+                    <div class="inline-flex items-center gap-3.5 px-5 py-3.5 rounded-2xl bg-brand-50/90 border border-brand-200/80">
+                        <div class="w-10 h-10 rounded-xl bg-brand-500 text-white flex items-center justify-center shadow-sm shadow-brand-500/25">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="9"></circle>
+                                <polygon points="15.5 8.5 13.8 13.8 8.5 15.5 10.2 10.2 15.5 8.5" fill="currentColor" fill-opacity="0.25"></polygon>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-brand-600">Field Status</p>
+                            <p class="text-sm font-bold text-slate-900">Ready for Dispatch</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section Title -->
+        <div class="stagger-2 flex items-center justify-between mb-6 px-1">
+            <div>
+                <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900">Tour & Reporting Workspace</h2>
+                <p class="text-xs sm:text-sm text-slate-500">Select an action card to manage your assigned tours</p>
+            </div>
+            <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 bg-brand-100/70 px-3 py-1 rounded-full">
+                3 Core Modules
+            </span>
+        </div>
+
+        <!-- 3 Core Guide Action Cards -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+            <!-- Card 1: Assigned Package -->
+            <a href="/myapp/view_assigned_package/" class="stagger-2 group relative bg-white rounded-3xl p-7 border border-brand-100 shadow-orange-soft shadow-orange-hover flex flex-col justify-between overflow-hidden">
+                <div class="absolute top-0 right-0 w-28 h-28 bg-brand-50 rounded-bl-full -mr-5 -mt-5 transition-transform duration-300 group-hover:scale-110"></div>
+
+                <div>
+                    <div class="w-14 h-14 rounded-2xl bg-brand-50 group-hover:bg-brand-500 text-brand-500 group-hover:text-white flex items-center justify-center mb-6 transition-colors duration-300 shadow-sm">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z" />
+                        </svg>
+                    </div>
+
+                    <h3 class="font-display text-xl font-bold text-slate-900 group-hover:text-brand-600 transition-colors mb-2.5">
+                        Assigned Package
+                    </h3>
+                    <p class="text-sm text-slate-500 leading-relaxed mb-7">
+                        Inspect your scheduled safari routes, assigned wildlife tour packages, dates, and visitor group details.
+                    </p>
+                </div>
+
+                <div class="flex items-center justify-between pt-4 border-t border-brand-50 text-sm font-semibold text-brand-500 group-hover:text-brand-600">
+                    <span>Open Package</span>
+                    <span class="w-8 h-8 rounded-full bg-brand-50 group-hover:bg-brand-500 group-hover:text-white flex items-center justify-center transition-colors duration-300">
+                        <svg class="w-4 h-4 transform group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                        </svg>
+                    </span>
+                </div>
+            </a>
+
+            <!-- Card 2: View Tour Reports -->
+            <a href="/myapp/guide_view_tour_reports/" class="stagger-3 group relative bg-white rounded-3xl p-7 border border-brand-100 shadow-orange-soft shadow-orange-hover flex flex-col justify-between overflow-hidden">
+                <div class="absolute top-0 right-0 w-28 h-28 bg-brand-50 rounded-bl-full -mr-5 -mt-5 transition-transform duration-300 group-hover:scale-110"></div>
+
+                <div>
+                    <div class="w-14 h-14 rounded-2xl bg-brand-50 group-hover:bg-brand-500 text-brand-500 group-hover:text-white flex items-center justify-center mb-6 transition-colors duration-300 shadow-sm">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+                        </svg>
+                    </div>
+
+                    <h3 class="font-display text-xl font-bold text-slate-900 group-hover:text-brand-600 transition-colors mb-2.5">
+                        View Tour Reports
+                    </h3>
+                    <p class="text-sm text-slate-500 leading-relaxed mb-7">
+                        Browse submitted wildlife sighting logs, expedition summaries, and past tour completion reports.
+                    </p>
+                </div>
+
+                <div class="flex items-center justify-between pt-4 border-t border-brand-50 text-sm font-semibold text-brand-500 group-hover:text-brand-600">
+                    <span>Browse Reports</span>
+                    <span class="w-8 h-8 rounded-full bg-brand-50 group-hover:bg-brand-500 group-hover:text-white flex items-center justify-center transition-colors duration-300">
+                        <svg class="w-4 h-4 transform group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                        </svg>
+                    </span>
+                </div>
+            </a>
+
+            <!-- Card 3: Write Tour Report -->
+            <a href="/myapp/guide_add_report/" class="stagger-4 group relative bg-white rounded-3xl p-7 border border-brand-100 shadow-orange-soft shadow-orange-hover flex flex-col justify-between overflow-hidden">
+                <div class="absolute top-0 right-0 w-28 h-28 bg-brand-50 rounded-bl-full -mr-5 -mt-5 transition-transform duration-300 group-hover:scale-110"></div>
+
+                <div>
+                    <div class="w-14 h-14 rounded-2xl bg-brand-50 group-hover:bg-brand-500 text-brand-500 group-hover:text-white flex items-center justify-center mb-6 transition-colors duration-300 shadow-sm">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+                        </svg>
+                    </div>
+
+                    <h3 class="font-display text-xl font-bold text-slate-900 group-hover:text-brand-600 transition-colors mb-2.5">
+                        Write Tour Report
+                    </h3>
+                    <p class="text-sm text-slate-500 leading-relaxed mb-7">
+                        Document new field observations, wildlife encounters, trail notes, and daily expedition updates.
+                    </p>
+                </div>
+
+                <div class="flex items-center justify-between pt-4 border-t border-brand-50 text-sm font-semibold text-brand-500 group-hover:text-brand-600">
+                    <span>Create Report</span>
+                    <span class="w-8 h-8 rounded-full bg-brand-50 group-hover:bg-brand-500 group-hover:text-white flex items-center justify-center transition-colors duration-300">
+                        <svg class="w-4 h-4 transform group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                        </svg>
+                    </span>
+                </div>
+            </a>
+
+        </section>
+
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer class="bg-white border-t border-brand-100 mt-auto">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-slate-500">
+            <p class="flex items-center gap-2 font-medium">
+                <span class="w-2 h-2 rounded-full bg-brand-500"></span>
+                <span>Wildlife Scan AI &mdash; Guide Portal</span>
+            </p>
+            <div class="flex items-center gap-5">
+                <a href="/myapp/view_assigned_package/" class="hover:text-brand-600 transition-colors">Assigned Package</a>
+                <a href="/myapp/guide_view_tour_reports/" class="hover:text-brand-600 transition-colors">View Reports</a>
+                <a href="/myapp/guide_add_report/" class="hover:text-brand-600 transition-colors">Write Report</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Interactive Dropdown Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const profileWrapper = document.getElementById('profileMenuWrapper');
+            const profileButton = document.getElementById('profileMenuButton');
+            const profileDropdown = document.getElementById('profileDropdownMenu');
+
+            if (!profileWrapper || !profileButton || !profileDropdown) return;
+
+            const toggleDropdown = (forceState) => {
+                const isOpen = typeof forceState === 'boolean'
+                    ? forceState
+                    : !profileDropdown.classList.contains('is-open');
+
+                profileDropdown.classList.toggle('is-open', isOpen);
+                profileButton.setAttribute('aria-expanded', String(isOpen));
+            };
+
+            // Toggle menu when clicking the round profile button
+            profileButton.addEventListener('click', (event) => {
+                event.stopPropagation();
+                toggleDropdown();
+            });
+
+            // Close when clicking outside the profile wrapper
+            document.addEventListener('click', (event) => {
+                if (!profileWrapper.contains(event.target)) {
+                    toggleDropdown(false);
+                }
+            });
+
+            // Close on Escape key press for accessibility
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && profileDropdown.classList.contains('is-open')) {
+                    toggleDropdown(false);
+                    profileButton.focus();
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

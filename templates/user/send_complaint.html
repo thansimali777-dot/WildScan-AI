@@ -1,0 +1,785 @@
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Title</title>#}
+{#</head>#}
+{#<body>#}
+{#<h1>Complaint</h1>#}
+{#<form action="/myapp/send_complaint_post/" method="post">#}
+{#    <label>Complaint</label><br><br>#}
+{#    <textarea rows="10" cols="30" name="complaint"></textarea><br><br>#}
+{#    <button type="submit">Submit</button>#}
+{#</form>#}
+{#<a href="/myapp/user_home/">Home Page</a>#}
+{#</body>#}
+{#</html>#}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Send Complaint — WildscanAi</title>
+
+    <!-- Google Fonts: Instrument Serif & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            /* Strictly 3 Colors: 60% #E9E8DC | 30% #101B19 | 10% #B7C99B */
+            --ivory: #E9E8DC;
+            --forest: #101B19;
+            --sage: #B7C99B;
+
+            --forest-06: rgba(16, 27, 25, 0.06);
+            --forest-12: rgba(16, 27, 25, 0.12);
+            --forest-22: rgba(16, 27, 25, 0.22);
+            --forest-62: rgba(16, 27, 25, 0.62);
+
+            --ivory-10: rgba(233, 232, 220, 0.1);
+            --ivory-18: rgba(233, 232, 220, 0.18);
+            --ivory-68: rgba(233, 232, 220, 0.68);
+
+            --sage-16: rgba(183, 201, 155, 0.16);
+            --sage-35: rgba(183, 201, 155, 0.35);
+
+            --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--ivory);
+            color: var(--forest);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Subtle Architectural Line Grid */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image:
+                linear-gradient(to right, var(--forest-06) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--forest-06) 1px, transparent 1px);
+            background-size: 44px 44px;
+        }
+
+        .ambient-glow {
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--sage) 0%, transparent 70%);
+            filter: blur(95px);
+            opacity: 0.42;
+            bottom: -150px;
+            right: -120px;
+            pointer-events: none;
+            z-index: 0;
+            animation: drift 20s ease-in-out infinite alternate;
+        }
+
+        @keyframes drift {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(-40px, -32px) scale(1.08); }
+        }
+
+        /* Django Messages Toast Stack */
+        .toast-stack {
+            position: fixed;
+            top: 22px;
+            right: 22px;
+            z-index: 120;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 360px;
+            width: calc(100% - 44px);
+        }
+
+        .toast {
+            background: var(--forest);
+            color: var(--ivory);
+            padding: 13px 15px;
+            border-radius: 14px;
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+            box-shadow: 0 18px 40px -12px rgba(16, 27, 25, 0.35);
+            border: 1px solid var(--sage-35);
+            animation: toastIn 0.55s var(--ease-out-expo) forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .toast.removing { animation: toastOut 0.35s var(--ease-out-expo) forwards; }
+
+        .toast-icon {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            background: var(--sage-16);
+            color: var(--sage);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .toast-body { flex: 1; font-size: 0.86rem; line-height: 1.45; padding-top: 2px; }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: var(--ivory-68);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 6px;
+        }
+
+        .toast-close:hover { color: var(--ivory); background: var(--ivory-10); }
+
+        .toast-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 2px;
+            background: var(--sage);
+            width: 100%;
+            transform-origin: left;
+            animation: shrinkBar 5.5s linear forwards;
+        }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(-16px) scale(0.96); filter: blur(6px); }
+            to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+        @keyframes toastOut { to { opacity: 0; transform: translateX(24px) scale(0.96); } }
+        @keyframes shrinkBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+        /* Top Navigation */
+        .topbar {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 24px 24px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand-mark {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .brand-emblem {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: var(--forest);
+            color: var(--sage);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.45s var(--ease-spring), background 0.25s, color 0.25s;
+        }
+
+        .brand-mark:hover .brand-emblem {
+            transform: rotate(-8deg) scale(1.06);
+            background: var(--sage);
+            color: var(--forest);
+        }
+
+        .brand-name {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 1.6rem;
+            color: var(--forest);
+        }
+
+        .brand-name span { font-style: italic; }
+
+        .home-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 16px;
+            border-radius: 999px;
+            border: 1.5px solid var(--forest-12);
+            background: var(--ivory);
+            color: var(--forest);
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 600;
+            transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.3s var(--ease-spring);
+        }
+
+        .home-link:hover {
+            background: var(--forest);
+            color: var(--ivory);
+            border-color: var(--forest);
+            transform: translateY(-1px);
+        }
+
+        /* Center Stage */
+        .stage {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 28px 20px 52px;
+        }
+
+        /* Dispatch Card */
+        .dispatch-card {
+            width: 100%;
+            max-width: 600px;
+            background: var(--ivory);
+            border: 1.5px solid var(--forest);
+            border-radius: 26px;
+            overflow: hidden;
+            box-shadow:
+                0 30px 70px -28px rgba(16, 27, 25, 0.28),
+                0 0 0 6px var(--forest-06);
+            animation: cardRise 0.8s var(--ease-out-expo) both;
+        }
+
+        @keyframes cardRise {
+            from { opacity: 0; transform: translateY(24px) scale(0.97); filter: blur(8px); }
+            to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+
+        /* Dark Signal Header (#101B19) */
+        .dispatch-header {
+            background: var(--forest);
+            color: var(--ivory);
+            padding: 30px 34px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-copy { position: relative; z-index: 1; }
+
+        .status-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: var(--sage-16);
+            border: 1px solid var(--sage-35);
+            color: var(--sage);
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .dispatch-header.typing .status-chip {
+            background: var(--sage);
+            color: var(--forest);
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .dispatch-header h1 {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-weight: 400;
+            font-size: 2.5rem;
+            line-height: 1.04;
+            color: var(--ivory);
+            margin-bottom: 6px;
+        }
+
+        .dispatch-header p {
+            font-size: 0.85rem;
+            color: var(--ivory-68);
+            line-height: 1.5;
+        }
+
+        /* Animated Radar Signal Widget */
+        .radar-widget {
+            position: relative;
+            width: 68px;
+            height: 68px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .radar-ring {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 1.5px solid var(--sage);
+            opacity: 0;
+            animation: radarWave 3.2s var(--ease-out-expo) infinite;
+        }
+
+        .radar-ring:nth-child(2) { animation-delay: 1.6s; }
+
+        .dispatch-header.typing .radar-ring {
+            animation-duration: 1.6s;
+        }
+
+        @keyframes radarWave {
+            0% { transform: scale(0.55); opacity: 0.85; }
+            100% { transform: scale(1.4); opacity: 0; }
+        }
+
+        .radar-core {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: var(--sage-16);
+            border: 1.5px solid var(--sage-35);
+            color: var(--sage);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+            transition: background 0.35s ease, color 0.35s ease, transform 0.4s var(--ease-spring);
+        }
+
+        .dispatch-header.typing .radar-core {
+            background: var(--sage);
+            color: var(--forest);
+            transform: scale(1.06);
+        }
+
+        /* Form Body (#E9E8DC) */
+        .dispatch-body {
+            padding: 30px 34px 32px;
+            position: relative;
+            --mx: 50%;
+            --my: 50%;
+        }
+
+        .dispatch-body::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(360px circle at var(--mx) var(--my), var(--sage-35), transparent 65%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+
+        .dispatch-body:hover::before { opacity: 1; }
+
+        .form-inner { position: relative; z-index: 1; }
+
+        /* Quick Topic Chips */
+        .topics-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--forest-62);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .topic-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 22px;
+        }
+
+        .topic-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 13px;
+            border-radius: 999px;
+            border: 1.5px solid var(--forest-12);
+            background: var(--ivory);
+            color: var(--forest);
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.25s ease, border-color 0.25s ease, transform 0.3s var(--ease-spring);
+        }
+
+        .topic-btn:hover {
+            border-color: var(--forest);
+            background: var(--sage-16);
+            transform: translateY(-2px);
+        }
+
+        .topic-btn.active {
+            background: var(--forest);
+            color: var(--sage);
+            border-color: var(--forest);
+        }
+
+        /* Textarea with Bottom Progress Line */
+        .label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .field-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--forest);
+        }
+
+        .char-count {
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: var(--forest-62);
+        }
+
+        .textarea-shell {
+            position: relative;
+            background: var(--ivory);
+            border: 1.5px solid var(--forest-22);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 24px;
+            transition: border-color 0.25s ease, box-shadow 0.3s ease;
+        }
+
+        .textarea-shell:focus-within {
+            border-color: var(--forest);
+            box-shadow: 0 0 0 4px var(--sage-35);
+        }
+
+        .textarea-shell textarea {
+            width: 100%;
+            min-height: 165px;
+            padding: 16px 18px;
+            border: none;
+            outline: none;
+            resize: vertical;
+            background: transparent;
+            font-family: inherit;
+            font-size: 0.94rem;
+            line-height: 1.65;
+            color: var(--forest);
+            display: block;
+        }
+
+        .textarea-shell textarea::placeholder {
+            color: rgba(16, 27, 25, 0.4);
+        }
+
+        .ink-bar-track {
+            height: 4px;
+            background: var(--forest-06);
+            width: 100%;
+        }
+
+        .ink-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--forest) 0%, var(--sage) 100%);
+            transition: width 0.25s var(--ease-out-expo);
+        }
+
+        /* Liquid Fill Submit Button */
+        .btn-submit {
+            position: relative;
+            width: 100%;
+            padding: 15px 24px;
+            border: none;
+            border-radius: 14px;
+            background: var(--forest);
+            color: var(--ivory);
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: transform 0.3s var(--ease-spring), color 0.35s ease;
+            box-shadow: 0 14px 28px -12px rgba(16, 27, 25, 0.45);
+        }
+
+        .btn-submit .liquid-fill {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: var(--sage);
+            transform: translate(-50%, -50%);
+            transition: width 0.55s var(--ease-out-expo), height 0.55s var(--ease-out-expo);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .btn-submit:hover .liquid-fill { width: 900px; height: 900px; }
+        .btn-submit:hover { color: var(--forest); transform: translateY(-2px); }
+        .btn-submit:active { transform: translateY(0) scale(0.99); }
+
+        .btn-submit span { position: relative; z-index: 1; display: inline-flex; align-items: center; }
+        .btn-submit .btn-arrow { transition: transform 0.35s var(--ease-spring); }
+        .btn-submit:hover .btn-arrow { transform: translate(3px, -3px); }
+
+        @media (max-width: 560px) {
+            .dispatch-header { padding: 24px 22px; }
+            .dispatch-body { padding: 24px 22px 26px; }
+            .radar-widget { display: none; }
+            .dispatch-header h1 { font-size: 2.15rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-glow" aria-hidden="true"></div>
+
+    <!-- Django Messages -->
+    {% if messages %}
+    <div class="toast-stack" id="toastStack">
+        {% for message in messages %}
+        <div class="toast" role="alert">
+            <div class="toast-icon">
+                <i data-lucide="sparkles" width="15" height="15" stroke-width="1.6"></i>
+            </div>
+            <div class="toast-body">{{ message }}</div>
+            <button type="button" class="toast-close" aria-label="Dismiss" onclick="dismissToast(this.parentElement)">
+                <i data-lucide="x" width="15" height="15" stroke-width="1.75"></i>
+            </button>
+            <div class="toast-progress"></div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Top Bar -->
+    <header class="topbar">
+        <a href="/myapp/user_home/" class="brand-mark">
+            <div class="brand-emblem">
+                <i data-lucide="scan-eye" width="20" height="20" stroke-width="1.6"></i>
+            </div>
+            <span class="brand-name">Wildscan<span>Ai</span></span>
+        </a>
+
+        <a href="/myapp/user_home/" class="home-link">
+            <i data-lucide="arrow-left" width="15" height="15" stroke-width="1.8"></i>
+            Home Page
+        </a>
+    </header>
+
+    <!-- Center Stage -->
+    <main class="stage">
+        <section class="dispatch-card">
+
+            <!-- Dark Signal Header -->
+            <header class="dispatch-header" id="dispatchHeader">
+                <div class="header-copy">
+                    <span class="status-chip" id="statusChip">
+                        <span class="status-dot"></span>
+                        <span id="statusText">Standing By</span>
+                    </span>
+                    <h1>Report a Complaint</h1>
+                    <p>Let our team know what went wrong so we can resolve it quickly.</p>
+                </div>
+
+                <div class="radar-widget" aria-hidden="true">
+                    <span class="radar-ring"></span>
+                    <span class="radar-ring"></span>
+                    <div class="radar-core">
+                        <i data-lucide="radio" width="22" height="22" stroke-width="1.7"></i>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Form Body -->
+            <div class="dispatch-body" id="dispatchBody">
+                <form action="/myapp/send_complaint_post/" method="post" class="form-inner">
+                    {% csrf_token %}
+
+                    <span class="topics-label">Quick Topic (Optional)</span>
+                    <div class="topic-chips" id="topicChips">
+                        <button type="button" class="topic-btn" data-topic="Booking Issue">
+                            <i data-lucide="calendar-x" width="13" height="13"></i>
+                            Booking Issue
+                        </button>
+                        <button type="button" class="topic-btn" data-topic="Guide Feedback">
+                            <i data-lucide="compass" width="13" height="13"></i>
+                            Guide Feedback
+                        </button>
+                        <button type="button" class="topic-btn" data-topic="Trail Safety">
+                            <i data-lucide="shield-alert" width="13" height="13"></i>
+                            Trail Safety
+                        </button>
+                        <button type="button" class="topic-btn" data-topic="App Issue">
+                            <i data-lucide="bug" width="13" height="13"></i>
+                            App Issue
+                        </button>
+                    </div>
+
+                    <div class="label-row">
+                        <label class="field-label" for="complaintInput">Complaint Details</label>
+                        <span class="char-count" id="charCount">0 characters</span>
+                    </div>
+
+                    <div class="textarea-shell">
+                        <textarea
+                            id="complaintInput"
+                            name="complaint"
+                            rows="7"
+                            placeholder="Describe the issue clearly, including any relevant dates, package names, or locations..."
+                            required
+                        ></textarea>
+                        <div class="ink-bar-track">
+                            <div class="ink-bar-fill" id="inkBarFill"></div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit" id="submitBtn">
+                        <span class="liquid-fill" id="liquidFill"></span>
+                        <span>Submit Complaint</span>
+                        <span class="btn-arrow">
+                            <i data-lucide="send" width="16" height="16" stroke-width="1.8"></i>
+                        </span>
+                    </button>
+                </form>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        // Cursor-Tracking Spotlight
+        const dispatchBody = document.getElementById('dispatchBody');
+        dispatchBody.addEventListener('mousemove', (e) => {
+            const rect = dispatchBody.getBoundingClientRect();
+            dispatchBody.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+            dispatchBody.style.setProperty('--my', `${e.clientY - rect.top}px`);
+        });
+
+        // Liquid Button Fill
+        const submitBtn = document.getElementById('submitBtn');
+        const liquidFill = document.getElementById('liquidFill');
+        submitBtn.addEventListener('mouseenter', (e) => {
+            const rect = submitBtn.getBoundingClientRect();
+            liquidFill.style.left = `${e.clientX - rect.left}px`;
+            liquidFill.style.top = `${e.clientY - rect.top}px`;
+        });
+
+        // Reactive Radar + Character Bar
+        const complaintInput = document.getElementById('complaintInput');
+        const dispatchHeader = document.getElementById('dispatchHeader');
+        const statusText = document.getElementById('statusText');
+        const charCount = document.getElementById('charCount');
+        const inkBarFill = document.getElementById('inkBarFill');
+
+        function updateDraftState() {
+            const len = complaintInput.value.trim().length;
+            charCount.textContent = `${complaintInput.value.length} character${complaintInput.value.length === 1 ? '' : 's'}`;
+            const pct = Math.min(100, (complaintInput.value.length / 300) * 100);
+            inkBarFill.style.width = `${pct}%`;
+
+            if (len > 0) {
+                dispatchHeader.classList.add('typing');
+                statusText.textContent = 'Drafting Dispatch';
+            } else {
+                dispatchHeader.classList.remove('typing');
+                statusText.textContent = 'Standing By';
+            }
+        }
+
+        complaintInput.addEventListener('input', updateDraftState);
+
+        // Quick-Topic Chip Prefix Insertion
+        const topicBtns = document.querySelectorAll('.topic-btn');
+        topicBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const topic = btn.dataset.topic;
+                const prefix = `[${topic}] `;
+                const current = complaintInput.value.replace(/^\[[^\]]+\]\s*/, '');
+
+                if (btn.classList.contains('active')) {
+                    btn.classList.remove('active');
+                    complaintInput.value = current;
+                } else {
+                    topicBtns.forEach((b) => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    complaintInput.value = prefix + current;
+                }
+
+                complaintInput.focus();
+                updateDraftState();
+            });
+        });
+
+        // Toast Auto-Dismiss
+        function dismissToast(el) {
+            if (!el || el.classList.contains('removing')) return;
+            el.classList.add('removing');
+            setTimeout(() => el.remove(), 350);
+        }
+        document.querySelectorAll('.toast').forEach((toast) => {
+            setTimeout(() => dismissToast(toast), 5500);
+        });
+    </script>
+</body>
+</html>

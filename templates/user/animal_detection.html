@@ -1,0 +1,2504 @@
+{##}
+{#<!DOCTYPE html>#}
+{#<html>#}
+{#<head>#}
+{#    <title>WildScan AI</title>#}
+{#</head>#}
+{#<body>#}
+{##}
+{#<h1>WildScan AI</h1>#}
+{##}
+{#<h2>Upload Animal Image</h2>#}
+{##}
+{#<form id="imageForm" enctype="multipart/form-data">#}
+{#    <input type="file" name="image" id="image" required>#}
+{#    <button type="submit">Detect Animal</button>#}
+{#</form>#}
+{##}
+{#<div id="result"></div>#}
+{##}
+{#<hr>#}
+{##}
+{#<h2>Ask About Wildlife</h2>#}
+{##}
+{#<form id="chatForm">#}
+{#    <input type="text" id="question" placeholder="Ask anything about wildlife..." required>#}
+{#    <button type="submit" id="chatButton">Ask Question</button>#}
+{#</form>#}
+{##}
+{#<h2>Chatbot Conversation</h2>#}
+{##}
+{#<div id="chatHistory"></div>#}
+{##}
+{#<a href="/myapp/user_home/">Home Page</a>#}
+{##}
+{#<script>#}
+{##}
+{#document.getElementById('imageForm').addEventListener('submit', function(e) {#}
+{#    e.preventDefault();#}
+{##}
+{#    let a = new FormData(this);#}
+{##}
+{#    fetch('/myapp/animal_detection_post/', {#}
+{#        method: 'POST',#}
+{#        body: a#}
+{#    })#}
+{#    .then(response => response.json())#}
+{#    .then(data => {#}
+{##}
+{#        let b = document.createElement('h3');#}
+{#        b.innerText = "Detection Result";#}
+{##}
+{#        let c = document.createElement('img');#}
+{#        c.src = data.image_url;#}
+{#        c.width = 200;#}
+{#        c.height = 150;#}
+{##}
+{#        let d = document.createElement('p');#}
+{#        d.innerText = "Predicted Animal: " + data.prediction;#}
+{##}
+{#        let f = document.createElement('p');#}
+{#        f.innerText = "Confidence: " + data.confidence.toFixed(2) + "%";#}
+{##}
+{#        let result = document.getElementById('result');#}
+{##}
+{#        result.innerHTML = "";#}
+{#        result.appendChild(b);#}
+{#        result.appendChild(c);#}
+{#        result.appendChild(d);#}
+{#        result.appendChild(f);#}
+{##}
+{#    })#}
+{#    .catch(function(error) {#}
+{#        alert("Image detection failed.");#}
+{#        console.log(error);#}
+{#    });#}
+{#});#}
+{##}
+{##}
+{#document.getElementById('chatForm').addEventListener('submit', function(e) {#}
+{#    e.preventDefault();#}
+{##}
+{#    let a = document.getElementById('question').value;#}
+{##}
+{#    let b = new FormData();#}
+{#    b.append('question', a);#}
+{##}
+{#    let button = document.getElementById('chatButton');#}
+{#    button.disabled = true;#}
+{#    button.innerText = "Thinking...";#}
+{##}
+{#    fetch('/myapp/animal_chat/', {#}
+{#        method: 'POST',#}
+{#        body: b#}
+{#    })#}
+{#    .then(response => response.json())#}
+{#    .then(data => {#}
+{##}
+{#        let c = document.createElement('div');#}
+{##}
+{#        let d = document.createElement('p');#}
+{#        d.innerText = "You: " + data.question;#}
+{##}
+{#        let f = document.createElement('p');#}
+{#        f.innerText = "AI: " + data.answer;#}
+{##}
+{#        c.appendChild(d);#}
+{#        c.appendChild(f);#}
+{##}
+{#        document.getElementById('chatHistory').appendChild(c);#}
+{##}
+{#        document.getElementById('question').value = "";#}
+{##}
+{#    })#}
+{#    .catch(function(error) {#}
+{#        alert("Chatbot response failed.");#}
+{#        console.log(error);#}
+{#    })#}
+{#    .finally(function() {#}
+{#        button.disabled = false;#}
+{#        button.innerText = "Ask Question";#}
+{#    });#}
+{#});#}
+{##}
+{#</script>#}
+{#</body>#}
+{#</html>#}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <meta name="viewport" content="width=device-width, initial-scale=1.0">#}
+{#    <title>WildscanAi — Wildlife Vision & Chat</title>#}
+{##}
+{#    <!-- Google Fonts: Instrument Serif & Plus Jakarta Sans -->#}
+{#    <link rel="preconnect" href="https://fonts.googleapis.com">#}
+{#    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>#}
+{#    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">#}
+{##}
+{#    <!-- Lucide Icons -->#}
+{#    <script src="https://unpkg.com/lucide@latest"></script>#}
+{##}
+{#    <style>#}
+{#        :root {#}
+{#            /* 60 / 30 / 10 Color System */#}
+{#            --canvas: #E9E8DC;#}
+{#            --canvas-elevated: #F3F2E9;#}
+{#            --canvas-border: rgba(16, 27, 25, 0.11);#}
+{#            --ink: #101B19;#}
+{#            --ink-muted: rgba(16, 27, 25, 0.62);#}
+{#            --ink-soft: rgba(16, 27, 25, 0.06);#}
+{#            --accent: #B7C99B;#}
+{#            --accent-deep: #4D6238;#}
+{#            --accent-glow: rgba(183, 201, 155, 0.4);#}
+{##}
+{#            /* Motion Curves */#}
+{#            --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);#}
+{#            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);#}
+{#        }#}
+{##}
+{#        * { margin: 0; padding: 0; box-sizing: border-box; }#}
+{##}
+{#        html, body {#}
+{#            height: 100%;#}
+{#            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;#}
+{#            background-color: var(--canvas);#}
+{#            color: var(--ink);#}
+{#            overflow: hidden;#}
+{#            -webkit-font-smoothing: antialiased;#}
+{#        }#}
+{##}
+{#        /* Subtle Editorial Paper Grain */#}
+{#        body::before {#}
+{#            content: "";#}
+{#            position: fixed;#}
+{#            inset: 0;#}
+{#            pointer-events: none;#}
+{#            z-index: 0;#}
+{#            opacity: 0.35;#}
+{#            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");#}
+{#        }#}
+{##}
+{#        /* Organic Ambient Light Pockets */#}
+{#        .ambient-layer {#}
+{#            position: fixed;#}
+{#            inset: 0;#}
+{#            pointer-events: none;#}
+{#            z-index: 0;#}
+{#            overflow: hidden;#}
+{#        }#}
+{##}
+{#        .ambient-orb {#}
+{#            position: absolute;#}
+{#            border-radius: 50%;#}
+{#            filter: blur(90px);#}
+{#            opacity: 0.5;#}
+{#            animation: organicDrift 20s ease-in-out infinite alternate;#}
+{#        }#}
+{##}
+{#        .orb-1 {#}
+{#            width: 500px;#}
+{#            height: 500px;#}
+{#            background: radial-gradient(circle, var(--accent) 0%, transparent 70%);#}
+{#            top: -160px;#}
+{#            right: -120px;#}
+{#        }#}
+{##}
+{#        .orb-2 {#}
+{#            width: 420px;#}
+{#            height: 420px;#}
+{#            background: radial-gradient(circle, rgba(16, 27, 25, 0.08) 0%, transparent 72%);#}
+{#            bottom: -120px;#}
+{#            left: -100px;#}
+{#            animation-delay: -7s;#}
+{#            animation-duration: 24s;#}
+{#        }#}
+{##}
+{#        @keyframes organicDrift {#}
+{#            0% { transform: translate(0, 0) scale(1); }#}
+{#            50% { transform: translate(26px, -22px) scale(1.06); }#}
+{#            100% { transform: translate(-22px, 24px) scale(0.96); }#}
+{#        }#}
+{##}
+{#        /* App Shell */#}
+{#        .app-shell {#}
+{#            position: relative;#}
+{#            z-index: 1;#}
+{#            height: 100vh;#}
+{#            display: flex;#}
+{#            flex-direction: column;#}
+{#        }#}
+{##}
+{#        /* Top Bar */#}
+{#        .topbar {#}
+{#            flex-shrink: 0;#}
+{#            padding: 14px 24px;#}
+{#            background: rgba(233, 232, 220, 0.82);#}
+{#            backdrop-filter: blur(16px);#}
+{#            -webkit-backdrop-filter: blur(16px);#}
+{#            border-bottom: 1px solid var(--canvas-border);#}
+{#            z-index: 20;#}
+{#        }#}
+{##}
+{#        .topbar-inner {#}
+{#            max-width: 960px;#}
+{#            margin: 0 auto;#}
+{#            display: flex;#}
+{#            align-items: center;#}
+{#            justify-content: space-between;#}
+{#            gap: 16px;#}
+{#        }#}
+{##}
+{#        .brand-mark {#}
+{#            display: inline-flex;#}
+{#            align-items: center;#}
+{#            gap: 10px;#}
+{#            text-decoration: none;#}
+{#        }#}
+{##}
+{#        .brand-emblem {#}
+{#            width: 38px;#}
+{#            height: 38px;#}
+{#            border-radius: 11px;#}
+{#            background: var(--ink);#}
+{#            color: var(--accent);#}
+{#            display: flex;#}
+{#            align-items: center;#}
+{#            justify-content: center;#}
+{#            transition: transform 0.5s var(--ease-spring), background 0.3s, color 0.3s;#}
+{#        }#}
+{##}
+{#        .brand-mark:hover .brand-emblem {#}
+{#            transform: rotate(-8deg) scale(1.06);#}
+{#            background: var(--accent);#}
+{#            color: var(--ink);#}
+{#        }#}
+{##}
+{#        .brand-name {#}
+{#            font-family: 'Instrument Serif', Georgia, serif;#}
+{#            font-size: 1.6rem;#}
+{#            color: var(--ink);#}
+{#            letter-spacing: 0.01em;#}
+{#        }#}
+{##}
+{#        .brand-name span { font-style: italic; color: var(--accent-deep); }#}
+{##}
+{#        .home-btn {#}
+{#            display: inline-flex;#}
+{#            align-items: center;#}
+{#            gap: 8px;#}
+{#            padding: 9px 16px;#}
+{#            border-radius: 999px;#}
+{#            background: var(--canvas-elevated);#}
+{#            border: 1px solid var(--canvas-border);#}
+{#            color: var(--ink);#}
+{#            text-decoration: none;#}
+{#            font-size: 0.84rem;#}
+{#            font-weight: 600;#}
+{#            transition: background 0.25s ease, border-color 0.25s ease, transform 0.3s var(--ease-spring);#}
+{#        }#}
+{##}
+{#        .home-btn:hover {#}
+{#            background: var(--ink);#}
+{#            color: var(--canvas);#}
+{#            border-color: var(--ink);#}
+{#            transform: translateY(-1px);#}
+{#        }#}
+{##}
+{#        /* Scrollable Conversation Stream */#}
+{#        .chat-viewport {#}
+{#            flex: 1;#}
+{#            overflow-y: auto;#}
+{#            padding: 28px 20px 36px;#}
+{#            scroll-behavior: smooth;#}
+{#        }#}
+{##}
+{#        .chat-viewport::-webkit-scrollbar { width: 6px; }#}
+{#        .chat-viewport::-webkit-scrollbar-thumb {#}
+{#            background: rgba(16, 27, 25, 0.16);#}
+{#            border-radius: 999px;#}
+{#        }#}
+{##}
+{#        .chat-container {#}
+{#            max-width: 840px;#}
+{#            margin: 0 auto;#}
+{#            display: flex;#}
+{#            flex-direction: column;#}
+{#            gap: 20px;#}
+{#        }#}
+{##}
+{#        /* Empty State Welcome */#}
+{#        .empty-state {#}
+{#            margin: auto;#}
+{#            text-align: center;#}
+{#            padding: 46px 20px 20px;#}
+{#            max-width: 560px;#}
+{#            animation: blurReveal 0.8s var(--ease-out-expo) both;#}
+{#        }#}
+{##}
+{#        .empty-orb {#}
+{#            width: 72px;#}
+{#            height: 72px;#}
+{#            margin: 0 auto 22px;#}
+{#            border-radius: 22px;#}
+{#            background: var(--ink);#}
+{#            color: var(--accent);#}
+{#            display: flex;#}
+{#            align-items: center;#}
+{#            justify-content: center;#}
+{#            position: relative;#}
+{#            box-shadow: 0 18px 36px -14px rgba(16, 27, 25, 0.45);#}
+{#            animation: gentleFloat 4s ease-in-out infinite;#}
+{#        }#}
+{##}
+{#        .empty-orb::after {#}
+{#            content: "";#}
+{#            position: absolute;#}
+{#            inset: -6px;#}
+{#            border-radius: 26px;#}
+{#            border: 1.5px dashed rgba(16, 27, 25, 0.22);#}
+{#            animation: spinSlow 24s linear infinite;#}
+{#        }#}
+{##}
+{#        @keyframes gentleFloat {#}
+{#            0%, 100% { transform: translateY(0); }#}
+{#            50% { transform: translateY(-6px); }#}
+{#        }#}
+{##}
+{#        @keyframes spinSlow {#}
+{#            from { transform: rotate(0deg); }#}
+{#            to { transform: rotate(360deg); }#}
+{#        }#}
+{##}
+{#        .empty-state h1 {#}
+{#            font-family: 'Instrument Serif', Georgia, serif;#}
+{#            font-weight: 400;#}
+{#            font-size: 2.7rem;#}
+{#            line-height: 1.06;#}
+{#            color: var(--ink);#}
+{#            margin-bottom: 10px;#}
+{#        }#}
+{##}
+{#        .empty-state h1 em { color: var(--accent-deep); font-style: italic; }#}
+{##}
+{#        .empty-state p {#}
+{#            font-size: 0.92rem;#}
+{#            line-height: 1.6;#}
+{#            color: var(--ink-muted);#}
+{#            margin-bottom: 26px;#}
+{#        }#}
+{##}
+{#        .quick-chips {#}
+{#            display: flex;#}
+{#            flex-wrap: wrap;#}
+{#            justify-content: center;#}
+{#            gap: 9px;#}
+{#        }#}
+{##}
+{#        .chip-btn {#}
+{#            display: inline-flex;#}
+{#            align-items: center;#}
+{#            gap: 7px;#}
+{#            padding: 9px 14px;#}
+{#            border-radius: 999px;#}
+{#            background: var(--canvas-elevated);#}
+{#            border: 1px solid var(--canvas-border);#}
+{#            color: var(--ink);#}
+{#            font-family: inherit;#}
+{#            font-size: 0.8rem;#}
+{#            font-weight: 500;#}
+{#            cursor: pointer;#}
+{#            transition: background 0.25s ease, border-color 0.25s ease, transform 0.3s var(--ease-spring);#}
+{#        }#}
+{##}
+{#        .chip-btn:hover {#}
+{#            background: var(--accent);#}
+{#            border-color: var(--ink);#}
+{#            transform: translateY(-2px);#}
+{#        }#}
+{##}
+{#        /* Message Rows */#}
+{#        .msg-row {#}
+{#            display: flex;#}
+{#            gap: 12px;#}
+{#            align-items: flex-start;#}
+{#            animation: msgPop 0.55s var(--ease-out-expo) both;#}
+{#        }#}
+{##}
+{#        .msg-row.user {#}
+{#            flex-direction: row-reverse;#}
+{#        }#}
+{##}
+{#        @keyframes msgPop {#}
+{#            from { opacity: 0; transform: translateY(16px) scale(0.97); filter: blur(5px); }#}
+{#            to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }#}
+{#        }#}
+{##}
+{#        .msg-avatar {#}
+{#            width: 34px;#}
+{#            height: 34px;#}
+{#            border-radius: 11px;#}
+{#            display: flex;#}
+{#            align-items: center;#}
+{#            justify-content: center;#}
+{#            flex-shrink: 0;#}
+{#            margin-top: 2px;#}
+{#        }#}
+{##}
+{#        .msg-row.ai .msg-avatar {#}
+{#            background: var(--ink);#}
+{#            color: var(--accent);#}
+{#        }#}
+{##}
+{#        .msg-row.user .msg-avatar {#}
+{#            background: var(--accent);#}
+{#            color: var(--ink);#}
+{#            border: 1px solid rgba(16, 27, 25, 0.14);#}
+{#        }#}
+{##}
+{#        .msg-bubble {#}
+{#            max-width: 76%;#}
+{#            border-radius: 20px;#}
+{#            padding: 14px 18px;#}
+{#            font-size: 0.92rem;#}
+{#            line-height: 1.6;#}
+{#        }#}
+{##}
+{#        .msg-row.user .msg-bubble {#}
+{#            background: var(--ink);#}
+{#            color: var(--canvas);#}
+{#            border-top-right-radius: 6px;#}
+{#            box-shadow: 0 14px 30px -16px rgba(16, 27, 25, 0.45);#}
+{#        }#}
+{##}
+{#        .msg-row.ai .msg-bubble {#}
+{#            background: var(--canvas-elevated);#}
+{#            color: var(--ink);#}
+{#            border: 1px solid var(--canvas-border);#}
+{#            border-top-left-radius: 6px;#}
+{#            box-shadow: 0 12px 28px -18px rgba(16, 27, 25, 0.16);#}
+{#        }#}
+{##}
+{#        /* User Uploaded Photo + Active Laser Scanline Animation */#}
+{#        .scan-frame {#}
+{#            position: relative;#}
+{#            border-radius: 14px;#}
+{#            overflow: hidden;#}
+{#            max-width: 280px;#}
+{#            margin-bottom: 6px;#}
+{#            background: #0a1210;#}
+{#        }#}
+{##}
+{#        .scan-frame img {#}
+{#            display: block;#}
+{#            width: 100%;#}
+{#            max-height: 240px;#}
+{#            object-fit: cover;#}
+{#        }#}
+{##}
+{#        .scan-overlay {#}
+{#            position: absolute;#}
+{#            inset: 0;#}
+{#            pointer-events: none;#}
+{#            opacity: 0;#}
+{#            transition: opacity 0.35s ease;#}
+{#        }#}
+{##}
+{#        .scan-frame.scanning .scan-overlay {#}
+{#            opacity: 1;#}
+{#        }#}
+{##}
+{#        .scan-laser {#}
+{#            position: absolute;#}
+{#            left: 0;#}
+{#            right: 0;#}
+{#            height: 3px;#}
+{#            background: var(--accent);#}
+{#            box-shadow: 0 0 16px 4px rgba(183, 201, 155, 0.85);#}
+{#            animation: laserSweep 1.6s ease-in-out infinite alternate;#}
+{#        }#}
+{##}
+{#        .scan-laser::after {#}
+{#            content: "";#}
+{#            position: absolute;#}
+{#            left: 0;#}
+{#            right: 0;#}
+{#            top: -36px;#}
+{#            height: 36px;#}
+{#            background: linear-gradient(to bottom, transparent, rgba(183, 201, 155, 0.28));#}
+{#        }#}
+{##}
+{#        @keyframes laserSweep {#}
+{#            0% { top: 4%; }#}
+{#            100% { top: 94%; }#}
+{#        }#}
+{##}
+{#        /* Viewfinder Corner Brackets */#}
+{#        .reticle {#}
+{#            position: absolute;#}
+{#            width: 18px;#}
+{#            height: 18px;#}
+{#            border-color: var(--accent);#}
+{#            border-style: solid;#}
+{#        }#}
+{#        .reticle.tl { top: 10px; left: 10px; border-width: 2.5px 0 0 2.5px; border-radius: 4px 0 0 0; }#}
+{#        .reticle.tr { top: 10px; right: 10px; border-width: 2.5px 2.5px 0 0; border-radius: 0 4px 0 0; }#}
+{#        .reticle.bl { bottom: 10px; left: 10px; border-width: 0 0 2.5px 2.5px; border-radius: 0 0 0 4px; }#}
+{#        .reticle.br { bottom: 10px; right: 10px; border-width: 0 2.5px 2.5px 0; border-radius: 0 0 4px 0; }#}
+{##}
+{#        .scan-badge {#}
+{#            position: absolute;#}
+{#            bottom: 10px;#}
+{#            left: 50%;#}
+{#            transform: translateX(-50%);#}
+{#            background: rgba(16, 27, 25, 0.82);#}
+{#            color: var(--accent);#}
+{#            border: 1px solid rgba(183, 201, 155, 0.4);#}
+{#            backdrop-filter: blur(8px);#}
+{#            padding: 4px 10px;#}
+{#            border-radius: 999px;#}
+{#            font-size: 0.7rem;#}
+{#            font-weight: 600;#}
+{#            letter-spacing: 0.06em;#}
+{#            text-transform: uppercase;#}
+{#            white-space: nowrap;#}
+{#        }#}
+{##}
+{#        /* AI Detection Result Card */#}
+{#        .result-card {#}
+{#            display: flex;#}
+{#            flex-direction: column;#}
+{#            gap: 14px;#}
+{#            min-width: 260px;#}
+{#        }#}
+{##}
+{#        .result-header {#}
+{#            display: flex;#}
+{#            align-items: center;#}
+{#            justify-content: space-between;#}
+{#            gap: 12px;#}
+{#        }#}
+{##}
+{#        .result-tag {#}
+{#            display: inline-flex;#}
+{#            align-items: center;#}
+{#            gap: 6px;#}
+{#            padding: 4px 10px;#}
+{#            border-radius: 999px;#}
+{#            background: rgba(183, 201, 155, 0.35);#}
+{#            color: var(--ink);#}
+{#            font-size: 0.72rem;#}
+{#            font-weight: 700;#}
+{#            letter-spacing: 0.05em;#}
+{#            text-transform: uppercase;#}
+{#        }#}
+{##}
+{#        .result-body {#}
+{#            display: flex;#}
+{#            gap: 16px;#}
+{#            align-items: center;#}
+{#        }#}
+{##}
+{#        .result-thumb {#}
+{#            width: 110px;#}
+{#            height: 92px;#}
+{#            border-radius: 12px;#}
+{#            object-fit: cover;#}
+{#            border: 1px solid var(--canvas-border);#}
+{#            flex-shrink: 0;#}
+{#        }#}
+{##}
+{#        .result-info { flex: 1; }#}
+{##}
+{#        .species-name {#}
+{#            font-family: 'Instrument Serif', Georgia, serif;#}
+{#            font-size: 1.85rem;#}
+{#            line-height: 1.05;#}
+{#            color: var(--ink);#}
+{#            margin-bottom: 10px;#}
+{#            text-transform: capitalize;#}
+{#        }#}
+{##}
+{#        .confidence-row {#}
+{#            display: flex;#}
+{#            justify-content: space-between;#}
+{#            font-size: 0.76rem;#}
+{#            font-weight: 600;#}
+{#            color: var(--ink-muted);#}
+{#            margin-bottom: 6px;#}
+{#        }#}
+{##}
+{#        .confidence-val { color: var(--ink); font-weight: 700; }#}
+{##}
+{#        .confidence-track {#}
+{#            width: 100%;#}
+{#            height: 8px;#}
+{#            border-radius: 999px;#}
+{#            background: rgba(16, 27, 25, 0.09);#}
+{#            overflow: hidden;#}
+{#        }#}
+{##}
+{#        .confidence-fill {#}
+{#            height: 100%;#}
+{#            width: 0%;#}
+{#            border-radius: 999px;#}
+{#            background: linear-gradient(90deg, var(--ink) 0%, var(--accent-deep) 55%, var(--accent) 100%);#}
+{#            transition: width 1.1s var(--ease-out-expo);#}
+{#        }#}
+{##}
+{#        /* Thinking Indicator */#}
+{#        .thinking-dots {#}
+{#            display: inline-flex;#}
+{#            align-items: center;#}
+{#            gap: 6px;#}
+{#            padding: 4px 2px;#}
+{#        }#}
+{##}
+{#        .thinking-dots span {#}
+{#            width: 7px;#}
+{#            height: 7px;#}
+{#            border-radius: 50%;#}
+{#            background: var(--ink);#}
+{#            animation: waveBounce 1.2s ease-in-out infinite;#}
+{#        }#}
+{##}
+{#        .thinking-dots span:nth-child(2) { animation-delay: 0.16s; background: var(--accent-deep); }#}
+{#        .thinking-dots span:nth-child(3) { animation-delay: 0.32s; background: var(--accent); }#}
+{##}
+{#        @keyframes waveBounce {#}
+{#            0%, 80%, 100% { transform: translateY(0) scale(0.85); opacity: 0.45; }#}
+{#            40% { transform: translateY(-6px) scale(1.1); opacity: 1; }#}
+{#        }#}
+{##}
+{#        /* Unified Bottom Composer Bar */#}
+{#        .composer-dock {#}
+{#            flex-shrink: 0;#}
+{#            padding: 12px 20px 22px;#}
+{#            background: linear-gradient(to top, var(--canvas) 75%, transparent);#}
+{#            z-index: 20;#}
+{#        }#}
+{##}
+{#        .composer-shell {#}
+{#            max-width: 840px;#}
+{#            margin: 0 auto;#}
+{#            background: var(--canvas-elevated);#}
+{#            border: 1.5px solid var(--canvas-border);#}
+{#            border-radius: 22px;#}
+{#            padding: 8px 10px;#}
+{#            box-shadow: 0 20px 48px -18px rgba(16, 27, 25, 0.18);#}
+{#            transition: border-color 0.25s ease, box-shadow 0.3s ease;#}
+{#        }#}
+{##}
+{#        .composer-shell:focus-within {#}
+{#            border-color: var(--ink);#}
+{#            box-shadow: 0 0 0 4px var(--accent-glow), 0 20px 48px -18px rgba(16, 27, 25, 0.2);#}
+{#        }#}
+{##}
+{#        /* Attachment Preview Chip inside Composer */#}
+{#        .attachment-tray {#}
+{#            display: none;#}
+{#            padding: 6px 6px 10px;#}
+{#        }#}
+{##}
+{#        .attachment-tray.has-file {#}
+{#            display: flex;#}
+{#            animation: chipPop 0.35s var(--ease-spring) both;#}
+{#        }#}
+{##}
+{#        @keyframes chipPop {#}
+{#            from { opacity: 0; transform: translateY(8px) scale(0.92); }#}
+{#            to { opacity: 1; transform: translateY(0) scale(1); }#}
+{#        }#}
+{##}
+{#        .attach-chip {#}
+{#            display: inline-flex;#}
+{#            align-items: center;#}
+{#            gap: 10px;#}
+{#            padding: 6px 10px 6px 6px;#}
+{#            background: var(--canvas);#}
+{#            border: 1px solid var(--canvas-border);#}
+{#            border-radius: 14px;#}
+{#        }#}
+{##}
+{#        .attach-chip img {#}
+{#            width: 42px;#}
+{#            height: 42px;#}
+{#            border-radius: 9px;#}
+{#            object-fit: cover;#}
+{#        }#}
+{##}
+{#        .attach-meta {#}
+{#            display: flex;#}
+{#            flex-direction: column;#}
+{#            max-width: 200px;#}
+{#        }#}
+{##}
+{#        .attach-name {#}
+{#            font-size: 0.78rem;#}
+{#            font-weight: 600;#}
+{#            color: var(--ink);#}
+{#            white-space: nowrap;#}
+{#            overflow: hidden;#}
+{#            text-overflow: ellipsis;#}
+{#        }#}
+{##}
+{#        .attach-hint {#}
+{#            font-size: 0.7rem;#}
+{#            color: var(--accent-deep);#}
+{#            font-weight: 600;#}
+{#        }#}
+{##}
+{#        .attach-remove {#}
+{#            width: 24px;#}
+{#            height: 24px;#}
+{#            border-radius: 50%;#}
+{#            border: none;#}
+{#            background: var(--ink-soft);#}
+{#            color: var(--ink);#}
+{#            display: flex;#}
+{#            align-items: center;#}
+{#            justify-content: center;#}
+{#            cursor: pointer;#}
+{#            transition: background 0.2s, transform 0.25s var(--ease-spring);#}
+{#        }#}
+{##}
+{#        .attach-remove:hover {#}
+{#            background: var(--ink);#}
+{#            color: var(--canvas);#}
+{#            transform: scale(1.1);#}
+{#        }#}
+{##}
+{#        /* Input Row */#}
+{#        .composer-row {#}
+{#            display: flex;#}
+{#            align-items: center;#}
+{#            gap: 8px;#}
+{#        }#}
+{##}
+{#        .attach-btn {#}
+{#            width: 42px;#}
+{#            height: 42px;#}
+{#            border-radius: 13px;#}
+{#            border: 1px solid var(--canvas-border);#}
+{#            background: var(--canvas);#}
+{#            color: var(--ink);#}
+{#            display: flex;#}
+{#            align-items: center;#}
+{#            justify-content: center;#}
+{#            cursor: pointer;#}
+{#            flex-shrink: 0;#}
+{#            transition: background 0.25s ease, transform 0.35s var(--ease-spring), border-color 0.25s ease;#}
+{#        }#}
+{##}
+{#        .attach-btn:hover {#}
+{#            background: var(--accent);#}
+{#            border-color: var(--ink);#}
+{#            transform: scale(1.06) rotate(-6deg);#}
+{#        }#}
+{##}
+{#        .composer-input {#}
+{#            flex: 1;#}
+{#            border: none;#}
+{#            outline: none;#}
+{#            background: transparent;#}
+{#            font-family: inherit;#}
+{#            font-size: 0.94rem;#}
+{#            font-weight: 500;#}
+{#            color: var(--ink);#}
+{#            padding: 10px 8px;#}
+{#        }#}
+{##}
+{#        .composer-input::placeholder {#}
+{#            color: rgba(16, 27, 25, 0.42);#}
+{#            font-weight: 400;#}
+{#        }#}
+{##}
+{#        .send-btn {#}
+{#            width: 44px;#}
+{#            height: 44px;#}
+{#            border-radius: 13px;#}
+{#            border: none;#}
+{#            background: var(--ink);#}
+{#            color: var(--canvas);#}
+{#            display: flex;#}
+{#            align-items: center;#}
+{#            justify-content: center;#}
+{#            cursor: pointer;#}
+{#            flex-shrink: 0;#}
+{#            transition: background 0.25s ease, color 0.25s ease, transform 0.35s var(--ease-spring);#}
+{#        }#}
+{##}
+{#        .send-btn:hover:not(:disabled) {#}
+{#            background: var(--accent);#}
+{#            color: var(--ink);#}
+{#            transform: scale(1.06);#}
+{#        }#}
+{##}
+{#        .send-btn:disabled {#}
+{#            opacity: 0.45;#}
+{#            cursor: not-allowed;#}
+{#        }#}
+{##}
+{#        /* Drag & Drop Fullscreen Overlay */#}
+{#        .drop-overlay {#}
+{#            position: fixed;#}
+{#            inset: 16px;#}
+{#            z-index: 100;#}
+{#            border-radius: 26px;#}
+{#            background: rgba(16, 27, 25, 0.84);#}
+{#            backdrop-filter: blur(12px);#}
+{#            border: 2px dashed var(--accent);#}
+{#            display: flex;#}
+{#            flex-direction: column;#}
+{#            align-items: center;#}
+{#            justify-content: center;#}
+{#            gap: 12px;#}
+{#            color: var(--canvas);#}
+{#            opacity: 0;#}
+{#            pointer-events: none;#}
+{#            transition: opacity 0.25s ease;#}
+{#        }#}
+{##}
+{#        .drop-overlay.active {#}
+{#            opacity: 1;#}
+{#            pointer-events: all;#}
+{#        }#}
+{##}
+{#        .drop-overlay h3 {#}
+{#            font-family: 'Instrument Serif', Georgia, serif;#}
+{#            font-size: 2rem;#}
+{#            font-weight: 400;#}
+{#        }#}
+{##}
+{#        .drop-overlay p {#}
+{#            font-size: 0.88rem;#}
+{#            color: var(--accent);#}
+{#        }#}
+{##}
+{#        @keyframes blurReveal {#}
+{#            from { opacity: 0; transform: translateY(16px); filter: blur(6px); }#}
+{#            to { opacity: 1; transform: translateY(0); filter: blur(0); }#}
+{#        }#}
+{##}
+{#        @media (max-width: 640px) {#}
+{#            .msg-bubble { max-width: 88%; }#}
+{#            .result-body { flex-direction: column; align-items: flex-start; }#}
+{#            .result-thumb { width: 100%; height: 150px; }#}
+{#            .empty-state h1 { font-size: 2.15rem; }#}
+{#        }#}
+{#    </style>#}
+{#</head>#}
+{#<body>#}
+{##}
+{#    <!-- Ambient Background Motion -->#}
+{#    <div class="ambient-layer" aria-hidden="true">#}
+{#        <div class="ambient-orb orb-1"></div>#}
+{#        <div class="ambient-orb orb-2"></div>#}
+{#    </div>#}
+{##}
+{#    <!-- Drag & Drop Overlay -->#}
+{#    <div class="drop-overlay" id="dropOverlay">#}
+{#        <i data-lucide="scan-line" width="44" height="44" stroke-width="1.5" color="#B7C99B"></i>#}
+{#        <h3>Drop animal photo to scan</h3>#}
+{#        <p>Release to attach to your message</p>#}
+{#    </div>#}
+{##}
+{#    <div class="app-shell">#}
+{##}
+{#        <!-- Top Bar -->#}
+{#        <header class="topbar">#}
+{#            <div class="topbar-inner">#}
+{#                <a href="/myapp/user_home/" class="brand-mark">#}
+{#                    <div class="brand-emblem">#}
+{#                        <i data-lucide="scan-eye" width="20" height="20" stroke-width="1.6"></i>#}
+{#                    </div>#}
+{#                    <span class="brand-name">Wildscan<span>Ai</span></span>#}
+{#                </a>#}
+{##}
+{#                <a href="/myapp/user_home/" class="home-btn">#}
+{#                    <i data-lucide="arrow-left" width="15" height="15" stroke-width="1.8"></i>#}
+{#                    Home Page#}
+{#                </a>#}
+{#            </div>#}
+{#        </header>#}
+{##}
+{#        <!-- Chat Stream -->#}
+{#        <main class="chat-viewport" id="chatViewport">#}
+{#            <div class="chat-container" id="chatHistory">#}
+{##}
+{#                <!-- Empty State -->#}
+{#                <section class="empty-state" id="emptyState">#}
+{#                    <div class="empty-orb">#}
+{#                        <i data-lucide="sparkles" width="30" height="30" stroke-width="1.5"></i>#}
+{#                    </div>#}
+{#                    <h1>Identify species &amp; ask <em>anything wild.</em></h1>#}
+{#                    <p>Upload an animal photo to run real-time species detection, or type a question about habitats, behavior, and sanctuaries—all in one place.</p>#}
+{##}
+{#                    <div class="quick-chips">#}
+{#                        <button type="button" class="chip-btn" onclick="usePrompt('What are the differences between Asian and African elephants?')">#}
+{#                            <i data-lucide="compass" width="14" height="14"></i>#}
+{#                            Asian vs African elephants#}
+{#                        </button>#}
+{#                        <button type="button" class="chip-btn" onclick="usePrompt('Tell me interesting facts about Bengal tigers.')">#}
+{#                            <i data-lucide="paw-print" width="14" height="14"></i>#}
+{#                            Bengal tiger facts#}
+{#                        </button>#}
+{#                        <button type="button" class="chip-btn" onclick="document.getElementById('imageInput').click()">#}
+{#                            <i data-lucide="image-plus" width="14" height="14"></i>#}
+{#                            Scan an animal photo#}
+{#                        </button>#}
+{#                    </div>#}
+{#                </section>#}
+{##}
+{#            </div>#}
+{#        </main>#}
+{##}
+{#        <!-- Unified Bottom Input Composer -->#}
+{#        <footer class="composer-dock">#}
+{#            <form id="unifiedForm" class="composer-shell" enctype="multipart/form-data">#}
+{#                {% csrf_token %}#}
+{##}
+{#                <!-- Image Preview Chip -->#}
+{#                <div class="attachment-tray" id="attachmentTray">#}
+{#                    <div class="attach-chip">#}
+{#                        <img id="previewThumb" src="" alt="Selected animal preview">#}
+{#                        <div class="attach-meta">#}
+{#                            <span class="attach-name" id="previewName">photo.jpg</span>#}
+{#                            <span class="attach-hint">Ready for species scan</span>#}
+{#                        </div>#}
+{#                        <button type="button" class="attach-remove" id="removeImageBtn" aria-label="Remove image">#}
+{#                            <i data-lucide="x" width="13" height="13" stroke-width="2"></i>#}
+{#                        </button>#}
+{#                    </div>#}
+{#                </div>#}
+{##}
+{#                <!-- Hidden File Input -->#}
+{#                <input type="file" name="image" id="imageInput" accept="image/*" hidden>#}
+{##}
+{#                <!-- Unified Input Row -->#}
+{#                <div class="composer-row">#}
+{#                    <button type="button" class="attach-btn" id="attachBtn" title="Upload animal photo" aria-label="Upload animal photo">#}
+{#                        <i data-lucide="image-plus" width="19" height="19" stroke-width="1.7"></i>#}
+{#                    </button>#}
+{##}
+{#                    <input#}
+{#                        type="text"#}
+{#                        id="question"#}
+{#                        class="composer-input"#}
+{#                        placeholder="Ask about wildlife or attach an animal photo to detect..."#}
+{#                        autocomplete="off"#}
+{#                    >#}
+{##}
+{#                    <button type="submit" class="send-btn" id="sendBtn" aria-label="Send">#}
+{#                        <i data-lucide="arrow-up" width="19" height="19" stroke-width="2"></i>#}
+{#                    </button>#}
+{#                </div>#}
+{#            </form>#}
+{#        </footer>#}
+{##}
+{#    </div>#}
+{##}
+{#    <script>#}
+{#        lucide.createIcons();#}
+{##}
+{#        const chatViewport = document.getElementById('chatViewport');#}
+{#        const chatHistory = document.getElementById('chatHistory');#}
+{#        const emptyState = document.getElementById('emptyState');#}
+{#        const unifiedForm = document.getElementById('unifiedForm');#}
+{#        const imageInput = document.getElementById('imageInput');#}
+{#        const attachBtn = document.getElementById('attachBtn');#}
+{#        const attachmentTray = document.getElementById('attachmentTray');#}
+{#        const previewThumb = document.getElementById('previewThumb');#}
+{#        const previewName = document.getElementById('previewName');#}
+{#        const removeImageBtn = document.getElementById('removeImageBtn');#}
+{#        const questionInput = document.getElementById('question');#}
+{#        const sendBtn = document.getElementById('sendBtn');#}
+{#        const dropOverlay = document.getElementById('dropOverlay');#}
+{##}
+{#        let selectedFile = null;#}
+{##}
+{#        function scrollToBottom() {#}
+{#            chatViewport.scrollTop = chatViewport.scrollHeight;#}
+{#        }#}
+{##}
+{#        function hideEmptyState() {#}
+{#            if (emptyState && emptyState.style.display !== 'none') {#}
+{#                emptyState.style.display = 'none';#}
+{#            }#}
+{#        }#}
+{##}
+{#        function usePrompt(text) {#}
+{#            questionInput.value = text;#}
+{#            questionInput.focus();#}
+{#        }#}
+{##}
+{#        function setAttachedFile(file) {#}
+{#            if (!file || !file.type.startsWith('image/')) return;#}
+{#            selectedFile = file;#}
+{#            previewThumb.src = URL.createObjectURL(file);#}
+{#            previewName.textContent = file.name;#}
+{#            attachmentTray.classList.add('has-file');#}
+{#            questionInput.focus();#}
+{#        }#}
+{##}
+{#        function clearAttachedFile() {#}
+{#            selectedFile = null;#}
+{#            imageInput.value = '';#}
+{#            attachmentTray.classList.remove('has-file');#}
+{#        }#}
+{##}
+{#        attachBtn.addEventListener('click', () => imageInput.click());#}
+{#        removeImageBtn.addEventListener('click', clearAttachedFile);#}
+{##}
+{#        imageInput.addEventListener('change', (e) => {#}
+{#            if (e.target.files && e.target.files[0]) {#}
+{#                setAttachedFile(e.target.files[0]);#}
+{#            }#}
+{#        });#}
+{##}
+{#        // Drag & Drop Anywhere on Window#}
+{#        let dragCounter = 0;#}
+{#        window.addEventListener('dragenter', (e) => {#}
+{#            e.preventDefault();#}
+{#            dragCounter++;#}
+{#            dropOverlay.classList.add('active');#}
+{#        });#}
+{#        window.addEventListener('dragleave', (e) => {#}
+{#            e.preventDefault();#}
+{#            dragCounter--;#}
+{#            if (dragCounter <= 0) dropOverlay.classList.remove('active');#}
+{#        });#}
+{#        window.addEventListener('dragover', (e) => e.preventDefault());#}
+{#        window.addEventListener('drop', (e) => {#}
+{#            e.preventDefault();#}
+{#            dragCounter = 0;#}
+{#            dropOverlay.classList.remove('active');#}
+{#            if (e.dataTransfer.files && e.dataTransfer.files[0]) {#}
+{#                setAttachedFile(e.dataTransfer.files[0]);#}
+{#            }#}
+{#        });#}
+{##}
+{#        // Append User Bubble (Supports Text, Image with Laser Scan, or Both)#}
+{#        function appendUserMessage(text, localImageUrl) {#}
+{#            hideEmptyState();#}
+{#            const row = document.createElement('div');#}
+{#            row.className = 'msg-row user';#}
+{##}
+{#            let imageHtml = '';#}
+{#            if (localImageUrl) {#}
+{#                imageHtml = `#}
+{#                    <div class="scan-frame scanning">#}
+{#                        <img src="${localImageUrl}" alt="Uploaded animal">#}
+{#                        <div class="scan-overlay">#}
+{#                            <div class="reticle tl"></div>#}
+{#                            <div class="reticle tr"></div>#}
+{#                            <div class="reticle bl"></div>#}
+{#                            <div class="reticle br"></div>#}
+{#                            <div class="scan-laser"></div>#}
+{#                            <span class="scan-badge">Scanning Species...</span>#}
+{#                        </div>#}
+{#                    </div>#}
+{#                `;#}
+{#            }#}
+{##}
+{#            const textHtml = text ? `<p>${escapeHtml(text)}</p>` : '';#}
+{##}
+{#            row.innerHTML = `#}
+{#                <div class="msg-avatar"><i data-lucide="user" width="16" height="16" stroke-width="1.8"></i></div>#}
+{#                <div class="msg-bubble">${imageHtml}${textHtml}</div>#}
+{#            `;#}
+{##}
+{#            chatHistory.appendChild(row);#}
+{#            lucide.createIcons();#}
+{#            scrollToBottom();#}
+{#            return row.querySelector('.scan-frame');#}
+{#        }#}
+{##}
+{#        // Append Thinking Bubble#}
+{#        function appendThinkingBubble() {#}
+{#            const row = document.createElement('div');#}
+{#            row.className = 'msg-row ai';#}
+{#            row.innerHTML = `#}
+{#                <div class="msg-avatar"><i data-lucide="sparkles" width="16" height="16" stroke-width="1.8"></i></div>#}
+{#                <div class="msg-bubble">#}
+{#                    <div class="thinking-dots"><span></span><span></span><span></span></div>#}
+{#                </div>#}
+{#            `;#}
+{#            chatHistory.appendChild(row);#}
+{#            lucide.createIcons();#}
+{#            scrollToBottom();#}
+{#            return row;#}
+{#        }#}
+{##}
+{#        // Append AI Text Bubble#}
+{#        function appendAiText(answer) {#}
+{#            const row = document.createElement('div');#}
+{#            row.className = 'msg-row ai';#}
+{#            row.innerHTML = `#}
+{#                <div class="msg-avatar"><i data-lucide="sparkles" width="16" height="16" stroke-width="1.8"></i></div>#}
+{#                <div class="msg-bubble"><p>${escapeHtml(answer)}</p></div>#}
+{#            `;#}
+{#            chatHistory.appendChild(row);#}
+{#            lucide.createIcons();#}
+{#            scrollToBottom();#}
+{#        }#}
+{##}
+{#        // Append AI Detection Result Card with Animated Confidence Meter#}
+{#        function appendDetectionResult(data) {#}
+{#            const confidencePct = Number(data.confidence).toFixed(2);#}
+{#            const row = document.createElement('div');#}
+{#            row.className = 'msg-row ai';#}
+{#            row.innerHTML = `#}
+{#                <div class="msg-avatar"><i data-lucide="scan-eye" width="16" height="16" stroke-width="1.8"></i></div>#}
+{#                <div class="msg-bubble">#}
+{#                    <div class="result-card">#}
+{#                        <div class="result-header">#}
+{#                            <span class="result-tag">#}
+{#                                <i data-lucide="check-circle-2" width="13" height="13"></i>#}
+{#                                Detection Complete#}
+{#                            </span>#}
+{#                        </div>#}
+{#                        <div class="result-body">#}
+{#                            <img src="${data.image_url}" alt="${escapeHtml(data.prediction)}" class="result-thumb">#}
+{#                            <div class="result-info">#}
+{#                                <div class="species-name">${escapeHtml(data.prediction)}</div>#}
+{#                                <div class="confidence-row">#}
+{#                                    <span>Match Confidence</span>#}
+{#                                    <span class="confidence-val">${confidencePct}%</span>#}
+{#                                </div>#}
+{#                                <div class="confidence-track">#}
+{#                                    <div class="confidence-fill"></div>#}
+{#                                </div>#}
+{#                            </div>#}
+{#                        </div>#}
+{#                    </div>#}
+{#                </div>#}
+{#            `;#}
+{#            chatHistory.appendChild(row);#}
+{#            lucide.createIcons();#}
+{#            scrollToBottom();#}
+{##}
+{#            // Trigger smooth confidence bar fill#}
+{#            requestAnimationFrame(() => {#}
+{#                const fill = row.querySelector('.confidence-fill');#}
+{#                if (fill) fill.style.width = `${Math.min(100, Math.max(0, Number(data.confidence)))}%`;#}
+{#            });#}
+{#        }#}
+{##}
+{#        function escapeHtml(str) {#}
+{#            const div = document.createElement('div');#}
+{#            div.textContent = str;#}
+{#            return div.innerHTML;#}
+{#        }#}
+{##}
+{#        // Unified Submit Handler#}
+{#        unifiedForm.addEventListener('submit', async function(e) {#}
+{#            e.preventDefault();#}
+{##}
+{#            const questionText = questionInput.value.trim();#}
+{#            const fileToUpload = selectedFile;#}
+{##}
+{#            if (!questionText && !fileToUpload) return;#}
+{##}
+{#            const localPreviewUrl = fileToUpload ? URL.createObjectURL(fileToUpload) : null;#}
+{#            const scanFrameEl = appendUserMessage(questionText, localPreviewUrl);#}
+{##}
+{#            // Reset composer immediately for snappy UX#}
+{#            questionInput.value = '';#}
+{#            clearAttachedFile();#}
+{#            sendBtn.disabled = true;#}
+{##}
+{#            try {#}
+{#                // 1. Handle Image Detection if a file was attached#}
+{#                if (fileToUpload) {#}
+{#                    const imgData = new FormData();#}
+{#                    imgData.append('image', fileToUpload);#}
+{##}
+{#                    const res = await fetch('/myapp/animal_detection_post/', {#}
+{#                        method: 'POST',#}
+{#                        body: imgData#}
+{#                    });#}
+{#                    const data = await res.json();#}
+{##}
+{#                    if (scanFrameEl) scanFrameEl.classList.remove('scanning');#}
+{#                    appendDetectionResult(data);#}
+{#                }#}
+{##}
+{#                // 2. Handle Wildlife Chat if a question was typed#}
+{#                if (questionText) {#}
+{#                    const thinkingEl = appendThinkingBubble();#}
+{#                    const chatData = new FormData();#}
+{#                    chatData.append('question', questionText);#}
+{##}
+{#                    const res = await fetch('/myapp/animal_chat/', {#}
+{#                        method: 'POST',#}
+{#                        body: chatData#}
+{#                    });#}
+{#                    const data = await res.json();#}
+{##}
+{#                    thinkingEl.remove();#}
+{#                    appendAiText(data.answer);#}
+{#                }#}
+{#            } catch (error) {#}
+{#                console.error(error);#}
+{#                if (scanFrameEl) scanFrameEl.classList.remove('scanning');#}
+{#                appendAiText("Something went wrong while processing your request. Please try again.");#}
+{#            } finally {#}
+{#                sendBtn.disabled = false;#}
+{#                questionInput.focus();#}
+{#            }#}
+{#        });#}
+{#    </script>#}
+{#</body>#}
+{#</html>#}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WildscanAi — Wildlife Vision & Chat</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --canvas: #E9E8DC;
+            --canvas-elevated: #F3F2E9;
+            --canvas-border: rgba(16, 27, 25, 0.11);
+            --ink: #101B19;
+            --ink-muted: rgba(16, 27, 25, 0.62);
+            --ink-soft: rgba(16, 27, 25, 0.06);
+            --accent: #B7C99B;
+            --accent-deep: #4D6238;
+            --accent-glow: rgba(183, 201, 155, 0.4);
+
+            --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body {
+            height: 100%;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--canvas);
+            color: var(--ink);
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.35;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+        }
+
+        .ambient-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .ambient-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: 0.5;
+            animation: organicDrift 20s ease-in-out infinite alternate;
+        }
+
+        .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+            top: -160px;
+            right: -120px;
+        }
+
+        .orb-2 {
+            width: 420px;
+            height: 420px;
+            background: radial-gradient(circle, rgba(16, 27, 25, 0.08) 0%, transparent 72%);
+            bottom: -120px;
+            left: -100px;
+            animation-delay: -7s;
+            animation-duration: 24s;
+        }
+
+        @keyframes organicDrift {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(26px, -22px) scale(1.06); }
+            100% { transform: translate(-22px, 24px) scale(0.96); }
+        }
+
+        .app-shell {
+            position: relative;
+            z-index: 1;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            flex-shrink: 0;
+            padding: 14px 24px;
+            background: rgba(233, 232, 220, 0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--canvas-border);
+            z-index: 20;
+        }
+
+        .topbar-inner {
+            max-width: 960px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand-mark {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .brand-emblem {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: var(--ink);
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.5s var(--ease-spring), background 0.3s, color 0.3s;
+        }
+
+        .brand-mark:hover .brand-emblem {
+            transform: rotate(-8deg) scale(1.06);
+            background: var(--accent);
+            color: var(--ink);
+        }
+
+        .brand-name {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 1.6rem;
+            color: var(--ink);
+            letter-spacing: 0.01em;
+        }
+
+        .brand-name span { font-style: italic; color: var(--accent-deep); }
+
+        .home-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 16px;
+            border-radius: 999px;
+            background: var(--canvas-elevated);
+            border: 1px solid var(--canvas-border);
+            color: var(--ink);
+            text-decoration: none;
+            font-size: 0.84rem;
+            font-weight: 600;
+            transition: background 0.25s ease, border-color 0.25s ease, transform 0.3s var(--ease-spring);
+        }
+
+        .home-btn:hover {
+            background: var(--ink);
+            color: var(--canvas);
+            border-color: var(--ink);
+            transform: translateY(-1px);
+        }
+
+        .chat-viewport {
+            flex: 1;
+            overflow-y: auto;
+            padding: 28px 20px 36px;
+            scroll-behavior: smooth;
+        }
+
+        .chat-viewport::-webkit-scrollbar { width: 6px; }
+        .chat-viewport::-webkit-scrollbar-thumb {
+            background: rgba(16, 27, 25, 0.16);
+            border-radius: 999px;
+        }
+
+        .chat-container {
+            max-width: 840px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .empty-state {
+            margin: auto;
+            text-align: center;
+            padding: 46px 20px 20px;
+            max-width: 560px;
+            animation: blurReveal 0.8s var(--ease-out-expo) both;
+        }
+
+        .empty-orb {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 22px;
+            border-radius: 22px;
+            background: var(--ink);
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 18px 36px -14px rgba(16, 27, 25, 0.45);
+            animation: gentleFloat 4s ease-in-out infinite;
+        }
+
+        .empty-orb::after {
+            content: "";
+            position: absolute;
+            inset: -6px;
+            border-radius: 26px;
+            border: 1.5px dashed rgba(16, 27, 25, 0.22);
+            animation: spinSlow 24s linear infinite;
+        }
+
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .empty-state h1 {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-weight: 400;
+            font-size: 2.7rem;
+            line-height: 1.06;
+            color: var(--ink);
+            margin-bottom: 10px;
+        }
+
+        .empty-state h1 em { color: var(--accent-deep); font-style: italic; }
+
+        .empty-state p {
+            font-size: 0.92rem;
+            line-height: 1.6;
+            color: var(--ink-muted);
+            margin-bottom: 26px;
+        }
+
+        .quick-chips {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 9px;
+        }
+
+        .chip-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 14px;
+            border-radius: 999px;
+            background: var(--canvas-elevated);
+            border: 1px solid var(--canvas-border);
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.25s ease, border-color 0.25s ease, transform 0.3s var(--ease-spring);
+        }
+
+        .chip-btn:hover {
+            background: var(--accent);
+            border-color: var(--ink);
+            transform: translateY(-2px);
+        }
+
+        .msg-row {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            animation: msgPop 0.55s var(--ease-out-expo) both;
+        }
+
+        .msg-row.user { flex-direction: row-reverse; }
+
+        @keyframes msgPop {
+            from { opacity: 0; transform: translateY(16px) scale(0.97); filter: blur(5px); }
+            to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+
+        .msg-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .msg-row.ai .msg-avatar {
+            background: var(--ink);
+            color: var(--accent);
+        }
+
+        .msg-row.user .msg-avatar {
+            background: var(--accent);
+            color: var(--ink);
+            border: 1px solid rgba(16, 27, 25, 0.14);
+        }
+
+        .msg-bubble {
+            max-width: 76%;
+            border-radius: 20px;
+            padding: 14px 18px;
+            font-size: 0.92rem;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .msg-row.user .msg-bubble {
+            background: var(--ink);
+            color: var(--canvas);
+            border-top-right-radius: 6px;
+            box-shadow: 0 14px 30px -16px rgba(16, 27, 25, 0.45);
+        }
+
+        .msg-row.ai .msg-bubble {
+            background: var(--canvas-elevated);
+            color: var(--ink);
+            border: 1px solid var(--canvas-border);
+            border-top-left-radius: 6px;
+            box-shadow: 0 12px 28px -18px rgba(16, 27, 25, 0.16);
+        }
+
+        .scan-frame {
+            position: relative;
+            border-radius: 14px;
+            overflow: hidden;
+            max-width: 280px;
+            margin-bottom: 6px;
+            background: #0a1210;
+        }
+
+        .scan-frame img {
+            display: block;
+            width: 100%;
+            max-height: 240px;
+            object-fit: cover;
+        }
+
+        .scan-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+
+        .scan-frame.scanning .scan-overlay { opacity: 1; }
+
+        .scan-laser {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--accent);
+            box-shadow: 0 0 16px 4px rgba(183, 201, 155, 0.85);
+            animation: laserSweep 1.6s ease-in-out infinite alternate;
+        }
+
+        .scan-laser::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: -36px;
+            height: 36px;
+            background: linear-gradient(to bottom, transparent, rgba(183, 201, 155, 0.28));
+        }
+
+        @keyframes laserSweep {
+            0% { top: 4%; }
+            100% { top: 94%; }
+        }
+
+        .reticle {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border-color: var(--accent);
+            border-style: solid;
+        }
+
+        .reticle.tl { top: 10px; left: 10px; border-width: 2.5px 0 0 2.5px; border-radius: 4px 0 0 0; }
+        .reticle.tr { top: 10px; right: 10px; border-width: 2.5px 2.5px 0 0; border-radius: 0 4px 0 0; }
+        .reticle.bl { bottom: 10px; left: 10px; border-width: 0 0 2.5px 2.5px; border-radius: 0 0 0 4px; }
+        .reticle.br { bottom: 10px; right: 10px; border-width: 0 2.5px 2.5px 0; border-radius: 0 0 4px 0; }
+
+        .scan-badge {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(16, 27, 25, 0.82);
+            color: var(--accent);
+            border: 1px solid rgba(183, 201, 155, 0.4);
+            backdrop-filter: blur(8px);
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .result-card {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            min-width: 260px;
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .result-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(183, 201, 155, 0.35);
+            color: var(--ink);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .result-body {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .result-thumb {
+            width: 110px;
+            height: 92px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 1px solid var(--canvas-border);
+            flex-shrink: 0;
+        }
+
+        .result-info { flex: 1; }
+
+        .species-name {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 1.85rem;
+            line-height: 1.05;
+            color: var(--ink);
+            margin-bottom: 10px;
+            text-transform: capitalize;
+        }
+
+        .confidence-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--ink-muted);
+            margin-bottom: 6px;
+        }
+
+        .confidence-val { color: var(--ink); font-weight: 700; }
+
+        .confidence-track {
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(16, 27, 25, 0.09);
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--ink) 0%, var(--accent-deep) 55%, var(--accent) 100%);
+            transition: width 1.1s var(--ease-out-expo);
+        }
+
+        .thinking-dots {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 2px;
+        }
+
+        .thinking-dots span {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--ink);
+            animation: waveBounce 1.2s ease-in-out infinite;
+        }
+
+        .thinking-dots span:nth-child(2) { animation-delay: 0.16s; background: var(--accent-deep); }
+        .thinking-dots span:nth-child(3) { animation-delay: 0.32s; background: var(--accent); }
+
+        @keyframes waveBounce {
+            0%, 80%, 100% { transform: translateY(0) scale(0.85); opacity: 0.45; }
+            40% { transform: translateY(-6px) scale(1.1); opacity: 1; }
+        }
+
+        .composer-dock {
+            flex-shrink: 0;
+            padding: 12px 20px 22px;
+            background: linear-gradient(to top, var(--canvas) 75%, transparent);
+            z-index: 20;
+        }
+
+        .composer-shell {
+            max-width: 840px;
+            margin: 0 auto;
+            background: var(--canvas-elevated);
+            border: 1.5px solid var(--canvas-border);
+            border-radius: 22px;
+            padding: 8px 10px;
+            box-shadow: 0 20px 48px -18px rgba(16, 27, 25, 0.18);
+            transition: border-color 0.25s ease, box-shadow 0.3s ease;
+        }
+
+        .composer-shell:focus-within {
+            border-color: var(--ink);
+            box-shadow: 0 0 0 4px var(--accent-glow), 0 20px 48px -18px rgba(16, 27, 25, 0.2);
+        }
+
+        .attachment-tray {
+            display: none;
+            padding: 6px 6px 10px;
+        }
+
+        .attachment-tray.has-file {
+            display: flex;
+            animation: chipPop 0.35s var(--ease-spring) both;
+        }
+
+        @keyframes chipPop {
+            from { opacity: 0; transform: translateY(8px) scale(0.92); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .attach-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 10px 6px 6px;
+            background: var(--canvas);
+            border: 1px solid var(--canvas-border);
+            border-radius: 14px;
+        }
+
+        .attach-chip img {
+            width: 42px;
+            height: 42px;
+            border-radius: 9px;
+            object-fit: cover;
+        }
+
+        .attach-meta {
+            display: flex;
+            flex-direction: column;
+            max-width: 200px;
+        }
+
+        .attach-name {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--ink);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .attach-hint {
+            font-size: 0.7rem;
+            color: var(--accent-deep);
+            font-weight: 600;
+        }
+
+        .attach-remove {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: none;
+            background: var(--ink-soft);
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.25s var(--ease-spring);
+        }
+
+        .attach-remove:hover {
+            background: var(--ink);
+            color: var(--canvas);
+            transform: scale(1.1);
+        }
+
+        .composer-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .attach-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            border: 1px solid var(--canvas-border);
+            background: var(--canvas);
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.25s ease, transform 0.35s var(--ease-spring), border-color 0.25s ease;
+        }
+
+        .attach-btn:hover {
+            background: var(--accent);
+            border-color: var(--ink);
+            transform: scale(1.06) rotate(-6deg);
+        }
+
+        .composer-input {
+            flex: 1;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: 0.94rem;
+            font-weight: 500;
+            color: var(--ink);
+            padding: 10px 8px;
+        }
+
+        .composer-input::placeholder {
+            color: rgba(16, 27, 25, 0.42);
+            font-weight: 400;
+        }
+
+        .send-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 13px;
+            border: none;
+            background: var(--ink);
+            color: var(--canvas);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.25s ease, color 0.25s ease, transform 0.35s var(--ease-spring);
+        }
+
+        .send-btn:hover:not(:disabled) {
+            background: var(--accent);
+            color: var(--ink);
+            transform: scale(1.06);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .drop-overlay {
+            position: fixed;
+            inset: 16px;
+            z-index: 100;
+            border-radius: 26px;
+            background: rgba(16, 27, 25, 0.84);
+            backdrop-filter: blur(12px);
+            border: 2px dashed var(--accent);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            color: var(--canvas);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .drop-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .drop-overlay h3 {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 2rem;
+            font-weight: 400;
+        }
+
+        .drop-overlay p {
+            font-size: 0.88rem;
+            color: var(--accent);
+        }
+
+        @keyframes blurReveal {
+            from { opacity: 0; transform: translateY(16px); filter: blur(6px); }
+            to { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+
+        @media (max-width: 640px) {
+            .msg-bubble { max-width: 88%; }
+            .result-body { flex-direction: column; align-items: flex-start; }
+            .result-thumb { width: 100%; height: 150px; }
+            .empty-state h1 { font-size: 2.15rem; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="ambient-layer" aria-hidden="true">
+        <div class="ambient-orb orb-1"></div>
+        <div class="ambient-orb orb-2"></div>
+    </div>
+
+    <div class="drop-overlay" id="dropOverlay">
+        <i data-lucide="scan-line" width="44" height="44" stroke-width="1.5" color="#B7C99B"></i>
+        <h3>Drop animal photo to scan</h3>
+        <p>Release to attach to your message</p>
+    </div>
+
+    <div class="app-shell">
+
+        <header class="topbar">
+            <div class="topbar-inner">
+                <a href="/myapp/user_home/" class="brand-mark">
+                    <div class="brand-emblem">
+                        <i data-lucide="scan-eye" width="20" height="20" stroke-width="1.6"></i>
+                    </div>
+                    <span class="brand-name">Wildscan<span>Ai</span></span>
+                </a>
+
+                <a href="/myapp/user_home/" class="home-btn">
+                    <i data-lucide="arrow-left" width="15" height="15" stroke-width="1.8"></i>
+                    Home Page
+                </a>
+            </div>
+        </header>
+
+        <main class="chat-viewport" id="chatViewport">
+            <div class="chat-container" id="chatHistory">
+
+                <section class="empty-state" id="emptyState">
+                    <div class="empty-orb">
+                        <i data-lucide="sparkles" width="30" height="30" stroke-width="1.5"></i>
+                    </div>
+
+                    <h1>Identify species &amp; ask <em>anything wild.</em></h1>
+
+                    <p>Upload an animal photo to run real-time species detection, or type a question about habitats, behavior, and sanctuaries—all in one place.</p>
+
+                    <div class="quick-chips">
+                        <button type="button" class="chip-btn" onclick="usePrompt('What are the differences between Asian and African elephants?')">
+                            <i data-lucide="compass" width="14" height="14"></i>
+                            Asian vs African elephants
+                        </button>
+
+                        <button type="button" class="chip-btn" onclick="usePrompt('Tell me interesting facts about Bengal tigers.')">
+                            <i data-lucide="paw-print" width="14" height="14"></i>
+                            Bengal tiger facts
+                        </button>
+
+                        <button type="button" class="chip-btn" onclick="document.getElementById('imageInput').click()">
+                            <i data-lucide="image-plus" width="14" height="14"></i>
+                            Scan an animal photo
+                        </button>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+
+        <footer class="composer-dock">
+            <form id="unifiedForm" class="composer-shell" enctype="multipart/form-data">
+
+                {% csrf_token %}
+
+                <div class="attachment-tray" id="attachmentTray">
+                    <div class="attach-chip">
+                        <img id="previewThumb" src="" alt="Selected animal preview">
+
+                        <div class="attach-meta">
+                            <span class="attach-name" id="previewName">photo.jpg</span>
+                            <span class="attach-hint">Ready for species scan</span>
+                        </div>
+
+                        <button type="button" class="attach-remove" id="removeImageBtn" aria-label="Remove image">
+                            <i data-lucide="x" width="13" height="13" stroke-width="2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <input type="file" name="image" id="imageInput" accept="image/*" hidden>
+
+                <div class="composer-row">
+                    <button type="button" class="attach-btn" id="attachBtn" title="Upload animal photo" aria-label="Upload animal photo">
+                        <i data-lucide="image-plus" width="19" height="19" stroke-width="1.7"></i>
+                    </button>
+
+                    <input
+                        type="text"
+                        id="question"
+                        class="composer-input"
+                        placeholder="Ask about wildlife or attach an animal photo to detect..."
+                        autocomplete="off"
+                    >
+
+                    <button type="submit" class="send-btn" id="sendBtn" aria-label="Send">
+                        <i data-lucide="arrow-up" width="19" height="19" stroke-width="2"></i>
+                    </button>
+                </div>
+
+            </form>
+        </footer>
+
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        const chatViewport = document.getElementById('chatViewport');
+        const chatHistory = document.getElementById('chatHistory');
+        const emptyState = document.getElementById('emptyState');
+        const unifiedForm = document.getElementById('unifiedForm');
+        const imageInput = document.getElementById('imageInput');
+        const attachBtn = document.getElementById('attachBtn');
+        const attachmentTray = document.getElementById('attachmentTray');
+        const previewThumb = document.getElementById('previewThumb');
+        const previewName = document.getElementById('previewName');
+        const removeImageBtn = document.getElementById('removeImageBtn');
+        const questionInput = document.getElementById('question');
+        const sendBtn = document.getElementById('sendBtn');
+        const dropOverlay = document.getElementById('dropOverlay');
+
+        let selectedFile = null;
+
+        function scrollToBottom() {
+            chatViewport.scrollTop = chatViewport.scrollHeight;
+        }
+
+        function hideEmptyState() {
+            if (emptyState && emptyState.style.display !== 'none') {
+                emptyState.style.display = 'none';
+            }
+        }
+
+        function usePrompt(text) {
+            questionInput.value = text;
+            questionInput.focus();
+        }
+
+        function setAttachedFile(file) {
+            if (!file || !file.type.startsWith('image/')) return;
+
+            selectedFile = file;
+            previewThumb.src = URL.createObjectURL(file);
+            previewName.textContent = file.name;
+            attachmentTray.classList.add('has-file');
+            questionInput.focus();
+        }
+
+        function clearAttachedFile() {
+            selectedFile = null;
+            imageInput.value = '';
+            attachmentTray.classList.remove('has-file');
+        }
+
+        attachBtn.addEventListener('click', () => imageInput.click());
+
+        removeImageBtn.addEventListener('click', clearAttachedFile);
+
+        imageInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) {
+                setAttachedFile(e.target.files[0]);
+            }
+        });
+
+        let dragCounter = 0;
+
+        window.addEventListener('dragenter', (e) => {
+            e.preventDefault();
+            dragCounter++;
+            dropOverlay.classList.add('active');
+        });
+
+        window.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            dragCounter--;
+
+            if (dragCounter <= 0) {
+                dropOverlay.classList.remove('active');
+            }
+        });
+
+        window.addEventListener('dragover', (e) => e.preventDefault());
+
+        window.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dragCounter = 0;
+            dropOverlay.classList.remove('active');
+
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                setAttachedFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        function appendUserMessage(text, localImageUrl) {
+            hideEmptyState();
+
+            const row = document.createElement('div');
+            row.className = 'msg-row user';
+
+            let imageHtml = '';
+
+            if (localImageUrl) {
+                imageHtml = `
+                    <div class="scan-frame scanning">
+                        <img src="${localImageUrl}" alt="Uploaded animal">
+                        <div class="scan-overlay">
+                            <div class="reticle tl"></div>
+                            <div class="reticle tr"></div>
+                            <div class="reticle bl"></div>
+                            <div class="reticle br"></div>
+                            <div class="scan-laser"></div>
+                            <span class="scan-badge">Scanning Species...</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const textHtml = text ? `<p>${escapeHtml(text)}</p>` : '';
+
+            row.innerHTML = `
+                <div class="msg-avatar">
+                    <i data-lucide="user" width="16" height="16" stroke-width="1.8"></i>
+                </div>
+                <div class="msg-bubble">
+                    ${imageHtml}
+                    ${textHtml}
+                </div>
+            `;
+
+            chatHistory.appendChild(row);
+            lucide.createIcons();
+            scrollToBottom();
+
+            return row.querySelector('.scan-frame');
+        }
+
+        function appendThinkingBubble() {
+            const row = document.createElement('div');
+            row.className = 'msg-row ai';
+
+            row.innerHTML = `
+                <div class="msg-avatar">
+                    <i data-lucide="sparkles" width="16" height="16" stroke-width="1.8"></i>
+                </div>
+                <div class="msg-bubble">
+                    <div class="thinking-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            `;
+
+            chatHistory.appendChild(row);
+            lucide.createIcons();
+            scrollToBottom();
+
+            return row;
+        }
+
+        function appendAiText(answer) {
+            const row = document.createElement('div');
+            row.className = 'msg-row ai';
+
+            row.innerHTML = `
+                <div class="msg-avatar">
+                    <i data-lucide="sparkles" width="16" height="16" stroke-width="1.8"></i>
+                </div>
+                <div class="msg-bubble">
+                    <p>${escapeHtml(String(answer))}</p>
+                </div>
+            `;
+
+            chatHistory.appendChild(row);
+            lucide.createIcons();
+            scrollToBottom();
+        }
+
+        function appendDetectionResult(data) {
+            const confidencePct = Number(data.confidence).toFixed(2);
+
+            const row = document.createElement('div');
+            row.className = 'msg-row ai';
+
+            row.innerHTML = `
+                <div class="msg-avatar">
+                    <i data-lucide="scan-eye" width="16" height="16" stroke-width="1.8"></i>
+                </div>
+
+                <div class="msg-bubble">
+                    <div class="result-card">
+                        <div class="result-header">
+                            <span class="result-tag">
+                                <i data-lucide="check-circle-2" width="13" height="13"></i>
+                                Detection Complete
+                            </span>
+                        </div>
+
+                        <div class="result-body">
+                            <img src="${data.image_url}" alt="${escapeHtml(data.prediction)}" class="result-thumb">
+
+                            <div class="result-info">
+                                <div class="species-name">${escapeHtml(data.prediction)}</div>
+
+                                <div class="confidence-row">
+                                    <span>Match Confidence</span>
+                                    <span class="confidence-val">${confidencePct}%</span>
+                                </div>
+
+                                <div class="confidence-track">
+                                    <div class="confidence-fill"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            chatHistory.appendChild(row);
+            lucide.createIcons();
+            scrollToBottom();
+
+            requestAnimationFrame(() => {
+                const fill = row.querySelector('.confidence-fill');
+
+                if (fill) {
+                    fill.style.width = `${Math.min(100, Math.max(0, Number(data.confidence)))}%`;
+                }
+            });
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        async function readResponse(res) {
+            const contentType = res.headers.get('content-type') || '';
+
+            if (!contentType.includes('application/json')) {
+                throw new Error('Server returned an invalid response. Check the Django terminal.');
+            }
+
+            const data = await res.json();
+
+            if (!res.ok || data.success === false) {
+                throw new Error(data.message || `Request failed (${res.status}).`);
+            }
+
+            return data;
+        }
+
+        // Unified Submit Handler
+        unifiedForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const questionText = questionInput.value.trim();
+            const fileToUpload = selectedFile;
+
+            if (!questionText && !fileToUpload) return;
+
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+            const localPreviewUrl = fileToUpload ? URL.createObjectURL(fileToUpload) : null;
+            const scanFrameEl = appendUserMessage(questionText, localPreviewUrl);
+
+            questionInput.value = '';
+            clearAttachedFile();
+            sendBtn.disabled = true;
+
+            let thinkingEl = null;
+
+            try {
+
+                // Image Detection
+                if (fileToUpload) {
+
+                    const imgData = new FormData();
+                    imgData.append('image', fileToUpload);
+                    imgData.append('csrfmiddlewaretoken', csrfToken);
+
+                    const res = await fetch('/myapp/animal_detection_post/', {
+                        method: 'POST',
+                        body: imgData
+                    });
+
+                    const data = await readResponse(res);
+
+                    if (scanFrameEl) {
+                        scanFrameEl.classList.remove('scanning');
+                    }
+
+                    appendDetectionResult(data);
+                }
+
+                // Wildlife Chat
+                if (questionText) {
+
+                    thinkingEl = appendThinkingBubble();
+
+                    const chatData = new FormData();
+                    chatData.append('question', questionText);
+                    chatData.append('csrfmiddlewaretoken', csrfToken);
+
+                    const res = await fetch('/myapp/animal_chat/', {
+                        method: 'POST',
+                        body: chatData
+                    });
+
+                    const data = await readResponse(res);
+
+                    if (!data.answer) {
+                        throw new Error('The chatbot returned an empty answer.');
+                    }
+
+                    thinkingEl.remove();
+                    thinkingEl = null;
+
+                    appendAiText(data.answer);
+                }
+
+            } catch (error) {
+
+                console.error("WildScan AI Error:", error);
+
+                if (thinkingEl) {
+                    thinkingEl.remove();
+                }
+
+                if (scanFrameEl) {
+                    scanFrameEl.classList.remove('scanning');
+                }
+
+                appendAiText(error.message || "Something went wrong. Please try again.");
+
+            } finally {
+
+                sendBtn.disabled = false;
+                questionInput.focus();
+            }
+        });
+    </script>
+
+</body>
+</html>

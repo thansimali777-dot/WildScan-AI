@@ -1,0 +1,1549 @@
+{##}
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{##}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <meta name="referrer" content="origin">#}
+{##}
+{#    <title>Add Wildlife Place</title>#}
+{##}
+{#    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">#}
+{##}
+{#    <style>#}
+{##}
+{#        #map {#}
+{#            height: 400px;#}
+{#            width: 100%;#}
+{#            border: 1px solid black;#}
+{#        }#}
+{##}
+{#    </style>#}
+{##}
+{#</head>#}
+{##}
+{#<body>#}
+{##}
+{#<h1>Wildlife Tourism Package</h1>#}
+{##}
+{#<form action="/myapp/addwildlifeplacepost/" method="post" enctype="multipart/form-data">#}
+{##}
+{#    {% csrf_token %}#}
+{##}
+{#    <label>Place Name</label><br><br>#}
+{#    <input type="text" name="place_name" required><br><br>#}
+{##}
+{#    <label>Description</label><br><br>#}
+{#    <textarea rows="10" cols="20" name="description" required></textarea><br><br>#}
+{##}
+{#    <label>Upload Image</label><br><br>#}
+{#    <input type="file" name="image" accept="image/*" required><br><br>#}
+{##}
+{#    <label>Search Location</label><br><br>#}
+{##}
+{#    <input type="text" id="search" placeholder="Enter place name">#}
+{##}
+{#    <button type="button" onclick="searchPlace()">Search</button>#}
+{##}
+{#    <br><br>#}
+{##}
+{#    <label>Select Location</label><br><br>#}
+{##}
+{#    <select id="results" onchange="selectPlace()">#}
+{#        <option value="">Select a place</option>#}
+{#    </select>#}
+{##}
+{#    <br><br>#}
+{##}
+{#    <label>Location</label><br><br>#}
+{#    <input type="text" name="location" id="location" readonly required>#}
+{##}
+{#    <br><br>#}
+{##}
+{#    <label>Type</label><br><br>#}
+{##}
+{#    <select name="type">#}
+{##}
+{#        <option value="National Park">National Park</option>#}
+{#        <option value="Wildlife Sanctuary">Wildlife Sanctuary</option>#}
+{#        <option value="Tiger Reserve">Tiger Reserve</option>#}
+{#        <option value="Bird Sanctuary">Bird Sanctuary</option>#}
+{#        <option value="Biosphere Reserve">Biosphere Reserve</option>#}
+{#        <option value="Conservation Reserve">Conservation Reserve</option>#}
+{#        <option value="Community Reserve">Community Reserve</option>#}
+{#        <option value="Zoological Park">Zoological Park</option>#}
+{##}
+{#    </select>#}
+{##}
+{#    <br><br>#}
+{##}
+{#    <label>Latitude</label><br><br>#}
+{#    <input type="text" name="latitute" id="latitude" readonly required>#}
+{##}
+{#    <br><br>#}
+{##}
+{#    <label>Longitude</label><br><br>#}
+{#    <input type="text" name="longitude" id="longitude" readonly required>#}
+{##}
+{#    <br><br>#}
+{##}
+{#    <h3>Select Location on Map</h3>#}
+{##}
+{#    <p>Click on the map to select your location.</p>#}
+{##}
+{#    <div id="map"></div>#}
+{##}
+{#    <br><br>#}
+{##}
+{#    <button type="submit">Submit</button>#}
+{##}
+{#</form>#}
+{##}
+{##}
+{#<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>#}
+{##}
+{#<script>#}
+{##}
+{#    // Create map#}
+{##}
+{#    var map = L.map('map').setView([10.8505, 76.2711], 7);#}
+{##}
+{##}
+{#    // Load map tiles from CARTO#}
+{##}
+{#    L.tileLayer(#}
+{#    'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_5ngz_1_6c4de22cf391da6c1c459ce3',#}
+{#        {#}
+{#        maxZoom: 19,#}
+{#        attribution: '&copy; OpenStreetMap contributors &copy; CARTO'#}
+{#        }#}
+{#    ).addTo(map);#}
+{##}
+{#    var marker;#}
+{##}
+{#    var places = [];#}
+{##}
+{##}
+{#    // Search location#}
+{##}
+{#    function searchPlace() {#}
+{##}
+{#        var query = document.getElementById("search").value;#}
+{##}
+{#        if (query.trim() === "") {#}
+{##}
+{#            alert("Please enter a place name");#}
+{##}
+{#            return;#}
+{##}
+{#        }#}
+{##}
+{#        fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q=" + encodeURIComponent(query))#}
+{##}
+{#        .then(response => {#}
+{##}
+{#            if (!response.ok) {#}
+{##}
+{#                throw new Error("Search error: " + response.status);#}
+{##}
+{#            }#}
+{##}
+{#            return response.json();#}
+{##}
+{#        })#}
+{##}
+{#        .then(data => {#}
+{##}
+{#            places = data;#}
+{##}
+{#            var select = document.getElementById("results");#}
+{##}
+{#            select.innerHTML = '<option value="">Select a place</option>';#}
+{##}
+{#            data.forEach((place, index) => {#}
+{##}
+{#                var option = document.createElement("option");#}
+{##}
+{#                option.value = index;#}
+{##}
+{#                option.text = place.display_name;#}
+{##}
+{#                select.appendChild(option);#}
+{##}
+{#            });#}
+{##}
+{#            if (data.length === 0) {#}
+{##}
+{#                alert("No places found");#}
+{##}
+{#            }#}
+{##}
+{#        })#}
+{##}
+{#        .catch(error => {#}
+{##}
+{#            alert(error.message);#}
+{##}
+{#            console.log(error);#}
+{##}
+{#        });#}
+{##}
+{#    }#}
+{##}
+{##}
+{#    // Select place from dropdown#}
+{##}
+{#    function selectPlace() {#}
+{##}
+{#        var index = document.getElementById("results").value;#}
+{##}
+{#        if (index === "") {#}
+{##}
+{#            return;#}
+{##}
+{#        }#}
+{##}
+{#        var place = places[index];#}
+{##}
+{#        var latitude = parseFloat(place.lat);#}
+{##}
+{#        var longitude = parseFloat(place.lon);#}
+{##}
+{#        updateLocation(latitude, longitude);#}
+{##}
+{#        document.getElementById("location").value = place.display_name;#}
+{##}
+{#    }#}
+{##}
+{##}
+{#    // Update marker and coordinates#}
+{##}
+{#    function updateLocation(latitude, longitude) {#}
+{##}
+{#        document.getElementById("latitude").value = latitude;#}
+{##}
+{#        document.getElementById("longitude").value = longitude;#}
+{##}
+{#        map.setView([latitude, longitude], 15);#}
+{##}
+{#        if (marker) {#}
+{##}
+{#            map.removeLayer(marker);#}
+{##}
+{#        }#}
+{##}
+{#        marker = L.marker([latitude, longitude]).addTo(map);#}
+{##}
+{#    }#}
+{##}
+{##}
+{#    // Select location by clicking map#}
+{##}
+{#    function selectMapLocation(e) {#}
+{##}
+{#        var latitude = e.latlng.lat;#}
+{##}
+{#        var longitude = e.latlng.lng;#}
+{##}
+{#        updateLocation(latitude, longitude);#}
+{##}
+{#        document.getElementById("location").value = "Getting location...";#}
+{##}
+{#        fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" + latitude + "&lon=" + longitude)#}
+{##}
+{#        .then(response => {#}
+{##}
+{#            if (!response.ok) {#}
+{##}
+{#                throw new Error("Location error: " + response.status);#}
+{##}
+{#            }#}
+{##}
+{#            return response.json();#}
+{##}
+{#        })#}
+{##}
+{#        .then(data => {#}
+{##}
+{#            if (data.display_name) {#}
+{##}
+{#                document.getElementById("location").value = data.display_name;#}
+{##}
+{#            } else {#}
+{##}
+{#                document.getElementById("location").value = latitude + ", " + longitude;#}
+{##}
+{#            }#}
+{##}
+{#        })#}
+{##}
+{#        .catch(error => {#}
+{##}
+{#            console.log(error);#}
+{##}
+{#            document.getElementById("location").value = latitude + ", " + longitude;#}
+{##}
+{#            alert("Location name unavailable. Coordinates have been saved.");#}
+{##}
+{#        });#}
+{##}
+{#    }#}
+{##}
+{##}
+{#    // Enable map clicking#}
+{##}
+{#    map.on('click', selectMapLocation);#}
+{##}
+{##}
+{#    // Fix map size#}
+{##}
+{#    setTimeout(function() {#}
+{##}
+{#        map.invalidateSize();#}
+{##}
+{#    }, 500);#}
+{##}
+{##}
+{#</script>#}
+{#<a href="/myapp/agent_home/">Home Page</a>#}
+{#</body>#}
+{#</html>#}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="origin">
+    <title>Add Wildlife Place | Wildlife Scan AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <style>
+        :root {
+            --bg-page: #F4F9F6;
+            --bg-surface: #FFFFFF;
+            --emerald-950: #022C22;
+            --emerald-900: #064E3B;
+            --emerald-800: #065F46;
+            --emerald-700: #047857;
+            --emerald-600: #059669;
+            --emerald-500: #10B981;
+            --emerald-200: #A7F3D0;
+            --emerald-100: #D1FAE5;
+            --emerald-50: #ECFDF5;
+            --text-main: #0F172A;
+            --text-muted: #475569;
+            --border-light: #E2E8F0;
+            --shadow-card: 0 20px 45px -15px rgba(6, 78, 59, 0.12);
+            --shadow-hover: 0 12px 28px -6px rgba(5, 150, 105, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-page);
+            background-image:
+                radial-gradient(at 10% 10%, rgba(16, 185, 129, 0.09) 0px, transparent 45%),
+                radial-gradient(at 90% 85%, rgba(4, 120, 87, 0.08) 0px, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Animations */
+        @keyframes pulseRing {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            70% { transform: scale(1.28); opacity: 0; }
+            100% { transform: scale(1.28); opacity: 0; }
+        }
+
+        @keyframes spinDashed {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes floatOrb {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(4deg); }
+        }
+
+        /* Sticky Navbar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(5, 150, 105, 0.12);
+            padding: 0.85rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: var(--emerald-950);
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--emerald-600), var(--emerald-900));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25);
+        }
+
+        .brand-text {
+            font-weight: 800;
+            font-size: 1.15rem;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            background: var(--emerald-50);
+            color: var(--emerald-700);
+            border: 1px solid var(--emerald-100);
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1.1rem;
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--emerald-900);
+            background: var(--emerald-50);
+            border: 1px solid var(--emerald-100);
+            padding: 0.52rem 1rem;
+            border-radius: 999px;
+            transition: all 0.25s ease;
+        }
+
+        .btn-back:hover {
+            background: var(--emerald-600);
+            color: #FFFFFF;
+            border-color: var(--emerald-600);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 15px rgba(5, 150, 105, 0.2);
+        }
+
+        /* Animated Circular Profile Button */
+        .profile-wrapper {
+            position: relative;
+        }
+
+        .profile-trigger {
+            position: relative;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, var(--emerald-500), var(--emerald-800));
+            color: #FFFFFF;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.25s ease;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
+        }
+
+        .profile-trigger::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 1.5px dashed var(--emerald-500);
+            animation: spinDashed 14s linear infinite;
+            pointer-events: none;
+        }
+
+        .profile-trigger::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.35);
+            z-index: -1;
+            animation: pulseRing 2.4s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        }
+
+        .profile-trigger:hover {
+            transform: scale(1.06);
+        }
+
+        .profile-dropdown {
+            position: absolute;
+            top: calc(100% + 12px);
+            right: 0;
+            width: 220px;
+            background: var(--bg-surface);
+            border: 1px solid rgba(5, 150, 105, 0.14);
+            border-radius: 16px;
+            box-shadow: 0 20px 40px -12px rgba(2, 44, 34, 0.18);
+            padding: 0.5rem;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-8px) scale(0.97);
+            transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 1200;
+        }
+
+        .profile-dropdown.open {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+
+        .dropdown-header {
+            padding: 0.6rem 0.85rem;
+            border-bottom: 1px solid #F1F5F9;
+            margin-bottom: 0.35rem;
+        }
+
+        .dropdown-header span {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--emerald-600);
+        }
+
+        .dropdown-header strong {
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.62rem 0.85rem;
+            text-decoration: none;
+            color: var(--text-main);
+            font-size: 0.875rem;
+            font-weight: 500;
+            border-radius: 10px;
+            transition: all 0.18s ease;
+        }
+
+        .dropdown-item:hover {
+            background: var(--emerald-50);
+            color: var(--emerald-700);
+            transform: translateX(3px);
+        }
+
+        .dropdown-item.logout {
+            color: #DC2626;
+            margin-top: 0.25rem;
+            border-top: 1px solid #F1F5F9;
+            padding-top: 0.7rem;
+            border-radius: 0 0 10px 10px;
+        }
+
+        .dropdown-item.logout:hover {
+            background: #FEF2F2;
+            color: #B91C1C;
+        }
+
+        /* Main Container */
+        .container {
+            width: 100%;
+            max-width: 920px;
+            margin: 2.25rem auto 3.5rem;
+            padding: 0 1.25rem;
+            animation: fadeUp 0.55s ease-out both;
+        }
+
+        /* Django Messages */
+        .messages-stack {
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .alert-msg {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.9rem 1.15rem;
+            border-radius: 14px;
+            background: var(--emerald-50);
+            border: 1px solid var(--emerald-500);
+            color: var(--emerald-900);
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.12);
+        }
+
+        .alert-msg.error {
+            background: #FEF2F2;
+            border-color: #EF4444;
+            color: #991B1B;
+        }
+
+        /* Form Card */
+        .form-card {
+            background: var(--bg-surface);
+            border-radius: 24px;
+            border: 1px solid rgba(5, 150, 105, 0.14);
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
+        }
+
+        .card-banner {
+            position: relative;
+            background: linear-gradient(135deg, var(--emerald-900) 0%, var(--emerald-700) 55%, var(--emerald-500) 100%);
+            padding: 2rem 2.25rem;
+            color: #FFFFFF;
+            overflow: hidden;
+        }
+
+        .card-banner::after {
+            content: '';
+            position: absolute;
+            right: -30px;
+            top: -30px;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            animation: floatOrb 6s ease-in-out infinite;
+        }
+
+        .banner-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(6px);
+            padding: 0.3rem 0.8rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 0.65rem;
+        }
+
+        .card-banner h1 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.35rem;
+        }
+
+        .card-banner p {
+            font-size: 0.92rem;
+            color: rgba(255, 255, 255, 0.88);
+            max-width: 580px;
+        }
+
+        .form-body {
+            padding: 2.25rem;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: var(--emerald-900);
+            margin-bottom: 1.15rem;
+            padding-bottom: 0.6rem;
+            border-bottom: 1px solid #F1F5F9;
+        }
+
+        .section-title.spaced {
+            margin-top: 2rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.35rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--emerald-950);
+        }
+
+        .label-hint {
+            font-size: 0.76rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            color: var(--emerald-600);
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .form-control {
+            width: 100%;
+            font-family: inherit;
+            font-size: 0.94rem;
+            color: var(--text-main);
+            background: #F8FAFC;
+            border: 1.5px solid var(--border-light);
+            border-radius: 14px;
+            padding: 0.82rem 1rem 0.82rem 2.65rem;
+            transition: all 0.22s ease;
+            outline: none;
+        }
+
+        .form-control[readonly] {
+            background: var(--emerald-50);
+            border-color: var(--emerald-200);
+            color: var(--emerald-950);
+            font-weight: 600;
+        }
+
+        select.form-control {
+            appearance: none;
+            cursor: pointer;
+            padding-right: 2.5rem;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23059669' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+        }
+
+        textarea.form-control {
+            padding: 0.9rem 1rem;
+            min-height: 115px;
+            resize: vertical;
+            line-height: 1.55;
+        }
+
+        .form-control:hover:not([readonly]) {
+            border-color: #CBD5E1;
+            background: #FFFFFF;
+        }
+
+        .form-control:focus {
+            background: #FFFFFF;
+            border-color: var(--emerald-500);
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.14);
+        }
+
+        /* Search Bar Row */
+        .search-row {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .search-row .input-wrapper {
+            flex: 1;
+        }
+
+        .btn-search {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            background: var(--emerald-700);
+            border: none;
+            padding: 0 1.35rem;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.22s ease;
+            white-space: nowrap;
+        }
+
+        .btn-search:hover {
+            background: var(--emerald-800);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(4, 120, 87, 0.25);
+        }
+
+        /* Map Container */
+        .map-wrapper {
+            position: relative;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 2px solid var(--emerald-200);
+            box-shadow: 0 10px 25px -8px rgba(6, 78, 59, 0.15);
+            background: #E2E8F0;
+        }
+
+        #map {
+            height: 390px;
+            width: 100%;
+            z-index: 1;
+        }
+
+        .map-hint-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 0.7rem 1rem;
+            background: var(--emerald-50);
+            border-top: 1px solid var(--emerald-100);
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--emerald-900);
+        }
+
+        /* Drag & Drop Image Uploader */
+        .upload-zone {
+            position: relative;
+            border: 2px dashed rgba(5, 150, 105, 0.35);
+            border-radius: 16px;
+            background: var(--emerald-50);
+            padding: 1.5rem 1.25rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .upload-zone:hover,
+        .upload-zone.dragover {
+            border-color: var(--emerald-600);
+            background: #E2F8EE;
+            transform: translateY(-2px);
+        }
+
+        .upload-zone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .upload-icon-circle {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            color: var(--emerald-600);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.6rem;
+            box-shadow: 0 6px 16px rgba(5, 150, 105, 0.15);
+        }
+
+        .upload-title {
+            font-size: 0.93rem;
+            font-weight: 700;
+            color: var(--emerald-900);
+            margin-bottom: 0.2rem;
+        }
+
+        .upload-sub {
+            font-size: 0.79rem;
+            color: var(--text-muted);
+        }
+
+        .preview-box {
+            display: none;
+            margin-top: 1rem;
+            position: relative;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1.5px solid var(--emerald-200);
+            background: #FFFFFF;
+        }
+
+        .preview-box.active {
+            display: block;
+            animation: fadeUp 0.3s ease;
+        }
+
+        .preview-box img {
+            width: 100%;
+            max-height: 220px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .preview-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.6rem 0.9rem;
+            background: var(--emerald-50);
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--emerald-900);
+        }
+
+        .btn-remove-img {
+            background: #FFFFFF;
+            border: 1px solid #FECACA;
+            color: #DC2626;
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 0.28rem 0.65rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-remove-img:hover {
+            background: #DC2626;
+            color: #FFFFFF;
+        }
+
+        /* Form Actions */
+        .form-actions {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #F1F5F9;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.9rem;
+        }
+
+        .btn-cancel {
+            text-decoration: none;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            padding: 0.82rem 1.4rem;
+            border-radius: 14px;
+            border: 1.5px solid var(--border-light);
+            background: #FFFFFF;
+            transition: all 0.2s ease;
+        }
+
+        .btn-cancel:hover {
+            color: var(--text-main);
+            border-color: #CBD5E1;
+            background: #F8FAFC;
+        }
+
+        .btn-submit {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.55rem;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            background: linear-gradient(135deg, var(--emerald-600), var(--emerald-800));
+            border: none;
+            padding: 0.85rem 1.85rem;
+            border-radius: 14px;
+            cursor: pointer;
+            box-shadow: 0 10px 22px -6px rgba(5, 150, 105, 0.4);
+            transition: all 0.25s ease;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        @media (max-width: 680px) {
+            .navbar {
+                padding: 0.75rem 1rem;
+            }
+            .brand-badge {
+                display: none;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .search-row {
+                flex-direction: column;
+            }
+            .btn-search {
+                justify-content: center;
+                padding: 0.82rem 1rem;
+            }
+            .form-body, .card-banner {
+                padding: 1.5rem;
+            }
+            .form-actions {
+                flex-direction: column-reverse;
+            }
+            .btn-cancel, .btn-submit {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation -->
+    <header class="navbar">
+        <a href="/myapp/agent_home/" class="brand">
+            <div class="brand-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                </svg>
+            </div>
+            <span class="brand-text">Wildlife Scan AI</span>
+            <span class="brand-badge">Agent Portal</span>
+        </a>
+
+        <div class="nav-right">
+            <a href="/myapp/agent_home/" class="btn-back">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m15 18-6-6 6-6"/>
+                </svg>
+                Back to Dashboard
+            </a>
+
+            <!-- Animated Circular Profile Button -->
+            <div class="profile-wrapper">
+                <button type="button" class="profile-trigger" id="profileBtn" aria-label="Agent Profile Menu">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                </button>
+
+                <div class="profile-dropdown" id="profileMenu">
+                    <div class="dropdown-header">
+                        <span>Signed in as</span>
+                        <strong>Wildlife Agent</strong>
+                    </div>
+                    <a href="/myapp/agentview_profile/" class="dropdown-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+                        View Profile
+                    </a>
+                    <a href="/myapp/editagentprofile/" class="dropdown-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                        Edit Profile
+                    </a>
+                    <a href="/myapp/agentchange_password/" class="dropdown-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        Change Password
+                    </a>
+                    <a href="/myapp/login_page/" class="dropdown-item logout">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                        Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Form Section -->
+    <main class="container">
+        {% if messages %}
+        <div class="messages-stack">
+            {% for message in messages %}
+            <div class="alert-msg {% if message.tags == 'error' %}error{% endif %}">
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="form-card">
+            <div class="card-banner">
+                <span class="banner-tag">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                    Destination Registry
+                </span>
+                <h1>Add Wildlife Tourism Place</h1>
+                <p>Register a protected reserve, national park, or sanctuary with interactive map coordinates and destination photography.</p>
+            </div>
+
+            <form action="/myapp/addwildlifeplacepost/" method="post" enctype="multipart/form-data" class="form-body" id="placeForm">
+                {% csrf_token %}
+
+                <!-- Basic Place Details -->
+                <div class="section-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                    <span>Destination Details</span>
+                </div>
+
+                <div class="form-grid">
+                    <!-- Place Name -->
+                    <div class="form-group">
+                        <label class="form-label" for="placeNameInput">
+                            <span>Place Name</span>
+                            <span class="label-hint">Required</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                            </span>
+                            <input type="text" name="place_name" id="placeNameInput" class="form-control" placeholder="e.g., Periyar National Park" required>
+                        </div>
+                    </div>
+
+                    <!-- Type -->
+                    <div class="form-group">
+                        <label class="form-label" for="typeSelect">
+                            <span>Reserve Classification</span>
+                            <span class="label-hint">Category</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                            </span>
+                            <select name="type" id="typeSelect" class="form-control">
+                                <option value="National Park">National Park</option>
+                                <option value="Wildlife Sanctuary">Wildlife Sanctuary</option>
+                                <option value="Tiger Reserve">Tiger Reserve</option>
+                                <option value="Bird Sanctuary">Bird Sanctuary</option>
+                                <option value="Biosphere Reserve">Biosphere Reserve</option>
+                                <option value="Conservation Reserve">Conservation Reserve</option>
+                                <option value="Community Reserve">Community Reserve</option>
+                                <option value="Zoological Park">Zoological Park</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="form-group full-width">
+                        <label class="form-label" for="descInput">
+                            <span>Ecological &amp; Visitor Description</span>
+                            <span class="label-hint" id="charCount">0 characters</span>
+                        </label>
+                        <textarea rows="5" name="description" id="descInput" class="form-control" placeholder="Describe native fauna, best visiting seasons, safari zones, and conservation highlights..." required></textarea>
+                    </div>
+
+                    <!-- Upload Image -->
+                    <div class="form-group full-width">
+                        <label class="form-label" for="imageInput">
+                            <span>Destination Cover Photo</span>
+                            <span class="label-hint">JPG, PNG, or WEBP</span>
+                        </label>
+
+                        <div class="upload-zone" id="dropZone">
+                            <input type="file" name="image" id="imageInput" accept="image/*" required>
+                            <div class="upload-icon-circle">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                            </div>
+                            <div class="upload-title">Click to upload or drag &amp; drop wildlife place image</div>
+                            <div class="upload-sub">Showcase the landscape or signature wildlife of this reserve</div>
+                        </div>
+
+                        <div class="preview-box" id="previewBox">
+                            <img id="previewImg" src="" alt="Wildlife Place Preview">
+                            <div class="preview-bar">
+                                <span id="fileName">selected-image.jpg</span>
+                                <button type="button" class="btn-remove-img" id="removeImgBtn">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Geographic Coordinates & Map -->
+                <div class="section-title spaced">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+                    <span>Geographic Location &amp; Interactive Map</span>
+                </div>
+
+                <div class="form-grid">
+                    <!-- Search Location -->
+                    <div class="form-group full-width">
+                        <label class="form-label" for="search">
+                            <span>Search Location</span>
+                            <span class="label-hint">Search by park, town, or district</span>
+                        </label>
+                        <div class="search-row">
+                            <div class="input-wrapper">
+                                <span class="input-icon">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                                </span>
+                                <input type="text" id="search" class="form-control" placeholder="Enter place name (e.g., Wayanad Wildlife Sanctuary)" onkeydown="if(event.key==='Enter'){event.preventDefault();searchPlace();}">
+                            </div>
+                            <button type="button" class="btn-search" id="searchBtn" onclick="searchPlace()">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                                <span>Search</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Select Location Dropdown -->
+                    <div class="form-group full-width">
+                        <label class="form-label" for="results">
+                            <span>Matching Search Results</span>
+                            <span class="label-hint">Choose a result to drop pin</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg>
+                            </span>
+                            <select id="results" class="form-control" onchange="selectPlace()">
+                                <option value="">Select a place</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Resolved Location -->
+                    <div class="form-group full-width">
+                        <label class="form-label" for="location">
+                            <span>Selected Location Address</span>
+                            <span class="label-hint">Auto-filled from search or map click</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                            </span>
+                            <input type="text" name="location" id="location" class="form-control" placeholder="Click on the map or search above to populate location" readonly required>
+                        </div>
+                    </div>
+
+                    <!-- Latitude -->
+                    <div class="form-group">
+                        <label class="form-label" for="latitude">
+                            <span>Latitude</span>
+                            <span class="label-hint">Read-only</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/></svg>
+                            </span>
+                            <input type="text" name="latitute" id="latitude" class="form-control" placeholder="e.g., 10.8505" readonly required>
+                        </div>
+                    </div>
+
+                    <!-- Longitude -->
+                    <div class="form-group">
+                        <label class="form-label" for="longitude">
+                            <span>Longitude</span>
+                            <span class="label-hint">Read-only</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="2" y2="22"/></svg>
+                            </span>
+                            <input type="text" name="longitude" id="longitude" class="form-control" placeholder="e.g., 76.2711" readonly required>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Map -->
+                    <div class="form-group full-width">
+                        <label class="form-label">
+                            <span>Pinpoint Location on Map</span>
+                            <span class="label-hint">Click anywhere on the map to set coordinates</span>
+                        </label>
+                        <div class="map-wrapper">
+                            <div id="map"></div>
+                            <div class="map-hint-bar">
+                                <span>Tip: Click directly on the map to drop a pin and auto-detect the address.</span>
+                                <span id="coordStatus">Awaiting pin selection</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a href="/myapp/agent_home/" class="btn-cancel">Cancel</a>
+                    <button type="submit" class="btn-submit" id="submitBtn">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                        <span>Save Wildlife Place</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Profile Dropdown Toggle
+        const profileBtn = document.getElementById('profileBtn');
+        const profileMenu = document.getElementById('profileMenu');
+
+        profileBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            profileMenu.classList.toggle('open');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!profileMenu.contains(e.target) && !profileBtn.contains(e.target)) {
+                profileMenu.classList.remove('open');
+            }
+        });
+
+        // Description Character Counter
+        const descInput = document.getElementById('descInput');
+        const charCount = document.getElementById('charCount');
+        descInput.addEventListener('input', () => {
+            charCount.textContent = `${descInput.value.length} characters`;
+        });
+
+        // Image Preview & Drag-and-Drop
+        const dropZone = document.getElementById('dropZone');
+        const imageInput = document.getElementById('imageInput');
+        const previewBox = document.getElementById('previewBox');
+        const previewImg = document.getElementById('previewImg');
+        const fileName = document.getElementById('fileName');
+        const removeImgBtn = document.getElementById('removeImgBtn');
+
+        function handleFile(file) {
+            if (!file || !file.type.startsWith('image/')) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewImg.src = e.target.result;
+                fileName.textContent = file.name;
+                previewBox.classList.add('active');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        imageInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) handleFile(e.target.files[0]);
+        });
+
+        ['dragenter', 'dragover'].forEach(evt => {
+            dropZone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                dropZone.classList.add('dragover');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(evt => {
+            dropZone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('dragover');
+            });
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            if (e.dataTransfer.files[0]) {
+                imageInput.files = e.dataTransfer.files;
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        removeImgBtn.addEventListener('click', () => {
+            imageInput.value = '';
+            previewImg.src = '';
+            previewBox.classList.remove('active');
+        });
+
+        // Create Leaflet Map
+        var map = L.map('map').setView([10.8505, 76.2711], 7);
+
+        L.tileLayer(
+            'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_5ngz_1_6c4de22cf391da6c1c459ce3',
+            {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+            }
+        ).addTo(map);
+
+        var marker;
+        var places = [];
+
+        // Search location
+        function searchPlace() {
+            var query = document.getElementById("search").value;
+            var searchBtn = document.getElementById("searchBtn");
+
+            if (query.trim() === "") {
+                alert("Please enter a place name");
+                return;
+            }
+
+            searchBtn.disabled = true;
+            searchBtn.querySelector("span").textContent = "Searching...";
+
+            fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q=" + encodeURIComponent(query))
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error("Search error: " + response.status);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    places = data;
+                    var select = document.getElementById("results");
+                    select.innerHTML = '<option value="">Select a place</option>';
+
+                    data.forEach((place, index) => {
+                        var option = document.createElement("option");
+                        option.value = index;
+                        option.text = place.display_name;
+                        select.appendChild(option);
+                    });
+
+                    if (data.length === 0) {
+                        alert("No places found");
+                    } else if (data.length === 1) {
+                        select.value = "0";
+                        selectPlace();
+                    }
+                })
+                .catch(error => {
+                    alert(error.message);
+                    console.log(error);
+                })
+                .finally(() => {
+                    searchBtn.disabled = false;
+                    searchBtn.querySelector("span").textContent = "Search";
+                });
+        }
+
+        // Select place from dropdown
+        function selectPlace() {
+            var index = document.getElementById("results").value;
+            if (index === "") {
+                return;
+            }
+
+            var place = places[index];
+            var latitude = parseFloat(place.lat);
+            var longitude = parseFloat(place.lon);
+
+            updateLocation(latitude, longitude);
+            document.getElementById("location").value = place.display_name;
+        }
+
+        // Update marker and coordinates
+        function updateLocation(latitude, longitude) {
+            document.getElementById("latitude").value = latitude;
+            document.getElementById("longitude").value = longitude;
+            document.getElementById("coordStatus").textContent = `Pinned: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+
+            map.setView([latitude, longitude], 15);
+
+            if (marker) {
+                map.removeLayer(marker);
+            }
+
+            marker = L.marker([latitude, longitude]).addTo(map);
+        }
+
+        // Select location by clicking map
+        function selectMapLocation(e) {
+            var latitude = e.latlng.lat;
+            var longitude = e.latlng.lng;
+
+            updateLocation(latitude, longitude);
+            document.getElementById("location").value = "Getting location...";
+
+            fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" + latitude + "&lon=" + longitude)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error("Location error: " + response.status);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.display_name) {
+                        document.getElementById("location").value = data.display_name;
+                    } else {
+                        document.getElementById("location").value = latitude + ", " + longitude;
+                    }
+                })
+                .catch(error => {
+                    console.log(error);
+                    document.getElementById("location").value = latitude + ", " + longitude;
+                    alert("Location name unavailable. Coordinates have been saved.");
+                });
+        }
+
+        map.on('click', selectMapLocation);
+
+        setTimeout(function () {
+            map.invalidateSize();
+        }, 500);
+
+        // Submit Button Loading Feedback
+        const placeForm = document.getElementById('placeForm');
+        const submitBtn = document.getElementById('submitBtn');
+        placeForm.addEventListener('submit', () => {
+            submitBtn.style.opacity = '0.85';
+            submitBtn.innerHTML = '<span>Saving Wildlife Place...</span>';
+        });
+    </script>
+</body>
+</html>

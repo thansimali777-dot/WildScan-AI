@@ -1,0 +1,1080 @@
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Title</title>#}
+{#</head>#}
+{#<body>#}
+{#<h1>Packages</h1>#}
+{#<table border="1">#}
+{#    <tr>#}
+{#        <th>Agent Name</th>#}
+{#        <th>Place Name</th>#}
+{#        <th>Image</th>#}
+{#        <th>Place Description</th>#}
+{#        <th>Place Type</th>#}
+{#        <th>Location</th>#}
+{#        <th>Package Name</th>#}
+{#        <th>Description</th>#}
+{#        <th>Price</th>#}
+{#        <th>Days</th>#}
+{#        <th>View Location on Google Map</th>#}
+{#        <th>Actions</th>#}
+{#        {% for i in data %}#}
+{#            <tr>#}
+{#            <td>{{ i.AGENT.name }}</td>#}
+{#            <td>{{ i.PLACE.place_name }}</td>#}
+{#                <td>#}
+{#                    <img src="{{ i.image.url }}" width="150" height="150">#}
+{#                </td>#}
+{#            <td>{{ i.PLACE.description }}</td>#}
+{#            <td>{{ i.PLACE.type }}</td>#}
+{#            <td>{{ i.PLACE.location }}</td>#}
+{#            <td>{{ i.title }}</td>#}
+{#            <td>{{ i.description }}</td>#}
+{#            <td>{{ i.price }}</td>#}
+{#            <td>{{ i.days }}</td>#}
+{#            <td>#}
+{#              <a href="https://www.google.com/maps?q={{ i.latitute }},{{ i.longitude }}" target="_blank">View Location</a>#}
+{#            </td>#}
+{#            <td>#}
+{#                <a href="/myapp/editpackage/{{ i.id }}">Edit</a>#}
+{#                <a href="/myapp/deletepackage/{{ i.id }}">Delete</a>#}
+{#            </td>#}
+{#            </tr>#}
+{#        {% endfor %}#}
+{#    </tr>#}
+{#</table>#}
+{#<a href="/myapp/agent_home/">Home Page</a>#}
+{#</body>#}
+{#</html>#}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Packages | Wildlife Scan AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-page: #F4F9F6;
+            --bg-surface: #FFFFFF;
+            --emerald-950: #022C22;
+            --emerald-900: #064E3B;
+            --emerald-800: #065F46;
+            --emerald-700: #047857;
+            --emerald-600: #059669;
+            --emerald-500: #10B981;
+            --emerald-200: #A7F3D0;
+            --emerald-100: #D1FAE5;
+            --emerald-50: #ECFDF5;
+            --text-main: #0F172A;
+            --text-muted: #475569;
+            --border-light: #E2E8F0;
+            --shadow-card: 0 20px 45px -15px rgba(6, 78, 59, 0.12);
+            --shadow-hover: 0 12px 28px -6px rgba(5, 150, 105, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-page);
+            background-image:
+                radial-gradient(at 10% 10%, rgba(16, 185, 129, 0.09) 0px, transparent 45%),
+                radial-gradient(at 90% 85%, rgba(4, 120, 87, 0.08) 0px, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Animations */
+        @keyframes pulseRing {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            70% { transform: scale(1.28); opacity: 0; }
+            100% { transform: scale(1.28); opacity: 0; }
+        }
+
+        @keyframes spinDashed {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes floatOrb {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(4deg); }
+        }
+
+        /* Sticky Navbar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(5, 150, 105, 0.12);
+            padding: 0.85rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: var(--emerald-950);
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--emerald-600), var(--emerald-900));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25);
+        }
+
+        .brand-text {
+            font-weight: 800;
+            font-size: 1.15rem;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            background: var(--emerald-50);
+            color: var(--emerald-700);
+            border: 1px solid var(--emerald-100);
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1.1rem;
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--emerald-900);
+            background: var(--emerald-50);
+            border: 1px solid var(--emerald-100);
+            padding: 0.52rem 1rem;
+            border-radius: 999px;
+            transition: all 0.25s ease;
+        }
+
+        .btn-back:hover {
+            background: var(--emerald-600);
+            color: #FFFFFF;
+            border-color: var(--emerald-600);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 15px rgba(5, 150, 105, 0.2);
+        }
+
+        /* Animated Circular Profile Button */
+        .profile-wrapper {
+            position: relative;
+        }
+
+        .profile-trigger {
+            position: relative;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, var(--emerald-500), var(--emerald-800));
+            color: #FFFFFF;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.25s ease;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
+        }
+
+        .profile-trigger::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 1.5px dashed var(--emerald-500);
+            animation: spinDashed 14s linear infinite;
+            pointer-events: none;
+        }
+
+        .profile-trigger::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.35);
+            z-index: -1;
+            animation: pulseRing 2.4s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        }
+
+        .profile-trigger:hover {
+            transform: scale(1.06);
+        }
+
+        .profile-dropdown {
+            position: absolute;
+            top: calc(100% + 12px);
+            right: 0;
+            width: 220px;
+            background: var(--bg-surface);
+            border: 1px solid rgba(5, 150, 105, 0.14);
+            border-radius: 16px;
+            box-shadow: 0 20px 40px -12px rgba(2, 44, 34, 0.18);
+            padding: 0.5rem;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-8px) scale(0.97);
+            transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 200;
+        }
+
+        .profile-dropdown.open {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+
+        .dropdown-header {
+            padding: 0.6rem 0.85rem;
+            border-bottom: 1px solid #F1F5F9;
+            margin-bottom: 0.35rem;
+        }
+
+        .dropdown-header span {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--emerald-600);
+        }
+
+        .dropdown-header strong {
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.62rem 0.85rem;
+            text-decoration: none;
+            color: var(--text-main);
+            font-size: 0.875rem;
+            font-weight: 500;
+            border-radius: 10px;
+            transition: all 0.18s ease;
+        }
+
+        .dropdown-item:hover {
+            background: var(--emerald-50);
+            color: var(--emerald-700);
+            transform: translateX(3px);
+        }
+
+        .dropdown-item.logout {
+            color: #DC2626;
+            margin-top: 0.25rem;
+            border-top: 1px solid #F1F5F9;
+            padding-top: 0.7rem;
+            border-radius: 0 0 10px 10px;
+        }
+
+        .dropdown-item.logout:hover {
+            background: #FEF2F2;
+            color: #B91C1C;
+        }
+
+        /* Main Container */
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 2.25rem auto 3.5rem;
+            padding: 0 1.5rem;
+            animation: fadeUp 0.55s ease-out both;
+        }
+
+        /* Django Messages */
+        .messages-stack {
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .alert-msg {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.9rem 1.15rem;
+            border-radius: 14px;
+            background: var(--emerald-50);
+            border: 1px solid var(--emerald-500);
+            color: var(--emerald-900);
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.12);
+        }
+
+        .alert-msg.error {
+            background: #FEF2F2;
+            border-color: #EF4444;
+            color: #991B1B;
+        }
+
+        /* Page Banner */
+        .page-banner {
+            position: relative;
+            background: linear-gradient(135deg, var(--emerald-900) 0%, var(--emerald-700) 58%, var(--emerald-500) 100%);
+            border-radius: 24px;
+            padding: 2rem 2.25rem;
+            color: #FFFFFF;
+            overflow: hidden;
+            box-shadow: var(--shadow-card);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .page-banner::after {
+            content: '';
+            position: absolute;
+            right: -30px;
+            top: -35px;
+            width: 190px;
+            height: 190px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            animation: floatOrb 6s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .banner-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .banner-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(6px);
+            padding: 0.28rem 0.78rem;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 0.6rem;
+        }
+
+        .page-banner h1 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.3rem;
+        }
+
+        .page-banner p {
+            font-size: 0.92rem;
+            color: rgba(255, 255, 255, 0.88);
+        }
+
+        .banner-right {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-add-pkg {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--emerald-950);
+            background: #FFFFFF;
+            padding: 0.68rem 1.15rem;
+            border-radius: 14px;
+            box-shadow: 0 8px 20px rgba(2, 44, 34, 0.18);
+            transition: all 0.22s ease;
+        }
+
+        .btn-add-pkg:hover {
+            transform: translateY(-2px);
+            background: var(--emerald-50);
+        }
+
+        .count-pill {
+            background: rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            padding: 0.55rem 1.1rem;
+            border-radius: 14px;
+            text-align: right;
+        }
+
+        .count-pill span {
+            display: block;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            opacity: 0.85;
+            font-weight: 700;
+        }
+
+        .count-pill strong {
+            font-size: 1.25rem;
+            font-weight: 800;
+        }
+
+        /* Search Toolbar */
+        .toolbar {
+            background: var(--bg-surface);
+            border: 1px solid rgba(5, 150, 105, 0.12);
+            border-radius: 18px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 10px 25px -12px rgba(6, 78, 59, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 240px;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            color: var(--emerald-600);
+            pointer-events: none;
+            display: flex;
+        }
+
+        .search-input {
+            width: 100%;
+            font-family: inherit;
+            font-size: 0.9rem;
+            color: var(--text-main);
+            background: #F8FAFC;
+            border: 1.5px solid var(--border-light);
+            border-radius: 12px;
+            padding: 0.68rem 1rem 0.68rem 2.6rem;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .search-input:focus {
+            background: #FFFFFF;
+            border-color: var(--emerald-500);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
+        }
+
+        /* Table Card */
+        .table-card {
+            background: var(--bg-surface);
+            border-radius: 22px;
+            border: 1px solid rgba(5, 150, 105, 0.14);
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            min-width: 1320px;
+        }
+
+        thead th {
+            background: var(--emerald-50);
+            color: var(--emerald-950);
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 1rem 1rem;
+            border-bottom: 1.5px solid var(--emerald-100);
+            white-space: nowrap;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #F1F5F9;
+            transition: background-color 0.2s ease;
+        }
+
+        tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background-color: #F7FCF9;
+        }
+
+        tbody td {
+            padding: 0.95rem 1rem;
+            font-size: 0.86rem;
+            color: var(--text-main);
+            vertical-align: middle;
+        }
+
+        .agent-name {
+            font-weight: 700;
+            color: var(--text-main);
+            white-space: nowrap;
+        }
+
+        .place-name {
+            font-weight: 700;
+            color: var(--emerald-900);
+        }
+
+        .pkg-img-box {
+            width: 112px;
+            height: 86px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1.5px solid var(--emerald-200);
+            box-shadow: 0 6px 14px rgba(6, 78, 59, 0.1);
+            background: var(--emerald-50);
+            transition: transform 0.22s ease;
+        }
+
+        .pkg-img-box:hover {
+            transform: scale(1.04);
+        }
+
+        .pkg-img-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .desc-cell {
+            max-width: 200px;
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            line-height: 1.45;
+        }
+
+        .type-pill {
+            display: inline-block;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--emerald-800);
+            background: var(--emerald-50);
+            border: 1px solid var(--emerald-200);
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .loc-cell {
+            max-width: 180px;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .pkg-title {
+            font-weight: 800;
+            color: var(--emerald-950);
+        }
+
+        .price-badge {
+            display: inline-block;
+            font-weight: 800;
+            color: var(--emerald-800);
+            background: var(--emerald-50);
+            border: 1px solid var(--emerald-200);
+            padding: 0.28rem 0.65rem;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+
+        .days-pill {
+            display: inline-block;
+            font-weight: 700;
+            color: var(--text-main);
+            background: #F1F5F9;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.79rem;
+            white-space: nowrap;
+        }
+
+        .btn-map {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            text-decoration: none;
+            font-size: 0.79rem;
+            font-weight: 700;
+            color: var(--emerald-800);
+            background: var(--emerald-50);
+            border: 1.5px solid var(--emerald-200);
+            padding: 0.42rem 0.75rem;
+            border-radius: 10px;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .btn-map:hover {
+            background: var(--emerald-700);
+            color: #FFFFFF;
+            border-color: var(--emerald-700);
+        }
+
+        /* Action Buttons */
+        .action-group {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-edit {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.32rem;
+            text-decoration: none;
+            font-size: 0.79rem;
+            font-weight: 700;
+            color: var(--emerald-800);
+            background: var(--emerald-50);
+            border: 1.5px solid var(--emerald-200);
+            padding: 0.4rem 0.75rem;
+            border-radius: 10px;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .btn-edit:hover {
+            background: var(--emerald-600);
+            color: #FFFFFF;
+            border-color: var(--emerald-600);
+            transform: translateY(-1px);
+        }
+
+        .btn-delete {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.32rem;
+            text-decoration: none;
+            font-size: 0.79rem;
+            font-weight: 700;
+            color: #DC2626;
+            background: #FEF2F2;
+            border: 1.5px solid #FECACA;
+            padding: 0.4rem 0.75rem;
+            border-radius: 10px;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .btn-delete:hover {
+            background: #DC2626;
+            color: #FFFFFF;
+            border-color: #DC2626;
+            transform: translateY(-1px);
+        }
+
+        /* Empty & Filtered State */
+        .empty-state {
+            text-align: center;
+            padding: 3.5rem 1.5rem;
+            color: var(--text-muted);
+        }
+
+        .empty-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--emerald-50);
+            color: var(--emerald-600);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.85rem;
+        }
+
+        .empty-state h3 {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--emerald-950);
+            margin-bottom: 0.3rem;
+        }
+
+        /* Footer Bar */
+        .bottom-bar {
+            margin-top: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .btn-home-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--emerald-800);
+            background: var(--bg-surface);
+            border: 1.5px solid var(--emerald-200);
+            padding: 0.65rem 1.25rem;
+            border-radius: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-home-link:hover {
+            background: var(--emerald-600);
+            color: #FFFFFF;
+            border-color: var(--emerald-600);
+        }
+
+        @media (max-width: 640px) {
+            .navbar {
+                padding: 0.75rem 1rem;
+            }
+            .brand-badge {
+                display: none;
+            }
+            .page-banner {
+                padding: 1.5rem;
+            }
+            .banner-right, .count-pill {
+                width: 100%;
+                text-align: left;
+            }
+            .btn-add-pkg {
+                flex: 1;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation -->
+    <header class="navbar">
+        <a href="/myapp/agent_home/" class="brand">
+            <div class="brand-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                    <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                </svg>
+            </div>
+            <span class="brand-text">Wildlife Scan AI</span>
+            <span class="brand-badge">Agent Portal</span>
+        </a>
+
+        <div class="nav-right">
+            <a href="/myapp/agent_home/" class="btn-back">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m15 18-6-6 6-6"/>
+                </svg>
+                Home Page
+            </a>
+
+            <!-- Animated Circular Profile Button -->
+            <div class="profile-wrapper">
+                <button type="button" class="profile-trigger" id="profileBtn" aria-label="Agent Profile Menu">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                </button>
+
+                <div class="profile-dropdown" id="profileMenu">
+                    <div class="dropdown-header">
+                        <span>Signed in as</span>
+                        <strong>Wildlife Agent</strong>
+                    </div>
+                    <a href="/myapp/agentview_profile/" class="dropdown-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+                        View Profile
+                    </a>
+                    <a href="/myapp/editagentprofile/" class="dropdown-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                        Edit Profile
+                    </a>
+                    <a href="/myapp/agentchange_password/" class="dropdown-item">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        Change Password
+                    </a>
+                    <a href="/myapp/login_page/" class="dropdown-item logout">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                        Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Section -->
+    <main class="container">
+        {% if messages %}
+        <div class="messages-stack">
+            {% for message in messages %}
+            <div class="alert-msg {% if message.tags == 'error' %}error{% endif %}">
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Banner -->
+        <section class="page-banner">
+            <div class="banner-content">
+                <span class="banner-tag">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                    Safari Catalog
+                </span>
+                <h1>Packages</h1>
+                <p>Browse and manage wildlife tour packages, destination details, pricing, durations, and map coordinates.</p>
+            </div>
+
+            <div class="banner-right">
+                <a href="/myapp/addpackage/" class="btn-add-pkg">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                    <span>Add Package</span>
+                </a>
+                <div class="count-pill">
+                    <span>Total Packages</span>
+                    <strong id="visibleCount">{{ data|length }}</strong>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search Toolbar -->
+        <div class="toolbar">
+            <div class="search-box">
+                <span class="search-icon">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                </span>
+                <input type="text" id="packageSearch" class="search-input" placeholder="Search by package name, place, agent, type, or location...">
+            </div>
+        </div>
+
+        <!-- Packages Table -->
+        <div class="table-card">
+            <div class="table-responsive">
+                <table id="packagesTable">
+                    <thead>
+                        <tr>
+                            <th>Agent Name</th>
+                            <th>Place Name</th>
+                            <th>Image</th>
+                            <th>Place Description</th>
+                            <th>Place Type</th>
+                            <th>Location</th>
+                            <th>Package Name</th>
+                            <th>Description</th>
+                            <th>Price</th>
+                            <th>Days</th>
+                            <th>View Location on Google Map</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="packagesTbody">
+                        {% for i in data %}
+                        <tr class="package-row" data-search="{{ i.AGENT.name|lower }} {{ i.PLACE.place_name|lower }} {{ i.PLACE.description|lower }} {{ i.PLACE.type|lower }} {{ i.PLACE.location|lower }} {{ i.title|lower }} {{ i.description|lower }}">
+                            <td class="agent-name">{{ i.AGENT.name }}</td>
+                            <td class="place-name">{{ i.PLACE.place_name }}</td>
+                            <td>
+                                <div class="pkg-img-box">
+                                    {% if i.image %}
+                                    <img src="{{ i.image.url }}" alt="{{ i.title }}">
+                                    {% else %}
+                                    <img src="" alt="{{ i.title }}">
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="desc-cell">{{ i.PLACE.description }}</td>
+                            <td><span class="type-pill">{{ i.PLACE.type }}</span></td>
+                            <td class="loc-cell">{{ i.PLACE.location }}</td>
+                            <td class="pkg-title">{{ i.title }}</td>
+                            <td class="desc-cell">{{ i.description }}</td>
+                            <td><span class="price-badge">{{ i.price }}</span></td>
+                            <td><span class="days-pill">{{ i.days }} Days</span></td>
+                            <td>
+                                <a href="https://www.google.com/maps?q={{ i.latitute }},{{ i.longitude }}" target="_blank" class="btn-map">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                                    <span>View Location</span>
+                                </a>
+                            </td>
+                            <td>
+                                <div class="action-group">
+                                    <a href="/myapp/editpackage/{{ i.id }}" class="btn-edit">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                                        <span>Edit</span>
+                                    </a>
+                                    <a href="/myapp/deletepackage/{{ i.id }}" class="btn-delete" onclick="return confirm('Are you sure you want to delete {{ i.title }}?');">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                                        <span>Delete</span>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="12">
+                                <div class="empty-state">
+                                    <div class="empty-icon">
+                                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                                    </div>
+                                    <h3>No Packages Available</h3>
+                                    <p>Create a wildlife tour package to see it listed here.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="empty-state" id="noMatchState" style="display: none;">
+                <div class="empty-icon">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                </div>
+                <h3>No Matching Packages</h3>
+                <p>Try clearing your search input or searching for another keyword.</p>
+            </div>
+        </div>
+
+        <div class="bottom-bar">
+            <a href="/myapp/agent_home/" class="btn-home-link">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                <span>Home Page</span>
+            </a>
+        </div>
+    </main>
+
+    <script>
+        // Profile Dropdown Toggle
+        const profileBtn = document.getElementById('profileBtn');
+        const profileMenu = document.getElementById('profileMenu');
+
+        profileBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            profileMenu.classList.toggle('open');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!profileMenu.contains(e.target) && !profileBtn.contains(e.target)) {
+                profileMenu.classList.remove('open');
+            }
+        });
+
+        // Live Search Filter
+        const searchInput = document.getElementById('packageSearch');
+        const packageRows = document.querySelectorAll('.package-row');
+        const noMatchState = document.getElementById('noMatchState');
+        const visibleCount = document.getElementById('visibleCount');
+
+        searchInput.addEventListener('input', () => {
+            const query = searchInput.value.trim().toLowerCase();
+            let shown = 0;
+
+            packageRows.forEach(row => {
+                const hay = row.getAttribute('data-search') || '';
+                if (!query || hay.includes(query)) {
+                    row.style.display = '';
+                    shown++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            if (packageRows.length > 0) {
+                visibleCount.textContent = shown;
+                noMatchState.style.display = shown === 0 ? 'block' : 'none';
+            }
+        });
+    </script>
+</body>
+</html>

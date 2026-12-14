@@ -1,0 +1,716 @@
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Title</title>#}
+{#</head>#}
+{#<body>#}
+{#<h1>Update Profile</h1>#}
+{#<form action="/myapp/guideeditprofilepost/" method="post" enctype="multipart/form-data">#}
+{#    <label>Name</label><br><br>#}
+{#    <input type="text" name="name" value="{{ data.name }}"><br><br>#}
+{#    <label>Username</label><br><br>#}
+{#    <input type="email" name="email"  value="{{ data.email }}"><br><br>#}
+{#    <label>Phone Number</label><br><br>#}
+{#    <input type="tel" name="phoneno"  value="{{ data.phone }}"><br><br>#}
+{#    <label>Place</label><br><br>#}
+{#    <input type="text" name="place"  value="{{ data.place }}"><br><br>#}
+{#    <label>Image</label><br><br>#}
+{#    <input type="file" name="image"><br><br>#}
+{#    {% if data.photo %}#}
+{#        <img src="{{ data.photo.url }}" width="100">#}
+{#    {% endif %}#}
+{#    <button type="submit">Update</button>#}
+{#</form>#}
+{#<a href="/myapp/login_page/">Login</a>#}
+{#</body>#}
+{#</html>#}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Profile | Wildlife Scan AI</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#FFF7ED',
+                            100: '#FFEDD5',
+                            200: '#FED7AA',
+                            300: '#FDBA74',
+                            400: '#FB923C',
+                            500: '#F97316',
+                            600: '#EA580C',
+                            700: '#C2410C',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Animations & Keyframes */
+        @keyframes spinSlow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulseRing {
+            0% {
+                transform: scale(0.95);
+                opacity: 0.85;
+            }
+            70% {
+                transform: scale(1.22);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1.22);
+                opacity: 0;
+            }
+        }
+
+        @keyframes fadeSlideUp {
+            0% {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-spin-slow {
+            animation: spinSlow 9s linear infinite;
+        }
+
+        .animate-pulse-ring {
+            animation: pulseRing 2.4s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        }
+
+        .stagger-1 { animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both; }
+        .stagger-2 { animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both; }
+        .stagger-3 { animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both; }
+
+        /* Dropdown Menu Smooth Transition */
+        .profile-dropdown {
+            opacity: 0;
+            transform: translateY(-10px) scale(0.96);
+            pointer-events: none;
+            transition: opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+            transform-origin: top right;
+        }
+
+        .profile-dropdown.is-open {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        /* Soft Orange Glow Shadows */
+        .shadow-orange-soft {
+            box-shadow: 0 12px 32px -6px rgba(249, 115, 22, 0.11), 0 4px 12px -2px rgba(249, 115, 22, 0.05);
+        }
+
+        /* Subtle background dot pattern */
+        .bg-dot-orange {
+            background-image: radial-gradient(rgba(249, 115, 22, 0.14) 1.2px, transparent 1.2px);
+            background-size: 24px 24px;
+        }
+    </style>
+</head>
+<body class="bg-[#FAFAFA] text-slate-800 antialiased min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-brand-100">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+
+            <!-- Left: Wildlife Scan AI Brand Logo & Badge -->
+            <a href="/myapp/guide_home/" class="flex items-center gap-3.5 group">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-600 flex items-center justify-center text-white shadow-md shadow-brand-500/25 group-hover:scale-105 transition-transform duration-300">
+                    <!-- Wildlife Scan / Compass & Paw Emblem SVG -->
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 3.75H6A2.25 2.25 0 003.75 6v1.5M16.5 3.75H18A2.25 2.25 0 0120.25 6v1.5m0 9V18A2.25 2.25 0 0118 20.25h-1.5m-9 0H6A2.25 2.25 0 013.75 18v-1.5" />
+                        <circle cx="12" cy="13" r="3" fill="currentColor" fill-opacity="0.2"></circle>
+                        <circle cx="8.5" cy="9.5" r="1" fill="currentColor"></circle>
+                        <circle cx="12" cy="8.5" r="1" fill="currentColor"></circle>
+                        <circle cx="15.5" cy="9.5" r="1" fill="currentColor"></circle>
+                    </svg>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-2.5">
+                    <span class="font-display font-extrabold text-xl tracking-tight text-slate-900">
+                        Wildlife Scan <span class="text-brand-500">AI</span>
+                    </span>
+                    <span class="inline-flex items-center w-fit text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-brand-100 text-brand-600 border border-brand-200/70">
+                        Guide Portal
+                    </span>
+                </div>
+            </a>
+
+            <!-- Right: Back to Dashboard Button + Circular Round Profile Button -->
+            <div class="flex items-center gap-3 sm:gap-4">
+                <!-- Back to Dashboard Pill Button -->
+                <a href="/myapp/guide_home/" class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-full bg-brand-50 hover:bg-brand-100 text-brand-600 border border-brand-200/80 text-xs sm:text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+                    </svg>
+                    <span class="hidden sm:inline">Back to Dashboard</span>
+                    <span class="sm:hidden">Dashboard</span>
+                </a>
+
+                <!-- Single Circular Round Profile Button + Dropdown Menu -->
+                <div class="relative" id="profileMenuWrapper">
+                    <button
+                        type="button"
+                        id="profileMenuButton"
+                        aria-expanded="false"
+                        aria-haspopup="true"
+                        aria-label="Open profile menu"
+                        class="group relative w-12 h-12 rounded-full flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 cursor-pointer"
+                    >
+                        <!-- Expanding Pulse Ring -->
+                        <span class="absolute inset-0 rounded-full border-2 border-brand-500/70 animate-pulse-ring"></span>
+                        <!-- Rotating Dashed Orange Border -->
+                        <span class="absolute inset-0 rounded-full border-2 border-dashed border-brand-400 animate-spin-slow"></span>
+                        <!-- Round Circular Avatar Core -->
+                        <span class="relative w-10 h-10 rounded-full bg-gradient-to-tr from-brand-600 to-brand-400 text-white flex items-center justify-center shadow-md shadow-brand-500/30 overflow-hidden group-hover:scale-105 transition-transform duration-300">
+                            {% if data.photo %}
+                                <img src="{{ data.photo.url }}" alt="{{ data.name }}" class="w-full h-full object-cover">
+                            {% else %}
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                                </svg>
+                            {% endif %}
+                        </span>
+                        <!-- Active Online Indicator -->
+                        <span class="absolute bottom-0.5 right-0.5 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+                    </button>
+
+                    <!-- Animated Dropdown Menu -->
+                    <div
+                        id="profileDropdownMenu"
+                        role="menu"
+                        aria-orientation="vertical"
+                        aria-labelledby="profileMenuButton"
+                        class="profile-dropdown absolute right-0 mt-3 w-64 rounded-2xl bg-white border border-brand-100 shadow-2xl shadow-brand-500/15 py-2 z-50"
+                    >
+                        <!-- Dropdown Header -->
+                        <div class="px-4 py-3 border-b border-brand-50 flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center font-display font-bold text-sm flex-shrink-0 overflow-hidden">
+                                {% if data.photo %}
+                                    <img src="{{ data.photo.url }}" alt="{{ data.name }}" class="w-full h-full object-cover">
+                                {% else %}
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                                    </svg>
+                                {% endif %}
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-sm font-bold text-slate-900 truncate">{{ data.name|default:"Guide Account" }}</p>
+                                <p class="text-xs text-brand-600 font-medium truncate">{{ data.email|default:"Wildlife Scan AI" }}</p>
+                            </div>
+                        </div>
+
+                        <!-- Profile Links -->
+                        <div class="p-1.5 space-y-1">
+                            <!-- 1. View Profile -->
+                            <a href="/myapp/guideview_profile/" role="menuitem" class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
+                                <span class="w-8 h-8 rounded-lg bg-brand-50 text-brand-500 group-hover:bg-brand-500 group-hover:text-white flex items-center justify-center transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                                    </svg>
+                                </span>
+                                <span>View Profile</span>
+                            </a>
+
+                            <!-- 2. Edit Profile (Active Page Highlight) -->
+                            <a href="/myapp/editguideprofile/" role="menuitem" class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold bg-brand-50 text-brand-600 transition-colors">
+                                <span class="w-8 h-8 rounded-lg bg-brand-500 text-white flex items-center justify-center transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
+                                    </svg>
+                                </span>
+                                <span>Edit Profile</span>
+                            </a>
+
+                            <!-- 3. Change Password -->
+                            <a href="/myapp/guidechange_password/" role="menuitem" class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">
+                                <span class="w-8 h-8 rounded-lg bg-brand-50 text-brand-500 group-hover:bg-brand-500 group-hover:text-white flex items-center justify-center transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                                    </svg>
+                                </span>
+                                <span>Change Password</span>
+                            </a>
+                        </div>
+
+                        <!-- Divider -->
+                        <div class="my-1 border-t border-slate-100"></div>
+
+                        <!-- 4. Logout (Red/Danger Hover Accent) -->
+                        <div class="p-1.5">
+                            <a href="/myapp/login_page/" role="menuitem" class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-red-50 hover:text-red-600 transition-colors">
+                                <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 group-hover:bg-red-500 group-hover:text-white flex items-center justify-center transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+                                    </svg>
+                                </span>
+                                <span>Logout</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- Main Form Container (Centered, max-width 640px) -->
+    <main class="flex-grow max-w-[640px] w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+        <!-- Django Flash Messages Alert Block -->
+        {% if messages %}
+        <div class="stagger-1 mb-6 space-y-3" id="djangoMessagesContainer">
+            {% for message in messages %}
+            <div class="flex items-center justify-between gap-4 px-5 py-4 rounded-2xl bg-white border {% if 'error' in message.tags or 'danger' in message.tags %}border-red-200 bg-red-50/40{% elif 'success' in message.tags %}border-emerald-200 bg-emerald-50/40{% else %}border-brand-200{% endif %} shadow-orange-soft text-slate-800">
+                <div class="flex items-center gap-3.5">
+                    {% if 'error' in message.tags or 'danger' in message.tags %}
+                    <span class="w-9 h-9 rounded-full bg-red-100 text-red-600 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                        </svg>
+                    </span>
+                    {% elif 'success' in message.tags %}
+                    <span class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </span>
+                    {% else %}
+                    <span class="w-9 h-9 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+                        </svg>
+                    </span>
+                    {% endif %}
+                    <p class="text-sm font-medium text-slate-800">{{ message }}</p>
+                </div>
+                <button type="button" onclick="this.parentElement.remove()" aria-label="Dismiss notification" class="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition-colors cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Main Update Profile Card -->
+        <section class="stagger-2 relative overflow-hidden rounded-3xl bg-white border border-brand-100 shadow-orange-soft">
+
+            <!-- Card Header Banner -->
+            <div class="relative px-6 sm:px-9 pt-8 pb-7 border-b border-brand-100/80 bg-gradient-to-b from-brand-50/75 to-white bg-dot-orange overflow-hidden">
+                <div class="pointer-events-none absolute -top-20 -right-20 w-56 h-56 rounded-full bg-brand-400/15 blur-2xl"></div>
+                <div class="pointer-events-none absolute -bottom-16 -left-16 w-48 h-48 rounded-full bg-brand-200/25 blur-2xl"></div>
+
+                <div class="relative z-10 flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-600 text-white flex items-center justify-center shadow-md shadow-brand-500/25 flex-shrink-0 mt-0.5">
+                        <!-- User Edit Badge Icon -->
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand-100/80 text-brand-600 text-[11px] font-bold uppercase tracking-wider mb-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-brand-500"></span>
+                            <span>Guide Profile Settings</span>
+                        </div>
+                        <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+                            Update Profile
+                        </h1>
+                        <p class="text-slate-500 text-xs sm:text-sm mt-1">
+                            Keep your Wildlife Scan AI guide contact details and profile photo up to date.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Update Profile Form -->
+            <form action="/myapp/guideeditprofilepost/" method="post" enctype="multipart/form-data" id="editProfileForm" class="p-6 sm:p-9 space-y-7">
+                {% csrf_token %}
+
+                <!-- Interactive Profile Photo Uploader & Live Preview -->
+                <div class="p-5 rounded-2xl bg-brand-50/45 border border-brand-100/90 flex flex-col sm:flex-row items-center gap-5">
+                    <!-- Circular Avatar Frame with Pulsing Orange Accent -->
+                    <div class="relative flex-shrink-0 group">
+                        <div class="w-24 h-24 rounded-full p-1 bg-gradient-to-tr from-brand-600 via-brand-500 to-amber-400 shadow-lg shadow-brand-500/20">
+                            <div class="w-full h-full rounded-full bg-white overflow-hidden flex items-center justify-center relative">
+                                {% if data.photo %}
+                                    <img id="avatarPreview" src="{{ data.photo.url }}" alt="{{ data.name }}" class="w-full h-full object-cover">
+                                {% else %}
+                                    <img id="avatarPreview" src="" alt="Profile preview" class="w-full h-full object-cover hidden">
+                                    <div id="avatarFallback" class="w-full h-full bg-brand-50 text-brand-500 flex flex-col items-center justify-center">
+                                        <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                                        </svg>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <!-- Camera Quick-Trigger Badge -->
+                        <label for="imageInput" title="Choose profile photo" class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-brand-500 hover:bg-brand-600 text-white flex items-center justify-center shadow-md ring-2 ring-white cursor-pointer transition-transform duration-200 hover:scale-110">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+                            </svg>
+                        </label>
+                    </div>
+
+                    <!-- Dropzone / File Upload Controls -->
+                    <div class="flex-grow w-full text-center sm:text-left">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                            <div>
+                                <p class="text-sm font-bold text-slate-900">Profile Photo</p>
+                                <p class="text-xs text-slate-500">JPG, PNG, or WEBP. Square portrait recommended.</p>
+                            </div>
+                        </div>
+
+                        <label
+                            for="imageInput"
+                            id="dropzoneArea"
+                            class="mt-2 flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 rounded-xl bg-white border-2 border-dashed border-brand-200 hover:border-brand-400 hover:bg-brand-50/40 transition-all duration-200 cursor-pointer group"
+                        >
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-8 h-8 rounded-lg bg-brand-50 text-brand-500 group-hover:bg-brand-500 group-hover:text-white flex items-center justify-center flex-shrink-0 transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                                    </svg>
+                                </span>
+                                <span id="selectedFileName" class="text-xs font-medium text-slate-600 truncate">
+                                    {% if data.photo %}Current photo active &mdash; choose new file{% else %}Click or drop an image file here{% endif %}
+                                </span>
+                            </div>
+                            <span class="px-3 py-1.5 rounded-lg bg-brand-100/80 group-hover:bg-brand-500 text-brand-700 group-hover:text-white text-xs font-semibold flex-shrink-0 transition-colors">
+                                Browse
+                            </span>
+                        </label>
+                        <input type="file" name="image" id="imageInput" accept="image/*" class="sr-only">
+                    </div>
+                </div>
+
+                <!-- 2-Column Responsive Input Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+
+                    <!-- Field 1: Full Name -->
+                    <div class="space-y-2">
+                        <label for="nameInput" class="flex items-center gap-2 text-sm font-semibold text-slate-800">
+                            <span class="w-6 h-6 rounded-lg bg-brand-50 text-brand-500 flex items-center justify-center">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                                </svg>
+                            </span>
+                            <span>Name</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="nameInput"
+                            name="name"
+                            value="{{ data.name }}"
+                            required
+                            placeholder="Enter your full name"
+                            class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-medium text-slate-800 placeholder:text-slate-400 transition-all duration-200 focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15"
+                        >
+                    </div>
+
+                    <!-- Field 2: Username (Email) -->
+                    <div class="space-y-2">
+                        <label for="emailInput" class="flex items-center gap-2 text-sm font-semibold text-slate-800">
+                            <span class="w-6 h-6 rounded-lg bg-brand-50 text-brand-500 flex items-center justify-center">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                                </svg>
+                            </span>
+                            <span>Username (Email)</span>
+                        </label>
+                        <input
+                            type="email"
+                            id="emailInput"
+                            name="email"
+                            value="{{ data.email }}"
+                            required
+                            placeholder="guide@wildlifescan.ai"
+                            class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-medium text-slate-800 placeholder:text-slate-400 transition-all duration-200 focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15"
+                        >
+                    </div>
+
+                    <!-- Field 3: Phone Number -->
+                    <div class="space-y-2">
+                        <label for="phoneInput" class="flex items-center gap-2 text-sm font-semibold text-slate-800">
+                            <span class="w-6 h-6 rounded-lg bg-brand-50 text-brand-500 flex items-center justify-center">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
+                                </svg>
+                            </span>
+                            <span>Phone Number</span>
+                        </label>
+                        <input
+                            type="tel"
+                            id="phoneInput"
+                            name="phoneno"
+                            value="{{ data.phone }}"
+                            required
+                            placeholder="Enter phone number"
+                            class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-medium text-slate-800 placeholder:text-slate-400 transition-all duration-200 focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15"
+                        >
+                    </div>
+
+                    <!-- Field 4: Place -->
+                    <div class="space-y-2">
+                        <label for="placeInput" class="flex items-center gap-2 text-sm font-semibold text-slate-800">
+                            <span class="w-6 h-6 rounded-lg bg-brand-50 text-brand-500 flex items-center justify-center">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                                </svg>
+                            </span>
+                            <span>Place</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="placeInput"
+                            name="place"
+                            value="{{ data.place }}"
+                            required
+                            placeholder="Enter city or sanctuary base"
+                            class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-sm font-medium text-slate-800 placeholder:text-slate-400 transition-all duration-200 focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15"
+                        >
+                    </div>
+
+                </div>
+
+                <!-- Action Bar: Cancel & Update Profile Submit -->
+                <div class="pt-4 border-t border-brand-50 flex flex-col-reverse sm:flex-row items-center justify-end gap-3">
+                    <!-- Secondary Ghost/Outline Cancel Button -->
+                    <a
+                        href="/myapp/guideview_profile/"
+                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl border border-slate-200 bg-white hover:bg-brand-50 hover:border-brand-200 text-slate-600 hover:text-brand-600 text-sm font-semibold transition-all duration-200"
+                    >
+                        <span>Cancel</span>
+                    </a>
+
+                    <!-- Primary Vibrant Orange Gradient Submit Button -->
+                    <button
+                        type="submit"
+                        id="updateProfileBtn"
+                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-2xl bg-gradient-to-r from-brand-500 to-brand-600 hover:from-brand-600 hover:to-brand-700 text-white text-sm font-bold shadow-lg shadow-brand-500/30 hover:shadow-xl hover:shadow-brand-500/40 transform hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer"
+                    >
+                        <span id="submitBtnIcon">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                            </svg>
+                        </span>
+                        <span id="submitBtnText">Update Profile</span>
+                    </button>
+                </div>
+
+            </form>
+
+            <!-- Card Footer Links -->
+            <div class="px-6 sm:px-9 py-4 bg-brand-50/40 border-t border-brand-100/80 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm font-medium text-slate-500">
+                <a href="/myapp/guide_home/" class="inline-flex items-center gap-1.5 text-slate-600 hover:text-brand-600 transition-colors">
+                    <svg class="w-4 h-4 text-brand-500" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
+                    </svg>
+                    <span>Back to Home</span>
+                </a>
+                <a href="/myapp/login_page/" class="inline-flex items-center gap-1.5 text-slate-600 hover:text-brand-600 transition-colors">
+                    <svg class="w-4 h-4 text-brand-500" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+                    </svg>
+                    <span>Login</span>
+                </a>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Minimal Page Footer -->
+    <footer class="bg-white border-t border-brand-100 mt-auto">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-slate-500">
+            <p class="flex items-center gap-2 font-medium">
+                <span class="w-2 h-2 rounded-full bg-brand-500"></span>
+                <span>Wildlife Scan AI &mdash; Guide Portal</span>
+            </p>
+            <div class="flex items-center gap-5">
+                <a href="/myapp/guide_home/" class="hover:text-brand-600 transition-colors">Dashboard</a>
+                <a href="/myapp/guideview_profile/" class="hover:text-brand-600 transition-colors">View Profile</a>
+                <a href="/myapp/guidechange_password/" class="hover:text-brand-600 transition-colors">Change Password</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Interactive Dropdown, Live Image Preview & Form Submit Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Circular Profile Dropdown Menu Toggle
+            const profileWrapper = document.getElementById('profileMenuWrapper');
+            const profileButton = document.getElementById('profileMenuButton');
+            const profileDropdown = document.getElementById('profileDropdownMenu');
+
+            if (profileWrapper && profileButton && profileDropdown) {
+                const toggleDropdown = (forceState) => {
+                    const isOpen = typeof forceState === 'boolean'
+                        ? forceState
+                        : !profileDropdown.classList.contains('is-open');
+
+                    profileDropdown.classList.toggle('is-open', isOpen);
+                    profileButton.setAttribute('aria-expanded', String(isOpen));
+                };
+
+                profileButton.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    toggleDropdown();
+                });
+
+                document.addEventListener('click', (event) => {
+                    if (!profileWrapper.contains(event.target)) {
+                        toggleDropdown(false);
+                    }
+                });
+
+                document.addEventListener('keydown', (event) => {
+                    if (event.key === 'Escape' && profileDropdown.classList.contains('is-open')) {
+                        toggleDropdown(false);
+                        profileButton.focus();
+                    }
+                });
+            }
+
+            // 2. Live Image Preview via FileReader + Drag & Drop Highlight
+            const imageInput = document.getElementById('imageInput');
+            const avatarPreview = document.getElementById('avatarPreview');
+            const avatarFallback = document.getElementById('avatarFallback');
+            const selectedFileName = document.getElementById('selectedFileName');
+            const dropzoneArea = document.getElementById('dropzoneArea');
+
+            const handleFileSelection = (file) => {
+                if (!file) return;
+
+                if (selectedFileName) {
+                    selectedFileName.textContent = file.name;
+                    selectedFileName.classList.remove('text-slate-600');
+                    selectedFileName.classList.add('text-brand-600', 'font-semibold');
+                }
+
+                if (file.type && file.type.startsWith('image/') && avatarPreview) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        avatarPreview.src = e.target.result;
+                        avatarPreview.classList.remove('hidden');
+                        if (avatarFallback) {
+                            avatarFallback.classList.add('hidden');
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+
+            if (imageInput) {
+                imageInput.addEventListener('change', (event) => {
+                    const file = event.target.files && event.target.files[0];
+                    handleFileSelection(file);
+                });
+            }
+
+            if (dropzoneArea && imageInput) {
+                ['dragenter', 'dragover'].forEach((eventName) => {
+                    dropzoneArea.addEventListener(eventName, (event) => {
+                        event.preventDefault();
+                        dropzoneArea.classList.add('border-brand-500', 'bg-brand-50/70');
+                    });
+                });
+
+                ['dragleave', 'drop'].forEach((eventName) => {
+                    dropzoneArea.addEventListener(eventName, (event) => {
+                        event.preventDefault();
+                        dropzoneArea.classList.remove('border-brand-500', 'bg-brand-50/70');
+                    });
+                });
+
+                dropzoneArea.addEventListener('drop', (event) => {
+                    const files = event.dataTransfer && event.dataTransfer.files;
+                    if (files && files.length > 0) {
+                        imageInput.files = files;
+                        handleFileSelection(files[0]);
+                    }
+                });
+            }
+
+            // 3. Submit Button Loading State
+            const editProfileForm = document.getElementById('editProfileForm');
+            const updateBtn = document.getElementById('updateProfileBtn');
+            const submitBtnText = document.getElementById('submitBtnText');
+            const submitBtnIcon = document.getElementById('submitBtnIcon');
+
+            if (editProfileForm && updateBtn) {
+                editProfileForm.addEventListener('submit', () => {
+                    updateBtn.disabled = true;
+                    updateBtn.classList.add('opacity-85', 'cursor-not-allowed');
+                    if (submitBtnText) submitBtnText.textContent = 'Updating Profile...';
+                    if (submitBtnIcon) {
+                        submitBtnIcon.innerHTML = `
+                            <svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                            </svg>
+                        `;
+                    }
+                });
+            }
+        });
+    </script>
+
+</body>
+</html>

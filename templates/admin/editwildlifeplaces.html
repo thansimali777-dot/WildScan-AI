@@ -1,0 +1,2221 @@
+{##}
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Edit Wildlife Tourism Package</title>#}
+{##}
+{#    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">#}
+{##}
+{#    <style>#}
+{#        #map {#}
+{#            height: 400px;#}
+{#            width: 100%;#}
+{#        }#}
+{#    </style>#}
+{#</head>#}
+{#<body>#}
+{##}
+{#<h1>Edit Wildlife Tourism Package</h1>#}
+{##}
+{#<form action="/myapp/editwildlifeplaces_post/" method="post" enctype="multipart/form-data">#}
+{##}
+{##}
+{#    <label>Place Name</label><br><br>#}
+{#    <input type="text" name="place_name" value="{{ data.place_name }}"><br><br>#}
+{##}
+{#    <label>Description</label><br><br>#}
+{#    <textarea rows="10" cols="20" name="description">{{ data.description }}</textarea><br><br>#}
+{##}
+{#     <label>Current Image</label><br><br>#}
+{#    <img src="{{ data.image.url }}" width="150" height="150"><br><br>#}
+{##}
+{#    <label>Change Image</label><br><br>#}
+{#    <input type="file" name="image" accept="image/*"><br><br>#}
+{##}
+{#    <label>Location Search</label><br><br>#}
+{#    <input type="text" id="search" placeholder="Search a place">#}
+{##}
+{#    <button type="button" onclick="searchPlace()">Search</button>#}
+{##}
+{#    <br><br>#}
+{##}
+{#    <label>Select Location</label><br><br>#}
+{##}
+{#    <select id="results" onchange="selectPlace()">#}
+{#        <option value="">Select a place</option>#}
+{#    </select>#}
+{##}
+{#    <br><br>#}
+{##}
+{#    <label>Location</label><br><br>#}
+{#    <input type="text" name="location" id="location" value="{{ data.location }}" readonly><br><br>#}
+{##}
+{#    <label>Type</label><br><br>#}
+{##}
+{#    <select name="type">#}
+{#        <option value="National Park" {% if data.type == "National Park" %}selected{% endif %}>National Park</option>#}
+{##}
+{#        <option value="Wildlife Sanctuary" {% if data.type == "Wildlife Sanctuary" %}selected{% endif %}>Wildlife Sanctuary</option>#}
+{##}
+{#        <option value="Tiger Reserve" {% if data.type == "Tiger Reserve" %}selected{% endif %}>Tiger Reserve</option>#}
+{##}
+{#        <option value="Bird Sanctuary" {% if data.type == "Bird Sanctuary" %}selected{% endif %}>Bird Sanctuary</option>#}
+{##}
+{#        <option value="Biosphere Reserve" {% if data.type == "Biosphere Reserve" %}selected{% endif %}>Biosphere Reserve</option>#}
+{##}
+{#        <option value="Conservation Reserve" {% if data.type == "Conservation Reserve" %}selected{% endif %}>Conservation Reserve</option>#}
+{##}
+{#        <option value="Community Reserve" {% if data.type == "Community Reserve" %}selected{% endif %}>Community Reserve</option>#}
+{##}
+{#        <option value="Zoological Park" {% if data.type == "Zoological Park" %}selected{% endif %}>Zoological Park</option>#}
+{#    </select>#}
+{##}
+{#    <br><br>#}
+{##}
+{#    <label>Latitude</label><br><br>#}
+{#    <input type="text" name="latitute" id="latitude" value="{{ data.latitute }}" readonly><br><br>#}
+{##}
+{#    <label>Longitude</label><br><br>#}
+{#    <input type="text" name="longitude" id="longitude" value="{{ data.longitude }}" readonly><br><br>#}
+{##}
+{#    <h3>Select Location on Map</h3>#}
+{##}
+{#    <div id="map"></div>#}
+{##}
+{#    <br><br>#}
+{##}
+{#    <button type="submit">Update</button>#}
+{##}
+{#</form>#}
+{##}
+{#<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>#}
+{##}
+{#<script>#}
+{##}
+{#    var lat = parseFloat("{{ data.latitute }}") || 10.8505;#}
+{#    var lng = parseFloat("{{ data.longitude }}") || 76.2711;#}
+{##}
+{#    var map = L.map('map').setView([lat, lng], 15);#}
+{##}
+{#    L.tileLayer(#}
+{#    'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_5ngz_1_6c4de22cf391da6c1c459ce3',#}
+{#        {#}
+{#            maxZoom: 19,#}
+{#            attribution: '&copy; OpenStreetMap contributors &copy; CARTO'#}
+{#        }#}
+{#    ).addTo(map);#}
+{##}
+{#    var marker = L.marker([lat, lng]).addTo(map);#}
+{##}
+{#    var places = [];#}
+{##}
+{#    function searchPlace() {#}
+{##}
+{#        var query = document.getElementById("search").value;#}
+{##}
+{#        if (query.trim() === "") {#}
+{#            alert("Please enter a place name");#}
+{#            return;#}
+{#        }#}
+{##}
+{#        fetch("https://nominatim.openstreetmap.org/search?format=json&q=" + encodeURIComponent(query))#}
+{#        .then(response => response.json())#}
+{#        .then(data => {#}
+{##}
+{#            places = data;#}
+{##}
+{#            var select = document.getElementById("results");#}
+{##}
+{#            select.innerHTML = '<option value="">Select a place</option>';#}
+{##}
+{#            data.forEach((place, index) => {#}
+{##}
+{#                var option = document.createElement("option");#}
+{##}
+{#                option.value = index;#}
+{#                option.text = place.display_name;#}
+{##}
+{#                select.appendChild(option);#}
+{##}
+{#            });#}
+{##}
+{#            if (data.length === 0) {#}
+{#                alert("No places found");#}
+{#            }#}
+{##}
+{#        })#}
+{#        .catch(error => {#}
+{#            alert("Unable to search location");#}
+{#        });#}
+{##}
+{#    }#}
+{##}
+{##}
+{#    function selectPlace() {#}
+{##}
+{#        var index = document.getElementById("results").value;#}
+{##}
+{#        if (index === "") {#}
+{#            return;#}
+{#        }#}
+{##}
+{#        var place = places[index];#}
+{##}
+{#        var latitude = parseFloat(place.lat);#}
+{#        var longitude = parseFloat(place.lon);#}
+{##}
+{#        document.getElementById("location").value = place.display_name;#}
+{##}
+{#        document.getElementById("latitude").value = latitude;#}
+{##}
+{#        document.getElementById("longitude").value = longitude;#}
+{##}
+{#        map.setView([latitude, longitude], 15);#}
+{##}
+{#        marker.setLatLng([latitude, longitude]);#}
+{##}
+{#    }#}
+{##}
+{#</script>#}
+{#<a href="/myapp/admin_home/">Home Page</a>#}
+{#</body>#}
+{#</html>#}
+{##}
+{##}
+{##}
+{##}
+{##}
+{##}
+{##}
+{##}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Wildlife Tourism Package | Wildlife Scan AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <style>
+        :root {
+            --bg-page: #FFF8F8;
+            --bg-surface: #FFFFFF;
+            --red-950: #450A0A;
+            --red-900: #7F1D1D;
+            --red-800: #991B1B;
+            --red-700: #B91C1C;
+            --red-600: #DC2626;
+            --red-500: #EF4444;
+            --red-200: #FECACA;
+            --red-100: #FEE2E2;
+            --red-50: #FEF2F2;
+            --text-main: #0F172A;
+            --text-muted: #475569;
+            --border-light: #E2E8F0;
+            --shadow-card: 0 22px 50px -16px rgba(127, 29, 29, 0.14);
+            --shadow-hover: 0 12px 28px -6px rgba(220, 38, 38, 0.28);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-page);
+            background-image:
+                radial-gradient(at 12% 12%, rgba(239, 68, 68, 0.09) 0px, transparent 45%),
+                radial-gradient(at 88% 85%, rgba(185, 28, 28, 0.08) 0px, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Animations */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes floatOrb {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(4deg); }
+        }
+
+        @keyframes pulseRing {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            70% { transform: scale(1.28); opacity: 0; }
+            100% { transform: scale(1.28); opacity: 0; }
+        }
+
+        /* Sticky Navbar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(220, 38, 38, 0.14);
+            padding: 0.85rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: var(--red-950);
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--red-600), var(--red-900));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            box-shadow: 0 6px 16px rgba(220, 38, 38, 0.25);
+        }
+
+        .brand-text {
+            font-weight: 800;
+            font-size: 1.15rem;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            background: var(--red-50);
+            color: var(--red-700);
+            border: 1px solid var(--red-200);
+            padding: 0.2rem 0.65rem;
+            border-radius: 999px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--red-900);
+            background: var(--red-50);
+            border: 1px solid var(--red-200);
+            padding: 0.52rem 1rem;
+            border-radius: 999px;
+            transition: all 0.22s ease;
+        }
+
+        .btn-back:hover {
+            background: var(--red-600);
+            color: #FFFFFF;
+            border-color: var(--red-600);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 15px rgba(220, 38, 38, 0.22);
+        }
+
+        .btn-logout {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            background: linear-gradient(135deg, var(--red-600), var(--red-800));
+            padding: 0.52rem 1rem;
+            border-radius: 999px;
+            transition: all 0.22s ease;
+        }
+
+        .btn-logout:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* Main Container */
+        .container {
+            width: 100%;
+            max-width: 920px;
+            margin: 2.25rem auto 3.5rem;
+            padding: 0 1.25rem;
+            animation: fadeUp 0.55s ease-out both;
+        }
+
+        /* Django Messages */
+        .messages-stack {
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .alert-msg {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.9rem 1.15rem;
+            border-radius: 14px;
+            background: var(--red-50);
+            border: 1px solid var(--red-500);
+            color: var(--red-900);
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 6px 18px rgba(220, 38, 38, 0.12);
+        }
+
+        /* Form Card */
+        .form-card {
+            background: var(--bg-surface);
+            border-radius: 24px;
+            border: 1px solid rgba(220, 38, 38, 0.14);
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
+        }
+
+        .card-banner {
+            position: relative;
+            background: linear-gradient(135deg, var(--red-950) 0%, var(--red-700) 55%, var(--red-500) 100%);
+            padding: 2rem 2.25rem;
+            color: #FFFFFF;
+            overflow: hidden;
+        }
+
+        .card-banner::after {
+            content: '';
+            position: absolute;
+            right: -30px;
+            top: -30px;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            animation: floatOrb 6s ease-in-out infinite;
+        }
+
+        .banner-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(6px);
+            padding: 0.3rem 0.8rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 0.65rem;
+        }
+
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #FCA5A5;
+            animation: pulseRing 2s infinite;
+        }
+
+        .card-banner h1 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.35rem;
+        }
+
+        .card-banner p {
+            font-size: 0.92rem;
+            color: rgba(255, 255, 255, 0.9);
+            max-width: 580px;
+        }
+
+        .form-body {
+            padding: 2.25rem;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: var(--red-900);
+            margin-bottom: 1.15rem;
+            padding-bottom: 0.6rem;
+            border-bottom: 1px solid #F1F5F9;
+        }
+
+        .section-title.spaced {
+            margin-top: 2rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.35rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--red-950);
+        }
+
+        .label-hint {
+            font-size: 0.76rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            color: var(--red-600);
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .form-control {
+            width: 100%;
+            font-family: inherit;
+            font-size: 0.94rem;
+            color: var(--text-main);
+            background: #F8FAFC;
+            border: 1.5px solid var(--border-light);
+            border-radius: 14px;
+            padding: 0.82rem 1rem 0.82rem 2.65rem;
+            transition: all 0.22s ease;
+            outline: none;
+        }
+
+        .form-control[readonly] {
+            background: var(--red-50);
+            border-color: var(--red-200);
+            color: var(--red-950);
+            font-weight: 600;
+        }
+
+        select.form-control {
+            appearance: none;
+            cursor: pointer;
+            padding-right: 2.5rem;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23DC2626' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+        }
+
+        textarea.form-control {
+            padding: 0.9rem 1rem;
+            min-height: 125px;
+            resize: vertical;
+            line-height: 1.55;
+        }
+
+        .form-control:hover:not([readonly]) {
+            border-color: #CBD5E1;
+            background: #FFFFFF;
+        }
+
+        .form-control:focus {
+            background: #FFFFFF;
+            border-color: var(--red-500);
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.14);
+        }
+
+        /* Media & Image Preview */
+        .media-row {
+            display: grid;
+            grid-template-columns: 180px 1fr;
+            gap: 1.25rem;
+            align-items: center;
+            background: var(--red-50);
+            border: 1.5px solid var(--red-200);
+            border-radius: 18px;
+            padding: 1.1rem;
+        }
+
+        .current-img-frame {
+            width: 180px;
+            height: 150px;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 2px solid #FFFFFF;
+            box-shadow: 0 8px 20px rgba(127, 29, 29, 0.14);
+            background: #FFFFFF;
+        }
+
+        .current-img-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .upload-zone {
+            position: relative;
+            border: 2px dashed rgba(220, 38, 38, 0.35);
+            border-radius: 16px;
+            background: #FFFFFF;
+            padding: 1.35rem 1.15rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .upload-zone:hover,
+        .upload-zone.dragover {
+            border-color: var(--red-600);
+            background: #FFF5F5;
+            transform: translateY(-2px);
+        }
+
+        .upload-zone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .upload-icon-circle {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--red-50);
+            color: var(--red-600);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--red-900);
+            margin-bottom: 0.15rem;
+        }
+
+        .upload-sub {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        /* Search Bar Row */
+        .search-row {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .search-row .input-wrapper {
+            flex: 1;
+        }
+
+        .btn-search {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            background: var(--red-700);
+            border: none;
+            padding: 0 1.35rem;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.22s ease;
+            white-space: nowrap;
+        }
+
+        .btn-search:hover {
+            background: var(--red-800);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(185, 28, 28, 0.25);
+        }
+
+        /* Map Container */
+        .map-wrapper {
+            position: relative;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 2px solid var(--red-200);
+            box-shadow: 0 10px 25px -8px rgba(127, 29, 29, 0.15);
+            background: #E2E8F0;
+        }
+
+        #map {
+            height: 400px;
+            width: 100%;
+            z-index: 1;
+        }
+
+        .map-hint-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 0.7rem 1rem;
+            background: var(--red-50);
+            border-top: 1px solid var(--red-100);
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--red-900);
+        }
+
+        /* Form Actions */
+        .form-actions {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #F1F5F9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.9rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-home-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            padding: 0.8rem 1.35rem;
+            border-radius: 14px;
+            border: 1.5px solid var(--border-light);
+            background: #FFFFFF;
+            transition: all 0.2s ease;
+        }
+
+        .btn-home-link:hover {
+            color: var(--red-800);
+            border-color: var(--red-200);
+            background: var(--red-50);
+        }
+
+        .btn-submit {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.55rem;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            background: linear-gradient(135deg, var(--red-600), var(--red-800));
+            border: none;
+            padding: 0.85rem 1.9rem;
+            border-radius: 14px;
+            cursor: pointer;
+            box-shadow: 0 10px 22px -6px rgba(220, 38, 38, 0.4);
+            transition: all 0.25s ease;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        @media (max-width: 680px) {
+            .navbar {
+                padding: 0.75rem 1rem;
+            }
+            .brand-badge, .btn-logout {
+                display: none;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .media-row {
+                grid-template-columns: 1fr;
+                justify-items: center;
+            }
+            .search-row {
+                flex-direction: column;
+            }
+            .btn-search {
+                justify-content: center;
+                padding: 0.82rem 1rem;
+            }
+            .form-body, .card-banner {
+                padding: 1.5rem;
+            }
+            .form-actions {
+                flex-direction: column-reverse;
+            }
+            .btn-home-link, .btn-submit {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation -->
+    <header class="navbar">
+        <a href="/myapp/admin_home/" class="brand">
+            <div class="brand-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <path d="m9 12 2 2 4-4"/>
+                </svg>
+            </div>
+            <span class="brand-text">Wildlife Scan AI</span>
+            <span class="brand-badge">Admin Portal</span>
+        </a>
+
+        <div class="nav-right">
+            <a href="/myapp/admin_home/" class="btn-back">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m15 18-6-6 6-6"/>
+                </svg>
+                <span>Home Page</span>
+            </a>
+            <a href="/myapp/login_page/" class="btn-logout">Logout</a>
+        </div>
+    </header>
+
+    <!-- Main Form Section -->
+    <main class="container">
+        {% if messages %}
+        <div class="messages-stack">
+            {% for message in messages %}
+            <div class="alert-msg">
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="form-card">
+            <div class="card-banner">
+                <span class="banner-tag">
+                    <span class="live-dot"></span>
+                    Destination Editor
+                </span>
+                <h1>Edit Wildlife Tourism Package</h1>
+                <p>Update place details, reserve classification, cover image, and map coordinates.</p>
+            </div>
+
+            <form action="/myapp/editwildlifeplaces_post/" method="post" enctype="multipart/form-data" class="form-body" id="editWildlifeForm">
+                {% csrf_token %}
+
+                <!-- Place Information -->
+                <div class="section-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                    <span>Place Details</span>
+                </div>
+
+                <div class="form-grid">
+                    <!-- Place Name -->
+                    <div class="form-group">
+                        <label class="form-label" for="placeNameInput">
+                            <span>Place Name</span>
+                            <span class="label-hint">Required</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                            </span>
+                            <input type="text" name="place_name" id="placeNameInput" class="form-control" value="{{ data.place_name }}" required>
+                        </div>
+                    </div>
+
+                    <!-- Type -->
+                    <div class="form-group">
+                        <label class="form-label" for="typeSelect">
+                            <span>Type</span>
+                            <span class="label-hint">Classification</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                            </span>
+                            <select name="type" id="typeSelect" class="form-control">
+                                <option value="National Park" {% if data.type == "National Park" %}selected{% endif %}>National Park</option>
+                                <option value="Wildlife Sanctuary" {% if data.type == "Wildlife Sanctuary" %}selected{% endif %}>Wildlife Sanctuary</option>
+                                <option value="Tiger Reserve" {% if data.type == "Tiger Reserve" %}selected{% endif %}>Tiger Reserve</option>
+                                <option value="Bird Sanctuary" {% if data.type == "Bird Sanctuary" %}selected{% endif %}>Bird Sanctuary</option>
+                                <option value="Biosphere Reserve" {% if data.type == "Biosphere Reserve" %}selected{% endif %}>Biosphere Reserve</option>
+                                <option value="Conservation Reserve" {% if data.type == "Conservation Reserve" %}selected{% endif %}>Conservation Reserve</option>
+                                <option value="Community Reserve" {% if data.type == "Community Reserve" %}selected{% endif %}>Community Reserve</option>
+                                <option value="Zoological Park" {% if data.type == "Zoological Park" %}selected{% endif %}>Zoological Park</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="form-group full-width">
+                        <label class="form-label" for="descInput">
+                            <span>Description</span>
+                            <span class="label-hint" id="charCount">0 characters</span>
+                        </label>
+                        <textarea rows="10" cols="20" name="description" id="descInput" class="form-control" required>{{ data.description }}</textarea>
+                    </div>
+
+                    <!-- Current Image & Change Image -->
+                    <div class="form-group full-width">
+                        <label class="form-label" for="imageInput">
+                            <span>Current Image &amp; Change Image</span>
+                            <span class="label-hint">Optional replacement</span>
+                        </label>
+
+                        <div class="media-row">
+                            <div class="current-img-frame">
+                                {% if data.image %}
+                                <img id="placePreviewImg" src="{{ data.image.url }}" alt="{{ data.place_name }}">
+                                {% else %}
+                                <img id="placePreviewImg" src="" alt="{{ data.place_name }}">
+                                {% endif %}
+                            </div>
+
+                            <div class="upload-zone" id="dropZone">
+                                <input type="file" name="image" id="imageInput" accept="image/*">
+                                <div class="upload-icon-circle">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                                </div>
+                                <div class="upload-title" id="uploadTitle">Change Image</div>
+                                <div class="upload-sub" id="uploadSub">Click to choose or drag &amp; drop a new image</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Location & Interactive Map -->
+                <div class="section-title spaced">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+                    <span>Location Search &amp; Map Coordinates</span>
+                </div>
+
+                <div class="form-grid">
+                    <!-- Location Search -->
+                    <div class="form-group full-width">
+                        <label class="form-label" for="search">
+                            <span>Location Search</span>
+                            <span class="label-hint">Search by place name</span>
+                        </label>
+                        <div class="search-row">
+                            <div class="input-wrapper">
+                                <span class="input-icon">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                                </span>
+                                <input type="text" id="search" class="form-control" placeholder="Search a place" onkeydown="if(event.key==='Enter'){event.preventDefault();searchPlace();}">
+                            </div>
+                            <button type="button" class="btn-search" id="searchBtn" onclick="searchPlace()">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                                <span>Search</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Select Location -->
+                    <div class="form-group full-width">
+                        <label class="form-label" for="results">
+                            <span>Select Location</span>
+                            <span class="label-hint">Matching results</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg>
+                            </span>
+                            <select id="results" class="form-control" onchange="selectPlace()">
+                                <option value="">Select a place</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Location -->
+                    <div class="form-group full-width">
+                        <label class="form-label" for="location">
+                            <span>Location</span>
+                            <span class="label-hint">Read-only</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                            </span>
+                            <input type="text" name="location" id="location" class="form-control" value="{{ data.location }}" readonly>
+                        </div>
+                    </div>
+
+                    <!-- Latitude -->
+                    <div class="form-group">
+                        <label class="form-label" for="latitude">
+                            <span>Latitude</span>
+                            <span class="label-hint">Read-only</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/></svg>
+                            </span>
+                            <input type="text" name="latitute" id="latitude" class="form-control" value="{{ data.latitute }}" readonly>
+                        </div>
+                    </div>
+
+                    <!-- Longitude -->
+                    <div class="form-group">
+                        <label class="form-label" for="longitude">
+                            <span>Longitude</span>
+                            <span class="label-hint">Read-only</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="2" y2="22"/></svg>
+                            </span>
+                            <input type="text" name="longitude" id="longitude" class="form-control" value="{{ data.longitude }}" readonly>
+                        </div>
+                    </div>
+
+                    <!-- Map -->
+                    <div class="form-group full-width">
+                        <label class="form-label">
+                            <span>Select Location on Map</span>
+                            <span class="label-hint">Current pin preview</span>
+                        </label>
+                        <div class="map-wrapper">
+                            <div id="map"></div>
+                            <div class="map-hint-bar">
+                                <span>Search and select a location above to move the map pin.</span>
+                                <span id="coordStatus">Coords: {{ data.latitute }}, {{ data.longitude }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a href="/myapp/admin_home/" class="btn-home-link">Home Page</a>
+                    <button type="submit" class="btn-submit" id="submitBtn">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span>Update</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Description Character Counter
+        const descInput = document.getElementById('descInput');
+        const charCount = document.getElementById('charCount');
+        function updateCharCount() {
+            charCount.textContent = `${descInput.value.length} characters`;
+        }
+        descInput.addEventListener('input', updateCharCount);
+        updateCharCount();
+
+        // Image Preview & Drag-and-Drop
+        const dropZone = document.getElementById('dropZone');
+        const imageInput = document.getElementById('imageInput');
+        const placePreviewImg = document.getElementById('placePreviewImg');
+        const uploadTitle = document.getElementById('uploadTitle');
+        const uploadSub = document.getElementById('uploadSub');
+
+        function handleFile(file) {
+            if (!file || !file.type.startsWith('image/')) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                placePreviewImg.src = e.target.result;
+                uploadTitle.textContent = file.name;
+                uploadSub.textContent = 'New image selected for upload';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        imageInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) handleFile(e.target.files[0]);
+        });
+
+        ['dragenter', 'dragover'].forEach(evt => {
+            dropZone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                dropZone.classList.add('dragover');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(evt => {
+            dropZone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('dragover');
+            });
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            if (e.dataTransfer.files[0]) {
+                imageInput.files = e.dataTransfer.files;
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        // Leaflet Map Setup
+        var lat = parseFloat("{{ data.latitute }}") || 10.8505;
+        var lng = parseFloat("{{ data.longitude }}") || 76.2711;
+
+        var map = L.map('map').setView([lat, lng], 15);
+
+        L.tileLayer(
+            'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_5ngz_1_6c4de22cf391da6c1c459ce3',
+            {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+            }
+        ).addTo(map);
+
+        var marker = L.marker([lat, lng]).addTo(map);
+
+        var places = [];
+
+        function searchPlace() {
+            var query = document.getElementById("search").value;
+            var searchBtn = document.getElementById("searchBtn");
+
+            if (query.trim() === "") {
+                alert("Please enter a place name");
+                return;
+            }
+
+            searchBtn.disabled = true;
+            searchBtn.querySelector("span").textContent = "Searching...";
+
+            fetch("https://nominatim.openstreetmap.org/search?format=json&q=" + encodeURIComponent(query))
+                .then(response => response.json())
+                .then(data => {
+                    places = data;
+
+                    var select = document.getElementById("results");
+                    select.innerHTML = '<option value="">Select a place</option>';
+
+                    data.forEach((place, index) => {
+                        var option = document.createElement("option");
+                        option.value = index;
+                        option.text = place.display_name;
+                        select.appendChild(option);
+                    });
+
+                    if (data.length === 0) {
+                        alert("No places found");
+                    } else if (data.length === 1) {
+                        select.value = "0";
+                        selectPlace();
+                    }
+                })
+                .catch(error => {
+                    alert("Unable to search location");
+                })
+                .finally(() => {
+                    searchBtn.disabled = false;
+                    searchBtn.querySelector("span").textContent = "Search";
+                });
+        }
+
+        function selectPlace() {
+            var index = document.getElementById("results").value;
+
+            if (index === "") {
+                return;
+            }
+
+            var place = places[index];
+
+            var latitude = parseFloat(place.lat);
+            var longitude = parseFloat(place.lon);
+
+            document.getElementById("location").value = place.display_name;
+            document.getElementById("latitude").value = latitude;
+            document.getElementById("longitude").value = longitude;
+            document.getElementById("coordStatus").textContent = `Coords: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+
+            map.setView([latitude, longitude], 15);
+            marker.setLatLng([latitude, longitude]);
+        }
+
+        setTimeout(function () {
+            map.invalidateSize();
+        }, 400);
+
+        // Submit Button Loading Feedback
+        const editWildlifeForm = document.getElementById('editWildlifeForm');
+        const submitBtn = document.getElementById('submitBtn');
+        editWildlifeForm.addEventListener('submit', () => {
+            submitBtn.style.opacity = '0.85';
+            submitBtn.innerHTML = '<span>Updating...</span>';
+        });
+    </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Wildlife Tourism Package | Wildlife Scan AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <style>
+        :root {
+            --bg-page: #FFF8F8;
+            --bg-surface: #FFFFFF;
+            --red-950: #450A0A;
+            --red-900: #7F1D1D;
+            --red-800: #991B1B;
+            --red-700: #B91C1C;
+            --red-600: #DC2626;
+            --red-500: #EF4444;
+            --red-200: #FECACA;
+            --red-100: #FEE2E2;
+            --red-50: #FEF2F2;
+            --text-main: #0F172A;
+            --text-muted: #475569;
+            --border-light: #E2E8F0;
+            --shadow-card: 0 22px 50px -16px rgba(127, 29, 29, 0.14);
+            --shadow-hover: 0 12px 28px -6px rgba(220, 38, 38, 0.28);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-page);
+            background-image:
+                radial-gradient(at 12% 12%, rgba(239, 68, 68, 0.09) 0px, transparent 45%),
+                radial-gradient(at 88% 85%, rgba(185, 28, 28, 0.08) 0px, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Animations */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes floatOrb {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(4deg); }
+        }
+
+        @keyframes pulseRing {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            70% { transform: scale(1.28); opacity: 0; }
+            100% { transform: scale(1.28); opacity: 0; }
+        }
+
+        /* Sticky Navbar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(220, 38, 38, 0.14);
+            padding: 0.85rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: var(--red-950);
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--red-600), var(--red-900));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            box-shadow: 0 6px 16px rgba(220, 38, 38, 0.25);
+        }
+
+        .brand-text {
+            font-weight: 800;
+            font-size: 1.15rem;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            background: var(--red-50);
+            color: var(--red-700);
+            border: 1px solid var(--red-200);
+            padding: 0.2rem 0.65rem;
+            border-radius: 999px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--red-900);
+            background: var(--red-50);
+            border: 1px solid var(--red-200);
+            padding: 0.52rem 1rem;
+            border-radius: 999px;
+            transition: all 0.22s ease;
+        }
+
+        .btn-back:hover {
+            background: var(--red-600);
+            color: #FFFFFF;
+            border-color: var(--red-600);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 15px rgba(220, 38, 38, 0.22);
+        }
+
+        .btn-logout {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            background: linear-gradient(135deg, var(--red-600), var(--red-800));
+            padding: 0.52rem 1rem;
+            border-radius: 999px;
+            transition: all 0.22s ease;
+        }
+
+        .btn-logout:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* Main Container */
+        .container {
+            width: 100%;
+            max-width: 920px;
+            margin: 2.25rem auto 3.5rem;
+            padding: 0 1.25rem;
+            animation: fadeUp 0.55s ease-out both;
+        }
+
+        /* Django Messages */
+        .messages-stack {
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .alert-msg {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.9rem 1.15rem;
+            border-radius: 14px;
+            background: var(--red-50);
+            border: 1px solid var(--red-500);
+            color: var(--red-900);
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 6px 18px rgba(220, 38, 38, 0.12);
+        }
+
+        /* Form Card */
+        .form-card {
+            background: var(--bg-surface);
+            border-radius: 24px;
+            border: 1px solid rgba(220, 38, 38, 0.14);
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
+        }
+
+        .card-banner {
+            position: relative;
+            background: linear-gradient(135deg, var(--red-950) 0%, var(--red-700) 55%, var(--red-500) 100%);
+            padding: 2rem 2.25rem;
+            color: #FFFFFF;
+            overflow: hidden;
+        }
+
+        .card-banner::after {
+            content: '';
+            position: absolute;
+            right: -30px;
+            top: -30px;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            animation: floatOrb 6s ease-in-out infinite;
+        }
+
+        .banner-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(6px);
+            padding: 0.3rem 0.8rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 0.65rem;
+        }
+
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #FCA5A5;
+            animation: pulseRing 2s infinite;
+        }
+
+        .card-banner h1 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.35rem;
+        }
+
+        .card-banner p {
+            font-size: 0.92rem;
+            color: rgba(255, 255, 255, 0.9);
+            max-width: 580px;
+        }
+
+        .form-body {
+            padding: 2.25rem;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: var(--red-900);
+            margin-bottom: 1.15rem;
+            padding-bottom: 0.6rem;
+            border-bottom: 1px solid #F1F5F9;
+        }
+
+        .section-title.spaced {
+            margin-top: 2rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.35rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--red-950);
+        }
+
+        .label-hint {
+            font-size: 0.76rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            color: var(--red-600);
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .form-control {
+            width: 100%;
+            font-family: inherit;
+            font-size: 0.94rem;
+            color: var(--text-main);
+            background: #F8FAFC;
+            border: 1.5px solid var(--border-light);
+            border-radius: 14px;
+            padding: 0.82rem 1rem 0.82rem 2.65rem;
+            transition: all 0.22s ease;
+            outline: none;
+        }
+
+        .form-control[readonly] {
+            background: var(--red-50);
+            border-color: var(--red-200);
+            color: var(--red-950);
+            font-weight: 600;
+        }
+
+        select.form-control {
+            appearance: none;
+            cursor: pointer;
+            padding-right: 2.5rem;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23DC2626' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+        }
+
+        textarea.form-control {
+            padding: 0.9rem 1rem;
+            min-height: 125px;
+            resize: vertical;
+            line-height: 1.55;
+        }
+
+        .form-control:hover:not([readonly]) {
+            border-color: #CBD5E1;
+            background: #FFFFFF;
+        }
+
+        .form-control:focus {
+            background: #FFFFFF;
+            border-color: var(--red-500);
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.14);
+        }
+
+        /* Media & Image Preview */
+        .media-row {
+            display: grid;
+            grid-template-columns: 180px 1fr;
+            gap: 1.25rem;
+            align-items: center;
+            background: var(--red-50);
+            border: 1.5px solid var(--red-200);
+            border-radius: 18px;
+            padding: 1.1rem;
+        }
+
+        .current-img-frame {
+            width: 180px;
+            height: 150px;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 2px solid #FFFFFF;
+            box-shadow: 0 8px 20px rgba(127, 29, 29, 0.14);
+            background: #FFFFFF;
+        }
+
+        .current-img-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .upload-zone {
+            position: relative;
+            border: 2px dashed rgba(220, 38, 38, 0.35);
+            border-radius: 16px;
+            background: #FFFFFF;
+            padding: 1.35rem 1.15rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .upload-zone:hover,
+        .upload-zone.dragover {
+            border-color: var(--red-600);
+            background: #FFF5F5;
+            transform: translateY(-2px);
+        }
+
+        .upload-zone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .upload-icon-circle {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--red-50);
+            color: var(--red-600);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--red-900);
+            margin-bottom: 0.15rem;
+        }
+
+        .upload-sub {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        /* Search Bar Row */
+        .search-row {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .search-row .input-wrapper {
+            flex: 1;
+        }
+
+        .btn-search {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            background: var(--red-700);
+            border: none;
+            padding: 0 1.35rem;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.22s ease;
+            white-space: nowrap;
+        }
+
+        .btn-search:hover {
+            background: var(--red-800);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(185, 28, 28, 0.25);
+        }
+
+        /* Map Container */
+        .map-wrapper {
+            position: relative;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 2px solid var(--red-200);
+            box-shadow: 0 10px 25px -8px rgba(127, 29, 29, 0.15);
+            background: #E2E8F0;
+        }
+
+        #map {
+            height: 400px;
+            width: 100%;
+            z-index: 1;
+        }
+
+        .map-hint-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 0.7rem 1rem;
+            background: var(--red-50);
+            border-top: 1px solid var(--red-100);
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--red-900);
+        }
+
+        /* Form Actions */
+        .form-actions {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #F1F5F9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.9rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-home-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            padding: 0.8rem 1.35rem;
+            border-radius: 14px;
+            border: 1.5px solid var(--border-light);
+            background: #FFFFFF;
+            transition: all 0.2s ease;
+        }
+
+        .btn-home-link:hover {
+            color: var(--red-800);
+            border-color: var(--red-200);
+            background: var(--red-50);
+        }
+
+        .btn-submit {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.55rem;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            background: linear-gradient(135deg, var(--red-600), var(--red-800));
+            border: none;
+            padding: 0.85rem 1.9rem;
+            border-radius: 14px;
+            cursor: pointer;
+            box-shadow: 0 10px 22px -6px rgba(220, 38, 38, 0.4);
+            transition: all 0.25s ease;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        @media (max-width: 680px) {
+            .navbar {
+                padding: 0.75rem 1rem;
+            }
+            .brand-badge, .btn-logout {
+                display: none;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .media-row {
+                grid-template-columns: 1fr;
+                justify-items: center;
+            }
+            .search-row {
+                flex-direction: column;
+            }
+            .btn-search {
+                justify-content: center;
+                padding: 0.82rem 1rem;
+            }
+            .form-body, .card-banner {
+                padding: 1.5rem;
+            }
+            .form-actions {
+                flex-direction: column-reverse;
+            }
+            .btn-home-link, .btn-submit {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation -->
+    <header class="navbar">
+        <a href="/myapp/admin_home/" class="brand">
+            <div class="brand-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <path d="m9 12 2 2 4-4"/>
+                </svg>
+            </div>
+            <span class="brand-text">Wildlife Scan AI</span>
+            <span class="brand-badge">Admin Portal</span>
+        </a>
+
+        <div class="nav-right">
+            <a href="/myapp/admin_home/" class="btn-back">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m15 18-6-6 6-6"/>
+                </svg>
+                <span>Home Page</span>
+            </a>
+            <a href="/myapp/login_page/" class="btn-logout">Logout</a>
+        </div>
+    </header>
+
+    <!-- Main Form Section -->
+    <main class="container">
+        {% if messages %}
+        <div class="messages-stack">
+            {% for message in messages %}
+            <div class="alert-msg">
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="form-card">
+            <div class="card-banner">
+                <span class="banner-tag">
+                    <span class="live-dot"></span>
+                    Destination Editor
+                </span>
+                <h1>Edit Wildlife Tourism Package</h1>
+                <p>Update place details, reserve classification, cover image, and map coordinates.</p>
+            </div>
+
+            <form action="/myapp/editwildlifeplaces_post/" method="post" enctype="multipart/form-data" class="form-body" id="editWildlifeForm">
+                {% csrf_token %}
+
+                <!-- Place Information -->
+                <div class="section-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                    <span>Place Details</span>
+                </div>
+
+                <div class="form-grid">
+                    <!-- Place Name -->
+                    <div class="form-group">
+                        <label class="form-label" for="placeNameInput">
+                            <span>Place Name</span>
+                            <span class="label-hint">Required</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                            </span>
+                            <input type="text" name="place_name" id="placeNameInput" class="form-control" value="{{ data.place_name }}" required>
+                        </div>
+                    </div>
+
+                    <!-- Type -->
+                    <div class="form-group">
+                        <label class="form-label" for="typeSelect">
+                            <span>Type</span>
+                            <span class="label-hint">Classification</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                            </span>
+                            <select name="type" id="typeSelect" class="form-control">
+                                <option value="National Park" {% if data.type == "National Park" %}selected{% endif %}>National Park</option>
+                                <option value="Wildlife Sanctuary" {% if data.type == "Wildlife Sanctuary" %}selected{% endif %}>Wildlife Sanctuary</option>
+                                <option value="Tiger Reserve" {% if data.type == "Tiger Reserve" %}selected{% endif %}>Tiger Reserve</option>
+                                <option value="Bird Sanctuary" {% if data.type == "Bird Sanctuary" %}selected{% endif %}>Bird Sanctuary</option>
+                                <option value="Biosphere Reserve" {% if data.type == "Biosphere Reserve" %}selected{% endif %}>Biosphere Reserve</option>
+                                <option value="Conservation Reserve" {% if data.type == "Conservation Reserve" %}selected{% endif %}>Conservation Reserve</option>
+                                <option value="Community Reserve" {% if data.type == "Community Reserve" %}selected{% endif %}>Community Reserve</option>
+                                <option value="Zoological Park" {% if data.type == "Zoological Park" %}selected{% endif %}>Zoological Park</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="form-group full-width">
+                        <label class="form-label" for="descInput">
+                            <span>Description</span>
+                            <span class="label-hint" id="charCount">0 characters</span>
+                        </label>
+                        <textarea rows="10" cols="20" name="description" id="descInput" class="form-control" required>{{ data.description }}</textarea>
+                    </div>
+
+                    <!-- Current Image & Change Image -->
+                    <div class="form-group full-width">
+                        <label class="form-label" for="imageInput">
+                            <span>Current Image &amp; Change Image</span>
+                            <span class="label-hint">Optional replacement</span>
+                        </label>
+
+                        <div class="media-row">
+                            <div class="current-img-frame">
+                                {% if data.image %}
+                                <img id="placePreviewImg" src="{{ data.image.url }}" alt="{{ data.place_name }}">
+                                {% else %}
+                                <img id="placePreviewImg" src="" alt="{{ data.place_name }}">
+                                {% endif %}
+                            </div>
+
+                            <div class="upload-zone" id="dropZone">
+                                <input type="file" name="image" id="imageInput" accept="image/*">
+                                <div class="upload-icon-circle">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                                </div>
+                                <div class="upload-title" id="uploadTitle">Change Image</div>
+                                <div class="upload-sub" id="uploadSub">Click to choose or drag &amp; drop a new image</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Location & Interactive Map -->
+                <div class="section-title spaced">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+                    <span>Location Search &amp; Map Coordinates</span>
+                </div>
+
+                <div class="form-grid">
+                    <!-- Location Search -->
+                    <div class="form-group full-width">
+                        <label class="form-label" for="search">
+                            <span>Location Search</span>
+                            <span class="label-hint">Search by place name</span>
+                        </label>
+                        <div class="search-row">
+                            <div class="input-wrapper">
+                                <span class="input-icon">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                                </span>
+                                <input type="text" id="search" class="form-control" placeholder="Search a place" onkeydown="if(event.key==='Enter'){event.preventDefault();searchPlace();}">
+                            </div>
+                            <button type="button" class="btn-search" id="searchBtn" onclick="searchPlace()">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                                <span>Search</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Select Location -->
+                    <div class="form-group full-width">
+                        <label class="form-label" for="results">
+                            <span>Select Location</span>
+                            <span class="label-hint">Matching results</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/></svg>
+                            </span>
+                            <select id="results" class="form-control" onchange="selectPlace()">
+                                <option value="">Select a place</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Location -->
+                    <div class="form-group full-width">
+                        <label class="form-label" for="location">
+                            <span>Location</span>
+                            <span class="label-hint">Read-only</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                            </span>
+                            <input type="text" name="location" id="location" class="form-control" value="{{ data.location }}" readonly>
+                        </div>
+                    </div>
+
+                    <!-- Latitude -->
+                    <div class="form-group">
+                        <label class="form-label" for="latitude">
+                            <span>Latitude</span>
+                            <span class="label-hint">Read-only</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/></svg>
+                            </span>
+                            <input type="text" name="latitute" id="latitude" class="form-control" value="{{ data.latitute }}" readonly>
+                        </div>
+                    </div>
+
+                    <!-- Longitude -->
+                    <div class="form-group">
+                        <label class="form-label" for="longitude">
+                            <span>Longitude</span>
+                            <span class="label-hint">Read-only</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="2" y2="22"/></svg>
+                            </span>
+                            <input type="text" name="longitude" id="longitude" class="form-control" value="{{ data.longitude }}" readonly>
+                        </div>
+                    </div>
+
+                    <!-- Map -->
+                    <div class="form-group full-width">
+                        <label class="form-label">
+                            <span>Select Location on Map</span>
+                            <span class="label-hint">Current pin preview</span>
+                        </label>
+                        <div class="map-wrapper">
+                            <div id="map"></div>
+                            <div class="map-hint-bar">
+                                <span>Search and select a location above to move the map pin.</span>
+                                <span id="coordStatus">Coords: {{ data.latitute }}, {{ data.longitude }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a href="/myapp/admin_home/" class="btn-home-link">Home Page</a>
+                    <button type="submit" class="btn-submit" id="submitBtn">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span>Update</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Description Character Counter
+        const descInput = document.getElementById('descInput');
+        const charCount = document.getElementById('charCount');
+        function updateCharCount() {
+            charCount.textContent = `${descInput.value.length} characters`;
+        }
+        descInput.addEventListener('input', updateCharCount);
+        updateCharCount();
+
+        // Image Preview & Drag-and-Drop
+        const dropZone = document.getElementById('dropZone');
+        const imageInput = document.getElementById('imageInput');
+        const placePreviewImg = document.getElementById('placePreviewImg');
+        const uploadTitle = document.getElementById('uploadTitle');
+        const uploadSub = document.getElementById('uploadSub');
+
+        function handleFile(file) {
+            if (!file || !file.type.startsWith('image/')) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                placePreviewImg.src = e.target.result;
+                uploadTitle.textContent = file.name;
+                uploadSub.textContent = 'New image selected for upload';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        imageInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) handleFile(e.target.files[0]);
+        });
+
+        ['dragenter', 'dragover'].forEach(evt => {
+            dropZone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                dropZone.classList.add('dragover');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(evt => {
+            dropZone.addEventListener(evt, (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('dragover');
+            });
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            if (e.dataTransfer.files[0]) {
+                imageInput.files = e.dataTransfer.files;
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        // Leaflet Map Setup
+        var lat = parseFloat("{{ data.latitute }}") || 10.8505;
+        var lng = parseFloat("{{ data.longitude }}") || 76.2711;
+
+        var map = L.map('map').setView([lat, lng], 15);
+
+        L.tileLayer(
+            'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_5ngz_1_6c4de22cf391da6c1c459ce3',
+            {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+            }
+        ).addTo(map);
+
+        var marker = L.marker([lat, lng]).addTo(map);
+
+        var places = [];
+
+        function searchPlace() {
+            var query = document.getElementById("search").value;
+            var searchBtn = document.getElementById("searchBtn");
+
+            if (query.trim() === "") {
+                alert("Please enter a place name");
+                return;
+            }
+
+            searchBtn.disabled = true;
+            searchBtn.querySelector("span").textContent = "Searching...";
+
+            fetch("https://nominatim.openstreetmap.org/search?format=json&q=" + encodeURIComponent(query))
+                .then(response => response.json())
+                .then(data => {
+                    places = data;
+
+                    var select = document.getElementById("results");
+                    select.innerHTML = '<option value="">Select a place</option>';
+
+                    data.forEach((place, index) => {
+                        var option = document.createElement("option");
+                        option.value = index;
+                        option.text = place.display_name;
+                        select.appendChild(option);
+                    });
+
+                    if (data.length === 0) {
+                        alert("No places found");
+                    } else if (data.length === 1) {
+                        select.value = "0";
+                        selectPlace();
+                    }
+                })
+                .catch(error => {
+                    alert("Unable to search location");
+                })
+                .finally(() => {
+                    searchBtn.disabled = false;
+                    searchBtn.querySelector("span").textContent = "Search";
+                });
+        }
+
+        function selectPlace() {
+            var index = document.getElementById("results").value;
+
+            if (index === "") {
+                return;
+            }
+
+            var place = places[index];
+
+            var latitude = parseFloat(place.lat);
+            var longitude = parseFloat(place.lon);
+
+            document.getElementById("location").value = place.display_name;
+            document.getElementById("latitude").value = latitude;
+            document.getElementById("longitude").value = longitude;
+            document.getElementById("coordStatus").textContent = `Coords: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+
+            map.setView([latitude, longitude], 15);
+            marker.setLatLng([latitude, longitude]);
+        }
+
+        setTimeout(function () {
+            map.invalidateSize();
+        }, 400);
+
+        // Submit Button Loading Feedback
+        const editWildlifeForm = document.getElementById('editWildlifeForm');
+        const submitBtn = document.getElementById('submitBtn');
+        editWildlifeForm.addEventListener('submit', () => {
+            submitBtn.style.opacity = '0.85';
+            submitBtn.innerHTML = '<span>Updating...</span>';
+        });
+    </script>
+</body>
+</html>

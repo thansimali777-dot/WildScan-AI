@@ -1,0 +1,41 @@
+# Virtual environments
+venv/
+venv_new/
+env/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Database files
+*.sqlite3
+
+# Uploaded media
+media/
+
+# Django generated files
+staticfiles/
+
+# IDE settings
+.idea/
+.vscode/
+
+# Log files
+*.log
+
+# ChromaDB
+chroma_db/
+chroma.sqlite3
+
+# Temporary files
+*.tmp
+
+
+# ChromaDB generated files
+WildscanAi/719d575b-5a00-47d0-8f89-4e896d83374e/

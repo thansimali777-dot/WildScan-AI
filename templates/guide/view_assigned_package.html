@@ -1,0 +1,2137 @@
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>View Package Bookings</title>#}
+{#</head>#}
+{#<body>#}
+{##}
+{#<h1>Assigned Booking Details</h1>#}
+{##}
+{#<table border="1">#}
+{#    <tr>#}
+{#        <th>Package</th>#}
+{#        <th>Description</th>#}
+{#        <th>Price</th>#}
+{#        <th>Days</th>#}
+{#        <th>Travel Date</th>#}
+{#        <th>Status</th>#}
+{#    </tr>#}
+{##}
+{#    {% for i in data %}#}
+{#        {% for j in i.PACKAGE.booking_set.all %}#}
+{#    <tr>#}
+{#        <td>{{ i.PACKAGE.title }}</td>#}
+{#        <td>{{ i.PACKAGE.description }}</td>#}
+{#        <td>{{ i.PACKAGE.price }}</td>#}
+{#        <td>{{ i.PACKAGE.days }}</td>#}
+{#        <td>{{ j.from_date }}</td>#}
+{#        <td>{{ i.status }}</td>#}
+{#         <td>#}
+{#             <a href="/myapp/guide_approve_package/{{ j.id }}">Approve</a>#}
+{#             <a href="/myapp/guide_reject_package/{{ j.id }}">Reject</a>#}
+{#         </td>#}
+{#         <td>#}
+{#             <a href="/myapp/guide_add_report/">Add Report</a>#}
+{#         </td>#}
+{#    </tr>#}
+{#        {% endfor %}#}
+{#    {% endfor %}#}
+{##}
+{#</table>#}
+{#<a href="/myapp/guide_home/">Home Page</a>#}
+{#</body>#}
+{#</html>#}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <meta name="viewport" content="width=device-width, initial-scale=1.0">#}
+{#    <title>Assigned Booking Details | Wildlife Scan AI</title>#}
+{#    <!-- Tailwind CSS -->#}
+{#    <script src="https://cdn.tailwindcss.com"></script>#}
+{#    <!-- Google Fonts: Inter & Plus Jakarta Sans -->#}
+{#    <link rel="preconnect" href="https://fonts.googleapis.com">#}
+{#    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>#}
+{#    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">#}
+{##}
+{#    <script>#}
+{#        tailwind.config = {#}
+{#            theme: {#}
+{#                extend: {#}
+{#                    fontFamily: {#}
+{#                        sans: ['Inter', 'sans-serif'],#}
+{#                        display: ['Plus Jakarta Sans', 'sans-serif'],#}
+{#                    },#}
+{#                    colors: {#}
+{#                        brand: {#}
+{#                            50: '#FFF7ED',#}
+{#                            100: '#FFEDD5',#}
+{#                            200: '#FED7AA',#}
+{#                            300: '#FDBA74',#}
+{#                            400: '#FB923C',#}
+{#                            500: '#F97316',#}
+{#                            600: '#EA580C',#}
+{#                            700: '#C2410C',#}
+{#                        }#}
+{#                    }#}
+{#                }#}
+{#            }#}
+{#        }#}
+{#    </script>#}
+{##}
+{#    <style>#}
+{#        /* Custom Animations & Keyframes */#}
+{#        @keyframes spinSlow {#}
+{#            0% { transform: rotate(0deg); }#}
+{#            100% { transform: rotate(360deg); }#}
+{#        }#}
+{##}
+{#        @keyframes pulseRing {#}
+{#            0% {#}
+{#                transform: scale(0.95);#}
+{#                opacity: 0.85;#}
+{#            }#}
+{#            70% {#}
+{#                transform: scale(1.22);#}
+{#                opacity: 0;#}
+{#            }#}
+{#            100% {#}
+{#                transform: scale(1.22);#}
+{#                opacity: 0;#}
+{#            }#}
+{#        }#}
+{##}
+{#        @keyframes fadeUp {#}
+{#            0% {#}
+{#                opacity: 0;#}
+{#                transform: translateY(18px);#}
+{#            }#}
+{#            100% {#}
+{#                opacity: 1;#}
+{#                transform: translateY(0);#}
+{#            }#}
+{#        }#}
+{##}
+{#        .animate-spin-slow {#}
+{#            animation: spinSlow 9s linear infinite;#}
+{#        }#}
+{##}
+{#        .animate-pulse-ring {#}
+{#            animation: pulseRing 2.4s cubic-bezier(0.24, 0, 0.38, 1) infinite;#}
+{#        }#}
+{##}
+{#        .stagger-1 { animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both; }#}
+{#        .stagger-2 { animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both; }#}
+{#        .stagger-3 { animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both; }#}
+{##}
+{#        /* Dropdown Menu Smooth Transition */#}
+{#        .profile-dropdown {#}
+{#            opacity: 0;#}
+{#            transform: translateY(-10px) scale(0.96);#}
+{#            pointer-events: none;#}
+{#            transition: opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1),#}
+{#                        transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);#}
+{#            transform-origin: top right;#}
+{#        }#}
+{##}
+{#        .profile-dropdown.is-open {#}
+{#            opacity: 1;#}
+{#            transform: translateY(0) scale(1);#}
+{#            pointer-events: auto;#}
+{#        }#}
+{##}
+{#        /* Soft Orange Glow Shadows */#}
+{#        .shadow-orange-soft {#}
+{#            box-shadow: 0 12px 32px -6px rgba(249, 115, 22, 0.11), 0 4px 12px -2px rgba(249, 115, 22, 0.05);#}
+{#        }#}
+{##}
+{#        /* Subtle background dot pattern */#}
+{#        .bg-dot-orange {#}
+{#            background-image: radial-gradient(rgba(249, 115, 22, 0.14) 1.2px, transparent 1.2px);#}
+{#            background-size: 24px 24px;#}
+{#        }#}
+{##}
+{#        /* Custom sleek horizontal scrollbar for table */#}
+{#        .custom-scrollbar::-webkit-scrollbar {#}
+{#            height: 7px;#}
+{#        }#}
+{#        .custom-scrollbar::-webkit-scrollbar-track {#}
+{#            background: #FFF7ED;#}
+{#            border-radius: 9999px;#}
+{#        }#}
+{#        .custom-scrollbar::-webkit-scrollbar-thumb {#}
+{#            background: #FDBA74;#}
+{#            border-radius: 9999px;#}
+{#        }#}
+{#        .custom-scrollbar::-webkit-scrollbar-thumb:hover {#}
+{#            background: #F97316;#}
+{#        }#}
+{#    </style>#}
+{#</head>#}
+{#<body class="bg-[#FFFDFB] text-slate-800 antialiased min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">#}
+{##}
+{#    <!-- Top Navigation Bar -->#}
+{#    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-brand-100">#}
+{#        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">#}
+{##}
+{#            <!-- Left: Wildlife Scan AI Brand Logo & Badge -->#}
+{#            <a href="/myapp/guide_home/" class="flex items-center gap-3.5 group">#}
+{#                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-600 flex items-center justify-center text-white shadow-md shadow-brand-500/25 group-hover:scale-105 transition-transform duration-300">#}
+{#                    <!-- Wildlife Scan / Compass & Paw Emblem SVG -->#}
+{#                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">#}
+{#                        <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 3.75H6A2.25 2.25 0 003.75 6v1.5M16.5 3.75H18A2.25 2.25 0 0120.25 6v1.5m0 9V18A2.25 2.25 0 0118 20.25h-1.5m-9 0H6A2.25 2.25 0 013.75 18v-1.5" />#}
+{#                        <circle cx="12" cy="13" r="3" fill="currentColor" fill-opacity="0.2"></circle>#}
+{#                        <circle cx="8.5" cy="9.5" r="1" fill="currentColor"></circle>#}
+{#                        <circle cx="12" cy="8.5" r="1" fill="currentColor"></circle>#}
+{#                        <circle cx="15.5" cy="9.5" r="1" fill="currentColor"></circle>#}
+{#                    </svg>#}
+{#                </div>#}
+{#                <div class="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-2.5">#}
+{#                    <span class="font-display font-extrabold text-xl tracking-tight text-slate-900">#}
+{#                        Wildlife Scan <span class="text-brand-500">AI</span>#}
+{#                    </span>#}
+{#                    <span class="inline-flex items-center w-fit text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-brand-100 text-brand-600 border border-brand-200/70">#}
+{#                        Guide Portal#}
+{#                    </span>#}
+{#                </div>#}
+{#            </a>#}
+{##}
+{#            <!-- Right: Back to Dashboard Button + Circular Round Profile Button -->#}
+{#            <div class="flex items-center gap-3 sm:gap-4">#}
+{#                <!-- Back to Dashboard Pill Button -->#}
+{#                <a href="/myapp/guide_home/" class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-full bg-brand-50 hover:bg-brand-100 text-brand-600 border border-brand-200/80 text-xs sm:text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5">#}
+{#                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">#}
+{#                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />#}
+{#                    </svg>#}
+{#                    <span class="hidden sm:inline">Back to Dashboard</span>#}
+{#                    <span class="sm:hidden">Dashboard</span>#}
+{#                </a>#}
+{##}
+{#                <!-- Single Circular Round Profile Button + Dropdown Menu -->#}
+{#                <div class="relative" id="profileMenuWrapper">#}
+{#                    <button#}
+{#                        type="button"#}
+{#                        id="profileMenuButton"#}
+{#                        aria-expanded="false"#}
+{#                        aria-haspopup="true"#}
+{#                        aria-label="Open profile menu"#}
+{#                        class="group relative w-12 h-12 rounded-full flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 cursor-pointer"#}
+{#                    >#}
+{#                        <!-- Expanding Pulse Ring -->#}
+{#                        <span class="absolute inset-0 rounded-full border-2 border-brand-500/70 animate-pulse-ring"></span>#}
+{#                        <!-- Rotating Dashed Orange Border -->#}
+{#                        <span class="absolute inset-0 rounded-full border-2 border-dashed border-brand-400 animate-spin-slow"></span>#}
+{#                        <!-- Round Circular Avatar Core -->#}
+{#                        <span class="relative w-10 h-10 rounded-full bg-gradient-to-tr from-brand-600 to-brand-400 text-white flex items-center justify-center shadow-md shadow-brand-500/30 group-hover:scale-105 transition-transform duration-300">#}
+{#                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">#}
+{#                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />#}
+{#                            </svg>#}
+{#                        </span>#}
+{#                        <!-- Active Online Indicator -->#}
+{#                        <span class="absolute bottom-0.5 right-0.5 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white"></span>#}
+{#                    </button>#}
+{##}
+{#                    <!-- Animated Dropdown Menu -->#}
+{#                    <div#}
+{#                        id="profileDropdownMenu"#}
+{#                        role="menu"#}
+{#                        aria-orientation="vertical"#}
+{#                        aria-labelledby="profileMenuButton"#}
+{#                        class="profile-dropdown absolute right-0 mt-3 w-64 rounded-2xl bg-white border border-brand-100 shadow-2xl shadow-brand-500/15 py-2 z-50"#}
+{#                    >#}
+{#                        <!-- Dropdown Header -->#}
+{#                        <div class="px-4 py-3 border-b border-brand-50 flex items-center gap-3">#}
+{#                            <div class="w-9 h-9 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center font-display font-bold text-sm flex-shrink-0">#}
+{#                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">#}
+{#                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />#}
+{#                                </svg>#}
+{#                            </div>#}
+{#                            <div class="min-w-0">#}
+{#                                <p class="text-sm font-bold text-slate-900 truncate">Guide Account</p>#}
+{#                                <p class="text-xs text-brand-600 font-medium">Wildlife Scan AI</p>#}
+{#                            </div>#}
+{#                        </div>#}
+{##}
+{#                        <!-- Profile Links -->#}
+{#                        <div class="p-1.5 space-y-1">#}
+{#                            <!-- 1. View Profile -->#}
+{#                            <a href="/myapp/guideview_profile/" role="menuitem" class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">#}
+{#                                <span class="w-8 h-8 rounded-lg bg-brand-50 text-brand-500 group-hover:bg-brand-500 group-hover:text-white flex items-center justify-center transition-colors">#}
+{#                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">#}
+{#                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />#}
+{#                                    </svg>#}
+{#                                </span>#}
+{#                                <span>View Profile</span>#}
+{#                            </a>#}
+{##}
+{#                            <!-- 2. Edit Profile -->#}
+{#                            <a href="/myapp/editguideprofile/" role="menuitem" class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">#}
+{#                                <span class="w-8 h-8 rounded-lg bg-brand-50 text-brand-500 group-hover:bg-brand-500 group-hover:text-white flex items-center justify-center transition-colors">#}
+{#                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">#}
+{#                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />#}
+{#                                    </svg>#}
+{#                                </span>#}
+{#                                <span>Edit Profile</span>#}
+{#                            </a>#}
+{##}
+{#                            <!-- 3. Change Password -->#}
+{#                            <a href="/myapp/guidechange_password/" role="menuitem" class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-brand-50 hover:text-brand-600 transition-colors">#}
+{#                                <span class="w-8 h-8 rounded-lg bg-brand-50 text-brand-500 group-hover:bg-brand-500 group-hover:text-white flex items-center justify-center transition-colors">#}
+{#                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">#}
+{#                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />#}
+{#                                    </svg>#}
+{#                                </span>#}
+{#                                <span>Change Password</span>#}
+{#                            </a>#}
+{#                        </div>#}
+{##}
+{#                        <!-- Divider -->#}
+{#                        <div class="my-1 border-t border-slate-100"></div>#}
+{##}
+{#                        <!-- 4. Logout (Subtle Red/Danger Hover State) -->#}
+{#                        <div class="p-1.5">#}
+{#                            <a href="/myapp/login_page/" role="menuitem" class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-red-50 hover:text-red-600 transition-colors">#}
+{#                                <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 group-hover:bg-red-500 group-hover:text-white flex items-center justify-center transition-colors">#}
+{#                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">#}
+{#                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />#}
+{#                                    </svg>#}
+{#                                </span>#}
+{#                                <span>Logout</span>#}
+{#                            </a>#}
+{#                        </div>#}
+{#                    </div>#}
+{#                </div>#}
+{#            </div>#}
+{##}
+{#        </div>#}
+{#    </header>#}
+{##}
+{#    <!-- Main Content Container -->#}
+{#    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">#}
+{##}
+{#        <!-- Page Header Card with Quick Actions & Live Filter Controls -->#}
+{#        <section class="stagger-1 relative overflow-hidden rounded-3xl bg-white border border-brand-100 shadow-orange-soft p-6 sm:p-8 mb-7 bg-dot-orange">#}
+{#            <!-- Soft Ambient Orange Glow -->#}
+{#            <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-brand-400/15 blur-2xl"></div>#}
+{#            <div class="pointer-events-none absolute -bottom-24 -left-24 w-60 h-60 rounded-full bg-brand-200/20 blur-2xl"></div>#}
+{##}
+{#            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">#}
+{#                <div class="max-w-2xl">#}
+{#                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-600 text-xs font-bold uppercase tracking-wider mb-3">#}
+{#                        <span class="w-2 h-2 rounded-full bg-brand-500"></span>#}
+{#                        <span>Tour Assignments</span>#}
+{#                    </div>#}
+{#                    <h1 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">#}
+{#                        Assigned Booking Details#}
+{#                    </h1>#}
+{#                    <p class="text-slate-600 text-sm sm:text-base mt-2 leading-relaxed">#}
+{#                        Review your assigned wildlife expedition packages, approve or reject incoming traveler bookings, and submit post-tour field reports.#}
+{#                    </p>#}
+{#                </div>#}
+{##}
+{#                <!-- Quick Write Tour Report CTA -->#}
+{#                <div class="flex flex-wrap items-center gap-3 flex-shrink-0">#}
+{#                    <a#}
+{#                        href="/myapp/guide_add_report/"#}
+{#                        class="inline-flex items-center gap-2.5 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-brand-500 to-brand-600 hover:from-brand-600 hover:to-brand-700 text-white text-sm font-bold shadow-lg shadow-brand-500/25 hover:shadow-xl hover:shadow-brand-500/35 transform hover:-translate-y-0.5 transition-all duration-200"#}
+{#                    >#}
+{#                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">#}
+{#                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m3.75 9v6m3-3H9m1.5-12H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />#}
+{#                        </svg>#}
+{#                        <span>Write Tour Report</span>#}
+{#                    </a>#}
+{#                </div>#}
+{#            </div>#}
+{##}
+{#            <!-- Search & Status Filter Toolbar -->#}
+{#            <div class="relative z-10 mt-7 pt-6 border-t border-brand-100/80 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">#}
+{#                <!-- Search Input -->#}
+{#                <div class="relative flex-grow max-w-md">#}
+{#                    <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">#}
+{#                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">#}
+{#                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />#}
+{#                        </svg>#}
+{#                    </div>#}
+{#                    <input#}
+{#                        type="text"#}
+{#                        id="packageSearchInput"#}
+{#                        placeholder="Search by package title, description, or date..."#}
+{#                        class="w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 transition-all"#}
+{#                    >#}
+{#                </div>#}
+{##}
+{#                <!-- Status Filter Pills -->#}
+{#                <div class="flex flex-wrap items-center gap-2" id="statusFilterGroup">#}
+{#                    <button type="button" data-filter="all" class="filter-pill active px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-500 text-white shadow-sm shadow-brand-500/25 transition-all cursor-pointer">#}
+{#                        All Bookings#}
+{#                    </button>#}
+{#                    <button type="button" data-filter="approved" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-brand-50 text-slate-600 hover:text-brand-600 border border-slate-200 transition-all cursor-pointer">#}
+{#                        Approved#}
+{#                    </button>#}
+{#                    <button type="button" data-filter="pending" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-brand-50 text-slate-600 hover:text-brand-600 border border-slate-200 transition-all cursor-pointer">#}
+{#                        Pending#}
+{#                    </button>#}
+{#                    <button type="button" data-filter="rejected" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-brand-50 text-slate-600 hover:text-brand-600 border border-slate-200 transition-all cursor-pointer">#}
+{#                        Rejected#}
+{#                    </button>#}
+{#                </div>#}
+{#            </div>#}
+{#        </section>#}
+{##}
+{#        <!-- Django Flash Messages Alert Block -->#}
+{#        {% if messages %}#}
+{#        <div class="stagger-2 mb-6 space-y-3" id="djangoMessagesContainer">#}
+{#            {% for message in messages %}#}
+{#            <div class="flex items-center justify-between gap-4 px-5 py-4 rounded-2xl bg-white border {% if 'error' in message.tags or 'danger' in message.tags %}border-red-200 bg-red-50/40{% elif 'success' in message.tags %}border-emerald-200 bg-emerald-50/40{% else %}border-brand-200{% endif %} shadow-orange-soft text-slate-800">#}
+{#                <div class="flex items-center gap-3.5">#}
+{#                    {% if 'error' in message.tags or 'danger' in message.tags %}#}
+{#                    <span class="w-9 h-9 rounded-full bg-red-100 text-red-600 flex items-center justify-center flex-shrink-0">#}
+{#                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">#}
+{#                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />#}
+{#                        </svg>#}
+{#                    </span>#}
+{#                    {% elif 'success' in message.tags %}#}
+{#                    <span class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center flex-shrink-0">#}
+{#                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">#}
+{#                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />#}
+{#                        </svg>#}
+{#                    </span>#}
+{#                    {% else %}#}
+{#                    <span class="w-9 h-9 rounded-full bg-brand-100 text-brand-600 flex items-center justify-center flex-shrink-0">#}
+{#                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">#}
+{#                            <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />#}
+{#                        </svg>#}
+{#                    </span>#}
+{#                    {% endif %}#}
+{#                    <p class="text-sm font-medium text-slate-800">{{ message }}</p>#}
+{#                </div>#}
+{#                <button type="button" onclick="this.parentElement.remove()" aria-label="Dismiss notification" class="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 transition-colors cursor-pointer">#}
+{#                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">#}
+{#                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />#}
+{#                    </svg>#}
+{#                </button>#}
+{#            </div>#}
+{#            {% endfor %}#}
+{#        </div>#}
+{#        {% endif %}#}
+{##}
+{#        <!-- Assigned Booking Details Table Card -->#}
+{#        <section class="stagger-3 rounded-3xl bg-white border border-brand-100 shadow-orange-soft overflow-hidden">#}
+{##}
+{#            <!-- Table Top Meta Bar -->#}
+{#            <div class="px-6 py-4 bg-white border-b border-brand-100/80 flex flex-wrap items-center justify-between gap-3">#}
+{#                <div class="flex items-center gap-2.5">#}
+{#                    <span class="w-8 h-8 rounded-xl bg-brand-50 text-brand-500 flex items-center justify-center">#}
+{#                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">#}
+{#                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z" />#}
+{#                        </svg>#}
+{#                    </span>#}
+{#                    <h2 class="font-display text-base sm:text-lg font-bold text-slate-900">Package Schedules &amp; Traveler Requests</h2>#}
+{#                </div>#}
+{#                <span id="visibleCountBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-50 border border-brand-200/70 text-brand-600 text-xs font-bold">#}
+{#                    Showing all records#}
+{#                </span>#}
+{#            </div>#}
+{##}
+{#            <!-- Responsive Table Wrapper -->#}
+{#            <div class="overflow-x-auto custom-scrollbar">#}
+{#                <table class="w-full text-left border-collapse min-w-[920px]" id="bookingsTable">#}
+{#                    <thead>#}
+{#                        <tr class="bg-brand-50/90 border-b border-brand-100 text-[11px] font-bold uppercase tracking-wider text-brand-700">#}
+{#                            <th scope="col" class="py-4 px-6">Package</th>#}
+{#                            <th scope="col" class="py-4 px-5">Description</th>#}
+{#                            <th scope="col" class="py-4 px-5">Price</th>#}
+{#                            <th scope="col" class="py-4 px-5">Days</th>#}
+{#                            <th scope="col" class="py-4 px-5">Travel Date</th>#}
+{#                            <th scope="col" class="py-4 px-5">Status</th>#}
+{#                            <th scope="col" class="py-4 px-5 text-center">Booking Decision</th>#}
+{#                            <th scope="col" class="py-4 px-6 text-right">Field Report</th>#}
+{#                        </tr>#}
+{#                    </thead>#}
+{#                    <tbody class="divide-y divide-slate-100 text-sm" id="bookingsTableBody">#}
+{#                        {% for i in data %}#}
+{#                            {% for j in i.PACKAGE.booking_set.all %}#}
+{#                            <tr#}
+{#                                class="booking-row group hover:bg-brand-50/45 transition-colors duration-200"#}
+{#                                data-status="{{ i.status|lower }}"#}
+{#                                data-search="{{ i.PACKAGE.title|lower }} {{ i.PACKAGE.description|lower }} {{ j.from_date|lower }} {{ i.status|lower }}"#}
+{#                            >#}
+{#                                <!-- Package Title -->#}
+{#                                <td class="py-4 px-6 align-top">#}
+{#                                    <div class="flex items-start gap-3">#}
+{#                                        <span class="w-9 h-9 rounded-xl bg-brand-100/80 text-brand-600 font-display font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5 group-hover:bg-brand-500 group-hover:text-white transition-colors">#}
+{#                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">#}
+{#                                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />#}
+{#                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />#}
+{#                                            </svg>#}
+{#                                        </span>#}
+{#                                        <div>#}
+{#                                            <p class="font-display font-bold text-slate-900 group-hover:text-brand-600 transition-colors">#}
+{#                                                {{ i.PACKAGE.title }}#}
+{#                                            </p>#}
+{#                                            <span class="text-[11px] font-medium text-slate-400">Booking #{{ j.id }}</span>#}
+{#                                        </div>#}
+{#                                    </div>#}
+{#                                </td>#}
+{##}
+{#                                <!-- Package Description -->#}
+{#                                <td class="py-4 px-5 align-top max-w-xs">#}
+{#                                    <p class="text-slate-600 text-xs sm:text-sm leading-relaxed line-clamp-2" title="{{ i.PACKAGE.description }}">#}
+{#                                        {{ i.PACKAGE.description }}#}
+{#                                    </p>#}
+{#                                </td>#}
+{##}
+{#                                <!-- Package Price -->#}
+{#                                <td class="py-4 px-5 align-top whitespace-nowrap">#}
+{#                                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-100/80 text-slate-900 font-display font-bold text-xs sm:text-sm">#}
+{#                                        &#8377; {{ i.PACKAGE.price }}#}
+{#                                    </span>#}
+{#                                </td>#}
+{##}
+{#                                <!-- Package Days -->#}
+{#                                <td class="py-4 px-5 align-top whitespace-nowrap">#}
+{#                                    <span class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-700">#}
+{#                                        <svg class="w-4 h-4 text-brand-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">#}
+{#                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />#}
+{#                                        </svg>#}
+{#                                        <span>{{ i.PACKAGE.days }} Days</span>#}
+{#                                    </span>#}
+{#                                </td>#}
+{##}
+{#                                <!-- Travel Date -->#}
+{#                                <td class="py-4 px-5 align-top whitespace-nowrap">#}
+{#                                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-brand-50/70 border border-brand-100 text-slate-700 text-xs font-semibold">#}
+{#                                        <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">#}
+{#                                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />#}
+{#                                        </svg>#}
+{#                                        <span>{{ j.from_date }}</span>#}
+{#                                    </div>#}
+{#                                </td>#}
+{##}
+{#                                <!-- Status Badge -->#}
+{#                                <td class="py-4 px-5 align-top whitespace-nowrap">#}
+{#                                    <span class="status-badge inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold capitalize border" data-status-value="{{ i.status|lower }}">#}
+{#                                        <span class="status-dot w-1.5 h-1.5 rounded-full"></span>#}
+{#                                        <span>{{ i.status }}</span>#}
+{#                                    </span>#}
+{#                                </td>#}
+{##}
+{#                                <!-- Approve / Reject Actions -->#}
+{#                                <td class="py-4 px-5 align-top whitespace-nowrap">#}
+{#                                    <div class="flex items-center justify-center gap-2">#}
+{#                                        <!-- Approve Pill Button -->#}
+{#                                        <a#}
+{#                                            href="/myapp/guide_approve_package/{{ i.id }}"#}
+{#                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-500 text-emerald-700 hover:text-white border border-emerald-200 hover:border-emerald-500 text-xs font-bold shadow-xs transition-all duration-200 hover:-translate-y-0.5"#}
+{#                                        >#}
+{#                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">#}
+{#                                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />#}
+{#                                            </svg>#}
+{#                                            <span>Approve</span>#}
+{#                                        </a>#}
+{##}
+{#                                        <!-- Reject Pill Button -->#}
+{#                                        <a#}
+{#                                            href="/myapp/guide_reject_package/{{ i.id }}"#}
+{#                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-500 text-rose-700 hover:text-white border border-rose-200 hover:border-rose-500 text-xs font-bold shadow-xs transition-all duration-200 hover:-translate-y-0.5"#}
+{#                                        >#}
+{#                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">#}
+{#                                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />#}
+{#                                            </svg>#}
+{#                                            <span>Reject</span>#}
+{#                                        </a>#}
+{#                                    </div>#}
+{#                                </td>#}
+{##}
+{#                                <!-- Add Report Action -->#}
+{#                                <td class="py-4 px-6 align-top whitespace-nowrap text-right">#}
+{#                                    <a#}
+{#                                        href="/myapp/guide_add_report/"#}
+{#                                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-500 text-brand-600 hover:text-white border border-brand-200 hover:border-brand-500 text-xs font-bold transition-all duration-200 hover:-translate-y-0.5"#}
+{#                                    >#}
+{#                                        <!-- File-Plus Icon -->#}
+{#                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">#}
+{#                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m3.75 9v6m3-3H9m1.5-12H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />#}
+{#                                        </svg>#}
+{#                                        <span>Add Report</span>#}
+{#                                    </a>#}
+{#                                </td>#}
+{#                            </tr>#}
+{#                            {% endfor %}#}
+{#                        {% empty %}#}
+{#                        {% endfor %}#}
+{#                    </tbody>#}
+{#                </table>#}
+{#            </div>#}
+{##}
+{#            <!-- Graceful Empty State (Shown automatically if no bookings exist or search matches 0 rows) -->#}
+{#            <div id="emptyBookingsState" class="hidden px-6 py-16 text-center bg-white">#}
+{#                <div class="w-16 h-16 rounded-3xl bg-brand-50 border border-brand-100 text-brand-500 flex items-center justify-center mx-auto mb-4 shadow-sm">#}
+{#                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">#}
+{#                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 6.75V15m6-6v8.25m.503 3.498l4.875-2.437c.381-.19.622-.58.622-1.006V4.82c0-.836-.88-1.38-1.628-1.006l-3.869 1.934c-.317.159-.69.159-1.006 0L9.503 3.252a1.125 1.125 0 00-1.006 0L3.622 5.689C3.24 5.88 3 6.27 3 6.695V19.18c0 .836.88 1.38 1.628 1.006l3.869-1.934c.317-.159.69-.159 1.006 0l4.994 2.497c.317.158.69.158 1.006 0z" />#}
+{#                    </svg>#}
+{#                </div>#}
+{#                <h3 class="font-display text-lg font-bold text-slate-900 mb-1" id="emptyStateTitle">No Assigned Bookings Found</h3>#}
+{#                <p class="text-sm text-slate-500 max-w-md mx-auto mb-6" id="emptyStateSubtitle">#}
+{#                    There are currently no wildlife tour package bookings matching your view. Check back soon or return to your dashboard.#}
+{#                </p>#}
+{#                <div class="flex items-center justify-center gap-3">#}
+{#                    <button type="button" id="resetFiltersBtn" class="hidden px-4 py-2.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-600 text-xs font-bold border border-brand-200 transition-colors cursor-pointer">#}
+{#                        Reset Search &amp; Filters#}
+{#                    </button>#}
+{#                    <a href="/myapp/guide_home/" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold shadow-md shadow-brand-500/20 transition-all">#}
+{#                        <span>Return to Home Page</span>#}
+{#                    </a>#}
+{#                </div>#}
+{#            </div>#}
+{##}
+{#            <!-- Table Footer Bar -->#}
+{#            <div class="px-6 py-4 bg-brand-50/40 border-t border-brand-100/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm">#}
+{#                <a href="/myapp/guide_home/" class="inline-flex items-center gap-2 font-semibold text-slate-600 hover:text-brand-600 transition-colors">#}
+{#                    <svg class="w-4 h-4 text-brand-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">#}
+{#                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />#}
+{#                    </svg>#}
+{#                    <span>Home Page</span>#}
+{#                </a>#}
+{#                <p class="text-xs text-slate-500">#}
+{#                    Need to log sightings after an approved safari? <a href="/myapp/guide_add_report/" class="font-semibold text-brand-600 hover:underline">Write a Tour Report &rarr;</a>#}
+{#                </p>#}
+{#            </div>#}
+{##}
+{#        </section>#}
+{##}
+{#    </main>#}
+{##}
+{#    <!-- Minimal Page Footer -->#}
+{#    <footer class="bg-white border-t border-brand-100 mt-auto">#}
+{#        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-slate-500">#}
+{#            <p class="flex items-center gap-2 font-medium">#}
+{#                <span class="w-2 h-2 rounded-full bg-brand-500"></span>#}
+{#                <span>Wildlife Scan AI &mdash; Guide Portal</span>#}
+{#            </p>#}
+{#            <div class="flex items-center gap-5">#}
+{#                <a href="/myapp/guide_home/" class="hover:text-brand-600 transition-colors">Home Page</a>#}
+{#                <a href="/myapp/guide_view_tour_reports/" class="hover:text-brand-600 transition-colors">View Reports</a>#}
+{#                <a href="/myapp/guide_add_report/" class="hover:text-brand-600 transition-colors">Write Report</a>#}
+{#            </div>#}
+{#        </div>#}
+{#    </footer>#}
+{##}
+{#    <!-- Interactive Dropdown, Dynamic Status Badges & Live Search/Filter Script -->#}
+{#    <script>#}
+{#        document.addEventListener('DOMContentLoaded', () => {#}
+{#            // 1. Circular Profile Dropdown Logic#}
+{#            const profileWrapper = document.getElementById('profileMenuWrapper');#}
+{#            const profileButton = document.getElementById('profileMenuButton');#}
+{#            const profileDropdown = document.getElementById('profileDropdownMenu');#}
+{##}
+{#            if (profileWrapper && profileButton && profileDropdown) {#}
+{#                const toggleDropdown = (forceState) => {#}
+{#                    const isOpen = typeof forceState === 'boolean'#}
+{#                        ? forceState#}
+{#                        : !profileDropdown.classList.contains('is-open');#}
+{##}
+{#                    profileDropdown.classList.toggle('is-open', isOpen);#}
+{#                    profileButton.setAttribute('aria-expanded', String(isOpen));#}
+{#                };#}
+{##}
+{#                profileButton.addEventListener('click', (event) => {#}
+{#                    event.stopPropagation();#}
+{#                    toggleDropdown();#}
+{#                });#}
+{##}
+{#                document.addEventListener('click', (event) => {#}
+{#                    if (!profileWrapper.contains(event.target)) {#}
+{#                        toggleDropdown(false);#}
+{#                    }#}
+{#                });#}
+{##}
+{#                document.addEventListener('keydown', (event) => {#}
+{#                    if (event.key === 'Escape' && profileDropdown.classList.contains('is-open')) {#}
+{#                        toggleDropdown(false);#}
+{#                        profileButton.focus();#}
+{#                    }#}
+{#                });#}
+{#            }#}
+{##}
+{#            // 2. Color-Code Status Pills Dynamically ({{ i.status }})#}
+{#            const statusBadges = document.querySelectorAll('.status-badge');#}
+{#            statusBadges.forEach((badge) => {#}
+{#                const rawStatus = (badge.getAttribute('data-status-value') || '').trim().toLowerCase();#}
+{#                const dot = badge.querySelector('.status-dot');#}
+{##}
+{#                if (rawStatus.includes('approve') || rawStatus.includes('accept') || rawStatus.includes('confirm')) {#}
+{#                    badge.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');#}
+{#                    if (dot) dot.classList.add('bg-emerald-500');#}
+{#                } else if (rawStatus.includes('reject') || rawStatus.includes('cancel') || rawStatus.includes('declin')) {#}
+{#                    badge.classList.add('bg-rose-50', 'text-rose-700', 'border-rose-200');#}
+{#                    if (dot) dot.classList.add('bg-rose-500');#}
+{#                } else {#}
+{#                    // Default / Pending / Assigned warm amber-orange badge#}
+{#                    badge.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200');#}
+{#                    if (dot) dot.classList.add('bg-amber-500');#}
+{#                }#}
+{#            });#}
+{##}
+{#            // 3. Live Search, Status Filter & Empty State Controller#}
+{#            const searchInput = document.getElementById('packageSearchInput');#}
+{#            const filterPills = document.querySelectorAll('.filter-pill');#}
+{#            const rows = Array.from(document.querySelectorAll('.booking-row'));#}
+{#            const emptyState = document.getElementById('emptyBookingsState');#}
+{#            const emptyTitle = document.getElementById('emptyStateTitle');#}
+{#            const emptySubtitle = document.getElementById('emptyStateSubtitle');#}
+{#            const resetFiltersBtn = document.getElementById('resetFiltersBtn');#}
+{#            const visibleCountBadge = document.getElementById('visibleCountBadge');#}
+{#            const bookingsTable = document.getElementById('bookingsTable');#}
+{##}
+{#            let activeStatusFilter = 'all';#}
+{##}
+{#            const applyFilters = () => {#}
+{#                const query = (searchInput ? searchInput.value : '').trim().toLowerCase();#}
+{#                let visibleCount = 0;#}
+{##}
+{#                rows.forEach((row) => {#}
+{#                    const rowStatus = (row.getAttribute('data-status') || '').toLowerCase();#}
+{#                    const rowText = (row.getAttribute('data-search') || '').toLowerCase();#}
+{##}
+{#                    const matchesStatus =#}
+{#                        activeStatusFilter === 'all' ||#}
+{#                        (activeStatusFilter === 'approved' && (rowStatus.includes('approve') || rowStatus.includes('accept'))) ||#}
+{#                        (activeStatusFilter === 'rejected' && (rowStatus.includes('reject') || rowStatus.includes('cancel'))) ||#}
+{#                        (activeStatusFilter === 'pending' && !rowStatus.includes('approve') && !rowStatus.includes('reject') && !rowStatus.includes('cancel'));#}
+{##}
+{#                    const matchesSearch = !query || rowText.includes(query);#}
+{##}
+{#                    if (matchesStatus && matchesSearch) {#}
+{#                        row.classList.remove('hidden');#}
+{#                        visibleCount++;#}
+{#                    } else {#}
+{#                        row.classList.add('hidden');#}
+{#                    }#}
+{#                });#}
+{##}
+{#                if (visibleCountBadge) {#}
+{#                    visibleCountBadge.textContent = `${visibleCount} ${visibleCount === 1 ? 'Booking' : 'Bookings'}`;#}
+{#                }#}
+{##}
+{#                if (emptyState && bookingsTable) {#}
+{#                    if (visibleCount === 0) {#}
+{#                        emptyState.classList.remove('hidden');#}
+{#                        if (rows.length === 0) {#}
+{#                            bookingsTable.classList.add('hidden');#}
+{#                            if (resetFiltersBtn) resetFiltersBtn.classList.add('hidden');#}
+{#                            if (emptyTitle) emptyTitle.textContent = 'No Assigned Bookings Yet';#}
+{#                            if (emptySubtitle) emptySubtitle.textContent = 'You do not have any wildlife package bookings assigned at the moment.';#}
+{#                        } else {#}
+{#                            bookingsTable.classList.add('hidden');#}
+{#                            if (resetFiltersBtn) resetFiltersBtn.classList.remove('hidden');#}
+{#                            if (emptyTitle) emptyTitle.textContent = 'No Matching Bookings';#}
+{#                            if (emptySubtitle) emptySubtitle.textContent = 'No assigned package bookings matched your current search or status filter.';#}
+{#                        }#}
+{#                    } else {#}
+{#                        emptyState.classList.add('hidden');#}
+{#                        bookingsTable.classList.remove('hidden');#}
+{#                    }#}
+{#                }#}
+{#            };#}
+{##}
+{#            filterPills.forEach((pill) => {#}
+{#                pill.addEventListener('click', () => {#}
+{#                    filterPills.forEach((p) => {#}
+{#                        p.classList.remove('active', 'bg-brand-500', 'text-white', 'shadow-sm', 'shadow-brand-500/25');#}
+{#                        p.classList.add('bg-white', 'text-slate-600', 'border', 'border-slate-200');#}
+{#                    });#}
+{##}
+{#                    pill.classList.add('active', 'bg-brand-500', 'text-white', 'shadow-sm', 'shadow-brand-500/25');#}
+{#                    pill.classList.remove('bg-white', 'text-slate-600', 'border', 'border-slate-200');#}
+{##}
+{#                    activeStatusFilter = pill.getAttribute('data-filter') || 'all';#}
+{#                    applyFilters();#}
+{#                });#}
+{#            });#}
+{##}
+{#            if (searchInput) {#}
+{#                searchInput.addEventListener('input', applyFilters);#}
+{#            }#}
+{##}
+{#            if (resetFiltersBtn) {#}
+{#                resetFiltersBtn.addEventListener('click', () => {#}
+{#                    if (searchInput) searchInput.value = '';#}
+{#                    activeStatusFilter = 'all';#}
+{#                    filterPills.forEach((p) => {#}
+{#                        const isAll = p.getAttribute('data-filter') === 'all';#}
+{#                        p.classList.toggle('active', isAll);#}
+{#                        p.classList.toggle('bg-brand-500', isAll);#}
+{#                        p.classList.toggle('text-white', isAll);#}
+{#                        p.classList.toggle('shadow-sm', isAll);#}
+{#                        p.classList.toggle('shadow-brand-500/25', isAll);#}
+{#                        p.classList.toggle('bg-white', !isAll);#}
+{#                        p.classList.toggle('text-slate-600', !isAll);#}
+{#                        p.classList.toggle('border', !isAll);#}
+{#                        p.classList.toggle('border-slate-200', !isAll);#}
+{#                    });#}
+{#                    applyFilters();#}
+{#                });#}
+{#            }#}
+{##}
+{#            // Initialize counts and empty-state visibility on load#}
+{#            applyFilters();#}
+{#        });#}
+{#    </script>#}
+{##}
+{#</body>#}
+{#</html>#}
+
+
+
+
+
+
+
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <meta name="viewport" content="width=device-width, initial-scale=1.0">#}
+{#    <title>Assigned Booking Details | Wildlife Scan AI</title>#}
+{##}
+{#    <script src="https://cdn.tailwindcss.com"></script>#}
+{##}
+{#    <link rel="preconnect" href="https://fonts.googleapis.com">#}
+{#    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>#}
+{#    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">#}
+{##}
+{#    <script>#}
+{#        tailwind.config = {#}
+{#            theme: {#}
+{#                extend: {#}
+{#                    fontFamily: {#}
+{#                        sans: ['Inter', 'sans-serif'],#}
+{#                        display: ['Plus Jakarta Sans', 'sans-serif'],#}
+{#                    },#}
+{#                    colors: {#}
+{#                        brand: {#}
+{#                            50: '#FFF7ED',#}
+{#                            100: '#FFEDD5',#}
+{#                            200: '#FED7AA',#}
+{#                            300: '#FDBA74',#}
+{#                            400: '#FB923C',#}
+{#                            500: '#F97316',#}
+{#                            600: '#EA580C',#}
+{#                            700: '#C2410C',#}
+{#                        }#}
+{#                    }#}
+{#                }#}
+{#            }#}
+{#        }#}
+{#    </script>#}
+{##}
+{#    <style>#}
+{#        @keyframes spinSlow {#}
+{#            0% { transform: rotate(0deg); }#}
+{#            100% { transform: rotate(360deg); }#}
+{#        }#}
+{##}
+{#        @keyframes pulseRing {#}
+{#            0% {#}
+{#                transform: scale(0.95);#}
+{#                opacity: 0.85;#}
+{#            }#}
+{#            70% {#}
+{#                transform: scale(1.22);#}
+{#                opacity: 0;#}
+{#            }#}
+{#            100% {#}
+{#                transform: scale(1.22);#}
+{#                opacity: 0;#}
+{#            }#}
+{#        }#}
+{##}
+{#        @keyframes fadeUp {#}
+{#            0% {#}
+{#                opacity: 0;#}
+{#                transform: translateY(18px);#}
+{#            }#}
+{#            100% {#}
+{#                opacity: 1;#}
+{#                transform: translateY(0);#}
+{#            }#}
+{#        }#}
+{##}
+{#        .animate-spin-slow {#}
+{#            animation: spinSlow 9s linear infinite;#}
+{#        }#}
+{##}
+{#        .animate-pulse-ring {#}
+{#            animation: pulseRing 2.4s cubic-bezier(0.24, 0, 0.38, 1) infinite;#}
+{#        }#}
+{##}
+{#        .stagger-1 {#}
+{#            animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;#}
+{#        }#}
+{##}
+{#        .stagger-2 {#}
+{#            animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;#}
+{#        }#}
+{##}
+{#        .stagger-3 {#}
+{#            animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both;#}
+{#        }#}
+{##}
+{#        .profile-dropdown {#}
+{#            opacity: 0;#}
+{#            transform: translateY(-10px) scale(0.96);#}
+{#            pointer-events: none;#}
+{#            transition: opacity 0.24s ease, transform 0.24s ease;#}
+{#            transform-origin: top right;#}
+{#        }#}
+{##}
+{#        .profile-dropdown.is-open {#}
+{#            opacity: 1;#}
+{#            transform: translateY(0) scale(1);#}
+{#            pointer-events: auto;#}
+{#        }#}
+{##}
+{#        .shadow-orange-soft {#}
+{#            box-shadow: 0 12px 32px -6px rgba(249, 115, 22, 0.11),#}
+{#                        0 4px 12px -2px rgba(249, 115, 22, 0.05);#}
+{#        }#}
+{##}
+{#        .bg-dot-orange {#}
+{#            background-image: radial-gradient(rgba(249, 115, 22, 0.14) 1.2px, transparent 1.2px);#}
+{#            background-size: 24px 24px;#}
+{#        }#}
+{##}
+{#        .custom-scrollbar::-webkit-scrollbar {#}
+{#            height: 7px;#}
+{#        }#}
+{##}
+{#        .custom-scrollbar::-webkit-scrollbar-track {#}
+{#            background: #FFF7ED;#}
+{#            border-radius: 9999px;#}
+{#        }#}
+{##}
+{#        .custom-scrollbar::-webkit-scrollbar-thumb {#}
+{#            background: #FDBA74;#}
+{#            border-radius: 9999px;#}
+{#        }#}
+{#    </style>#}
+{#</head>#}
+{##}
+{#<body class="bg-[#FFFDFB] text-slate-800 antialiased min-h-screen flex flex-col">#}
+{##}
+{#    <!-- Navigation -->#}
+{#    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-brand-100">#}
+{#        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">#}
+{##}
+{#            <a href="/myapp/guide_home/" class="flex items-center gap-3.5">#}
+{#                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-600 flex items-center justify-center text-white shadow-md">#}
+{#                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">#}
+{#                        <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 3.75H6A2.25 2.25 0 003.75 6v1.5M16.5 3.75H18A2.25 2.25 0 0120.25 6v1.5m0 9V18A2.25 2.25 0 0118 20.25h-1.5m-9 0H6A2.25 2.25 0 013.75 18v-1.5" />#}
+{#                        <circle cx="12" cy="13" r="3" fill="currentColor" fill-opacity="0.2"></circle>#}
+{#                        <circle cx="8.5" cy="9.5" r="1" fill="currentColor"></circle>#}
+{#                        <circle cx="12" cy="8.5" r="1" fill="currentColor"></circle>#}
+{#                        <circle cx="15.5" cy="9.5" r="1" fill="currentColor"></circle>#}
+{#                    </svg>#}
+{#                </div>#}
+{##}
+{#                <div>#}
+{#                    <span class="font-display font-extrabold text-xl tracking-tight text-slate-900">#}
+{#                        Wildlife Scan <span class="text-brand-500">AI</span>#}
+{#                    </span>#}
+{#                    <span class="block text-[11px] font-bold uppercase tracking-wider text-brand-600">#}
+{#                        Guide Portal#}
+{#                    </span>#}
+{#                </div>#}
+{#            </a>#}
+{##}
+{#            <div class="flex items-center gap-3">#}
+{##}
+{#                <a href="/myapp/guide_home/" class="px-4 py-2.5 rounded-full bg-brand-50 hover:bg-brand-100 text-brand-600 border border-brand-200 text-sm font-semibold">#}
+{#                    Back to Dashboard#}
+{#                </a>#}
+{##}
+{#                <div class="relative" id="profileMenuWrapper">#}
+{##}
+{#                    <button type="button" id="profileMenuButton"#}
+{#                        class="relative w-12 h-12 rounded-full flex items-center justify-center">#}
+{##}
+{#                        <span class="absolute inset-0 rounded-full border-2 border-brand-500/70 animate-pulse-ring"></span>#}
+{##}
+{#                        <span class="relative w-10 h-10 rounded-full bg-gradient-to-tr from-brand-600 to-brand-400 text-white flex items-center justify-center">#}
+{#                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">#}
+{#                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />#}
+{#                            </svg>#}
+{#                        </span>#}
+{#                    </button>#}
+{##}
+{#                    <div id="profileDropdownMenu"#}
+{#                        class="profile-dropdown absolute right-0 mt-3 w-64 rounded-2xl bg-white border border-brand-100 shadow-2xl py-2 z-50">#}
+{##}
+{#                        <div class="px-4 py-3 border-b border-brand-50">#}
+{#                            <p class="text-sm font-bold text-slate-900">Guide Account</p>#}
+{#                            <p class="text-xs text-brand-600">Wildlife Scan AI</p>#}
+{#                        </div>#}
+{##}
+{#                        <div class="p-2 space-y-1">#}
+{#                            <a href="/myapp/guideview_profile/" class="block px-3 py-2.5 rounded-xl text-sm hover:bg-brand-50">#}
+{#                                View Profile#}
+{#                            </a>#}
+{##}
+{#                            <a href="/myapp/editguideprofile/" class="block px-3 py-2.5 rounded-xl text-sm hover:bg-brand-50">#}
+{#                                Edit Profile#}
+{#                            </a>#}
+{##}
+{#                            <a href="/myapp/guidechange_password/" class="block px-3 py-2.5 rounded-xl text-sm hover:bg-brand-50">#}
+{#                                Change Password#}
+{#                            </a>#}
+{##}
+{#                            <a href="/myapp/login_page/" class="block px-3 py-2.5 rounded-xl text-sm text-red-600 hover:bg-red-50">#}
+{#                                Logout#}
+{#                            </a>#}
+{#                        </div>#}
+{#                    </div>#}
+{#                </div>#}
+{#            </div>#}
+{#        </div>#}
+{#    </header>#}
+{##}
+{#    <!-- Main Content -->#}
+{#    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">#}
+{##}
+{#        <!-- Page Heading -->#}
+{#        <section class="stagger-1 relative overflow-hidden rounded-3xl bg-white border border-brand-100 shadow-orange-soft p-6 sm:p-8 mb-7 bg-dot-orange">#}
+{##}
+{#            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">#}
+{##}
+{#                <div class="max-w-2xl">#}
+{#                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-600 text-xs font-bold uppercase tracking-wider mb-3">#}
+{#                        <span class="w-2 h-2 rounded-full bg-brand-500"></span>#}
+{#                        Tour Assignments#}
+{#                    </div>#}
+{##}
+{#                    <h1 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900">#}
+{#                        Assigned Booking Details#}
+{#                    </h1>#}
+{##}
+{#                    <p class="text-slate-600 text-sm sm:text-base mt-2">#}
+{#                        Review your assigned wildlife expedition packages, approve or reject traveler bookings, and submit post-tour reports.#}
+{#                    </p>#}
+{#                </div>#}
+{##}
+{#                <a href="/myapp/guide_add_report/"#}
+{#                    class="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-brand-500 to-brand-600 text-white text-sm font-bold shadow-lg hover:from-brand-600 hover:to-brand-700">#}
+{#                    Write Tour Report#}
+{#                </a>#}
+{#            </div>#}
+{##}
+{#            <!-- Search and Filters -->#}
+{#            <div class="relative z-10 mt-7 pt-6 border-t border-brand-100 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">#}
+{##}
+{#                <div class="flex-grow max-w-md">#}
+{#                    <input type="text" id="packageSearchInput"#}
+{#                        placeholder="Search by package title, description, or date..."#}
+{#                        class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15">#}
+{#                </div>#}
+{##}
+{#                <div class="flex flex-wrap items-center gap-2" id="statusFilterGroup">#}
+{##}
+{#                    <button type="button" data-filter="all"#}
+{#                        class="filter-pill active px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-500 text-white">#}
+{#                        All Bookings#}
+{#                    </button>#}
+{##}
+{#                    <button type="button" data-filter="approved"#}
+{#                        class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200">#}
+{#                        Approved#}
+{#                    </button>#}
+{##}
+{#                    <button type="button" data-filter="pending"#}
+{#                        class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200">#}
+{#                        Pending#}
+{#                    </button>#}
+{##}
+{#                    <button type="button" data-filter="rejected"#}
+{#                        class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200">#}
+{#                        Rejected#}
+{#                    </button>#}
+{#                </div>#}
+{#            </div>#}
+{#        </section>#}
+{##}
+{#        <!-- Django Messages -->#}
+{#        {% if messages %}#}
+{#        <div class="stagger-2 mb-6 space-y-3" id="djangoMessagesContainer">#}
+{#            {% for message in messages %}#}
+{#            <div class="flex items-center justify-between gap-4 px-5 py-4 rounded-2xl bg-white border border-brand-200 shadow-orange-soft">#}
+{##}
+{#                <p class="text-sm font-medium text-slate-800">#}
+{#                    {{ message }}#}
+{#                </p>#}
+{##}
+{#                <button type="button" onclick="this.parentElement.remove()"#}
+{#                    class="text-slate-400 hover:text-red-500">#}
+{#                    &times;#}
+{#                </button>#}
+{#            </div>#}
+{#            {% endfor %}#}
+{#        </div>#}
+{#        {% endif %}#}
+{##}
+{#        <!-- Booking Table -->#}
+{#        <section class="stagger-3 rounded-3xl bg-white border border-brand-100 shadow-orange-soft overflow-hidden">#}
+{##}
+{#            <div class="px-6 py-4 bg-white border-b border-brand-100 flex flex-wrap items-center justify-between gap-3">#}
+{##}
+{#                <h2 class="font-display text-base sm:text-lg font-bold text-slate-900">#}
+{#                    Package Schedules & Traveler Requests#}
+{#                </h2>#}
+{##}
+{#                <span id="visibleCountBadge"#}
+{#                    class="px-3 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-600 text-xs font-bold">#}
+{#                    Showing all records#}
+{#                </span>#}
+{#            </div>#}
+{##}
+{#            <div class="overflow-x-auto custom-scrollbar">#}
+{##}
+{#                <table class="w-full text-left border-collapse min-w-[920px]" id="bookingsTable">#}
+{##}
+{#                    <thead>#}
+{#                        <tr class="bg-brand-50 border-b border-brand-100 text-[11px] font-bold uppercase tracking-wider text-brand-700">#}
+{##}
+{#                            <th class="py-4 px-6">Package</th>#}
+{#                            <th class="py-4 px-5">Description</th>#}
+{#                            <th class="py-4 px-5">Price</th>#}
+{#                            <th class="py-4 px-5">Days</th>#}
+{#                            <th class="py-4 px-5">Travel Date</th>#}
+{#                            <th class="py-4 px-5">Status</th>#}
+{#                            <th class="py-4 px-5 text-center">Booking Decision</th>#}
+{#                            <th class="py-4 px-6 text-right">Field Report</th>#}
+{##}
+{#                        </tr>#}
+{#                    </thead>#}
+{##}
+{#                    <tbody class="divide-y divide-slate-100 text-sm" id="bookingsTableBody">#}
+{##}
+{#                        {% for i in data %}#}
+{##}
+{#                        <tr class="booking-row group hover:bg-brand-50/45 transition-colors"#}
+{#                            data-status="{{ i.status|lower }}"#}
+{#                            data-search="{{ i.PACKAGE.title|lower }} {{ i.PACKAGE.description|lower }} {{ i.BOOKING.from_date|lower }} {{ i.status|lower }}">#}
+{##}
+{#                            <!-- Package -->#}
+{#                            <td class="py-4 px-6 align-top">#}
+{#                                <div>#}
+{#                                    <p class="font-display font-bold text-slate-900">#}
+{#                                        {{ i.PACKAGE.title }}#}
+{#                                    </p>#}
+{##}
+{#                                    <span class="text-[11px] font-medium text-slate-400">#}
+{#                                        Booking #{{ i.BOOKING.id }}#}
+{#                                    </span>#}
+{#                                </div>#}
+{#                            </td>#}
+{##}
+{#                            <!-- Description -->#}
+{#                            <td class="py-4 px-5 align-top max-w-xs">#}
+{#                                <p class="text-slate-600 text-xs sm:text-sm">#}
+{#                                    {{ i.PACKAGE.description }}#}
+{#                                </p>#}
+{#                            </td>#}
+{##}
+{#                            <!-- Price -->#}
+{#                            <td class="py-4 px-5 align-top whitespace-nowrap">#}
+{#                                <span class="font-display font-bold text-xs sm:text-sm">#}
+{#                                    &#8377; {{ i.PACKAGE.price }}#}
+{#                                </span>#}
+{#                            </td>#}
+{##}
+{#                            <!-- Days -->#}
+{#                            <td class="py-4 px-5 align-top whitespace-nowrap">#}
+{#                                <span class="text-xs sm:text-sm font-semibold text-slate-700">#}
+{#                                    {{ i.PACKAGE.days }} Days#}
+{#                                </span>#}
+{#                            </td>#}
+{##}
+{#                            <!-- Travel Date -->#}
+{#                            <td class="py-4 px-5 align-top whitespace-nowrap">#}
+{#                                <span class="inline-flex items-center px-3 py-1 rounded-xl bg-brand-50 border border-brand-100 text-slate-700 text-xs font-semibold">#}
+{#                                    {{ i.BOOKING.from_date }}#}
+{#                                </span>#}
+{#                            </td>#}
+{##}
+{#                            <!-- Status -->#}
+{#                            <td class="py-4 px-5 align-top whitespace-nowrap">#}
+{#                                <span class="status-badge inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border"#}
+{#                                    data-status-value="{{ i.status|lower }}">#}
+{#                                    <span class="status-dot w-1.5 h-1.5 rounded-full"></span>#}
+{#                                    {{ i.status }}#}
+{#                                </span>#}
+{#                            </td>#}
+{##}
+{#                            <!-- Approve and Reject -->#}
+{#                            <td class="py-4 px-5 align-top whitespace-nowrap">#}
+{#                                <div class="flex items-center justify-center gap-2">#}
+{##}
+{#                                    <a href="/myapp/guide_approve_package/{{ i.id }}"#}
+{#                                        class="inline-flex items-center px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-500 text-emerald-700 hover:text-white border border-emerald-200 text-xs font-bold transition-all">#}
+{#                                        Approve#}
+{#                                    </a>#}
+{##}
+{#                                    <a href="/myapp/guide_reject_package/{{ i.id }}"#}
+{#                                        class="inline-flex items-center px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-500 text-rose-700 hover:text-white border border-rose-200 text-xs font-bold transition-all">#}
+{#                                        Reject#}
+{#                                    </a>#}
+{##}
+{#                                </div>#}
+{#                            </td>#}
+{##}
+{#                            <!-- Add Report -->#}
+{#                            <td class="py-4 px-6 align-top whitespace-nowrap text-right">#}
+{#                                <a href="/myapp/guide_add_report/"#}
+{#                                    class="inline-flex items-center px-3.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-500 text-brand-600 hover:text-white border border-brand-200 text-xs font-bold transition-all">#}
+{#                                    Add Report#}
+{#                                </a>#}
+{#                            </td>#}
+{##}
+{#                        </tr>#}
+{##}
+{#                        {% empty %}#}
+{##}
+{#                        <tr>#}
+{#                            <td colspan="8" class="py-12 text-center text-slate-500">#}
+{#                                No assigned bookings found.#}
+{#                            </td>#}
+{#                        </tr>#}
+{##}
+{#                        {% endfor %}#}
+{##}
+{#                    </tbody>#}
+{#                </table>#}
+{#            </div>#}
+{##}
+{#            <!-- Empty Search State -->#}
+{#            <div id="emptyBookingsState" class="hidden px-6 py-16 text-center bg-white">#}
+{##}
+{#                <div class="w-16 h-16 rounded-3xl bg-brand-50 border border-brand-100 text-brand-500 flex items-center justify-center mx-auto mb-4 text-2xl">#}
+{#                    !#}
+{#                </div>#}
+{##}
+{#                <h3 class="font-display text-lg font-bold text-slate-900 mb-1" id="emptyStateTitle">#}
+{#                    No Matching Bookings#}
+{#                </h3>#}
+{##}
+{#                <p class="text-sm text-slate-500 max-w-md mx-auto mb-6" id="emptyStateSubtitle">#}
+{#                    No assigned package bookings matched your current search or status filter.#}
+{#                </p>#}
+{##}
+{#                <button type="button" id="resetFiltersBtn"#}
+{#                    class="px-4 py-2.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-600 text-xs font-bold border border-brand-200">#}
+{#                    Reset Search & Filters#}
+{#                </button>#}
+{##}
+{#            </div>#}
+{##}
+{#            <!-- Footer -->#}
+{#            <div class="px-6 py-4 bg-brand-50/40 border-t border-brand-100 flex flex-col sm:flex-row items-center justify-between gap-3">#}
+{##}
+{#                <a href="/myapp/guide_home/"#}
+{#                    class="font-semibold text-slate-600 hover:text-brand-600 text-sm">#}
+{#                    Home Page#}
+{#                </a>#}
+{##}
+{#                <p class="text-xs text-slate-500">#}
+{#                    Need to log sightings? Write a#}
+{#                    <a href="/myapp/guide_add_report/" class="font-semibold text-brand-600 hover:underline">#}
+{#                        Tour Report#}
+{#                    </a>#}
+{#                </p>#}
+{##}
+{#            </div>#}
+{##}
+{#        </section>#}
+{#    </main>#}
+{##}
+{#    <!-- Footer -->#}
+{#    <footer class="bg-white border-t border-brand-100 mt-auto">#}
+{#        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-slate-500">#}
+{##}
+{#            <p class="font-medium">#}
+{#                Wildlife Scan AI — Guide Portal#}
+{#            </p>#}
+{##}
+{#            <div class="flex items-center gap-5">#}
+{#                <a href="/myapp/guide_home/" class="hover:text-brand-600">#}
+{#                    Home Page#}
+{#                </a>#}
+{##}
+{#                <a href="/myapp/guide_view_tour_reports/" class="hover:text-brand-600">#}
+{#                    View Reports#}
+{#                </a>#}
+{##}
+{#                <a href="/myapp/guide_add_report/" class="hover:text-brand-600">#}
+{#                    Write Report#}
+{#                </a>#}
+{#            </div>#}
+{##}
+{#        </div>#}
+{#    </footer>#}
+{##}
+{#    <!-- JavaScript -->#}
+{#    <script>#}
+{#        document.addEventListener('DOMContentLoaded', () => {#}
+{##}
+{#            // Profile Dropdown#}
+{#            const profileWrapper = document.getElementById('profileMenuWrapper');#}
+{#            const profileButton = document.getElementById('profileMenuButton');#}
+{#            const profileDropdown = document.getElementById('profileDropdownMenu');#}
+{##}
+{#            if (profileWrapper && profileButton && profileDropdown) {#}
+{##}
+{#                profileButton.addEventListener('click', (event) => {#}
+{#                    event.stopPropagation();#}
+{#                    profileDropdown.classList.toggle('is-open');#}
+{#                });#}
+{##}
+{#                document.addEventListener('click', (event) => {#}
+{#                    if (!profileWrapper.contains(event.target)) {#}
+{#                        profileDropdown.classList.remove('is-open');#}
+{#                    }#}
+{#                });#}
+{#            }#}
+{##}
+{#            // Status Badge Colors#}
+{#            const statusBadges = document.querySelectorAll('.status-badge');#}
+{##}
+{#            statusBadges.forEach((badge) => {#}
+{##}
+{#                const rawStatus = (badge.getAttribute('data-status-value') || '').trim().toLowerCase();#}
+{#                const dot = badge.querySelector('.status-dot');#}
+{##}
+{#                if (rawStatus.includes('approve') || rawStatus.includes('accept') || rawStatus.includes('confirm')) {#}
+{##}
+{#                    badge.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');#}
+{##}
+{#                    if (dot) dot.classList.add('bg-emerald-500');#}
+{##}
+{#                } else if (rawStatus.includes('reject') || rawStatus.includes('cancel') || rawStatus.includes('declin')) {#}
+{##}
+{#                    badge.classList.add('bg-rose-50', 'text-rose-700', 'border-rose-200');#}
+{##}
+{#                    if (dot) dot.classList.add('bg-rose-500');#}
+{##}
+{#                } else {#}
+{##}
+{#                    badge.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200');#}
+{##}
+{#                    if (dot) dot.classList.add('bg-amber-500');#}
+{#                }#}
+{#            });#}
+{##}
+{#            // Search and Filters#}
+{#            const searchInput = document.getElementById('packageSearchInput');#}
+{#            const filterPills = document.querySelectorAll('.filter-pill');#}
+{#            const rows = Array.from(document.querySelectorAll('.booking-row'));#}
+{#            const emptyState = document.getElementById('emptyBookingsState');#}
+{#            const resetFiltersBtn = document.getElementById('resetFiltersBtn');#}
+{#            const visibleCountBadge = document.getElementById('visibleCountBadge');#}
+{#            const bookingsTable = document.getElementById('bookingsTable');#}
+{##}
+{#            let activeStatusFilter = 'all';#}
+{##}
+{#            const applyFilters = () => {#}
+{##}
+{#                const query = (searchInput ? searchInput.value : '').trim().toLowerCase();#}
+{##}
+{#                let visibleCount = 0;#}
+{##}
+{#                rows.forEach((row) => {#}
+{##}
+{#                    const rowStatus = (row.getAttribute('data-status') || '').toLowerCase();#}
+{#                    const rowText = (row.getAttribute('data-search') || '').toLowerCase();#}
+{##}
+{#                    const matchesStatus =#}
+{#                        activeStatusFilter === 'all' ||#}
+{#                        (activeStatusFilter === 'approved' && rowStatus.includes('approve')) ||#}
+{#                        (activeStatusFilter === 'rejected' && rowStatus.includes('reject')) ||#}
+{#                        (activeStatusFilter === 'pending' && !rowStatus.includes('approve') && !rowStatus.includes('reject'));#}
+{##}
+{#                    const matchesSearch = !query || rowText.includes(query);#}
+{##}
+{#                    if (matchesStatus && matchesSearch) {#}
+{#                        row.classList.remove('hidden');#}
+{#                        visibleCount++;#}
+{#                    } else {#}
+{#                        row.classList.add('hidden');#}
+{#                    }#}
+{#                });#}
+{##}
+{#                if (visibleCountBadge) {#}
+{#                    visibleCountBadge.textContent = visibleCount + (visibleCount === 1 ? ' Booking' : ' Bookings');#}
+{#                }#}
+{##}
+{#                if (emptyState && bookingsTable) {#}
+{##}
+{#                    if (visibleCount === 0) {#}
+{#                        emptyState.classList.remove('hidden');#}
+{#                        bookingsTable.classList.add('hidden');#}
+{#                    } else {#}
+{#                        emptyState.classList.add('hidden');#}
+{#                        bookingsTable.classList.remove('hidden');#}
+{#                    }#}
+{#                }#}
+{#            };#}
+{##}
+{#            filterPills.forEach((pill) => {#}
+{##}
+{#                pill.addEventListener('click', () => {#}
+{##}
+{#                    filterPills.forEach((p) => {#}
+{#                        p.classList.remove('active', 'bg-brand-500', 'text-white');#}
+{#                        p.classList.add('bg-white', 'text-slate-600', 'border', 'border-slate-200');#}
+{#                    });#}
+{##}
+{#                    pill.classList.add('active', 'bg-brand-500', 'text-white');#}
+{#                    pill.classList.remove('bg-white', 'text-slate-600', 'border', 'border-slate-200');#}
+{##}
+{#                    activeStatusFilter = pill.getAttribute('data-filter') || 'all';#}
+{##}
+{#                    applyFilters();#}
+{#                });#}
+{#            });#}
+{##}
+{#            if (searchInput) {#}
+{#                searchInput.addEventListener('input', applyFilters);#}
+{#            }#}
+{##}
+{#            if (resetFiltersBtn) {#}
+{##}
+{#                resetFiltersBtn.addEventListener('click', () => {#}
+{##}
+{#                    if (searchInput) {#}
+{#                        searchInput.value = '';#}
+{#                    }#}
+{##}
+{#                    activeStatusFilter = 'all';#}
+{##}
+{#                    filterPills.forEach((p) => {#}
+{##}
+{#                        const isAll = p.getAttribute('data-filter') === 'all';#}
+{##}
+{#                        p.classList.toggle('active', isAll);#}
+{#                        p.classList.toggle('bg-brand-500', isAll);#}
+{#                        p.classList.toggle('text-white', isAll);#}
+{##}
+{#                        p.classList.toggle('bg-white', !isAll);#}
+{#                        p.classList.toggle('text-slate-600', !isAll);#}
+{#                        p.classList.toggle('border', !isAll);#}
+{#                        p.classList.toggle('border-slate-200', !isAll);#}
+{#                    });#}
+{##}
+{#                    applyFilters();#}
+{#                });#}
+{#            }#}
+{##}
+{#            applyFilters();#}
+{#        });#}
+{#    </script>#}
+{##}
+{#</body>#}
+{#</html>#}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assigned Booking Details | Wildlife Scan AI</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#FFF7ED',
+                            100: '#FFEDD5',
+                            200: '#FED7AA',
+                            300: '#FDBA74',
+                            400: '#FB923C',
+                            500: '#F97316',
+                            600: '#EA580C',
+                            700: '#C2410C',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        @keyframes spinSlow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulseRing {
+            0% { transform: scale(0.95); opacity: 0.85; }
+            70% { transform: scale(1.22); opacity: 0; }
+            100% { transform: scale(1.22); opacity: 0; }
+        }
+
+        @keyframes fadeUp {
+            0% { opacity: 0; transform: translateY(18px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-spin-slow {
+            animation: spinSlow 9s linear infinite;
+        }
+
+        .animate-pulse-ring {
+            animation: pulseRing 2.4s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        }
+
+        .stagger-1 {
+            animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
+        }
+
+        .stagger-2 {
+            animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+        }
+
+        .stagger-3 {
+            animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both;
+        }
+
+        .profile-dropdown {
+            opacity: 0;
+            transform: translateY(-10px) scale(0.96);
+            pointer-events: none;
+            transition: opacity 0.24s ease, transform 0.24s ease;
+            transform-origin: top right;
+        }
+
+        .profile-dropdown.is-open {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        .shadow-orange-soft {
+            box-shadow: 0 12px 32px -6px rgba(249, 115, 22, 0.11),
+                        0 4px 12px -2px rgba(249, 115, 22, 0.05);
+        }
+
+        .bg-dot-orange {
+            background-image: radial-gradient(rgba(249, 115, 22, 0.14) 1.2px, transparent 1.2px);
+            background-size: 24px 24px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            height: 7px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #FFF7ED;
+            border-radius: 9999px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #FDBA74;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+
+<body class="bg-[#FFFDFB] text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Navigation -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-brand-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+
+            <a href="/myapp/guide_home/" class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-600 flex items-center justify-center text-white shadow-md">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 3.75H6A2.25 2.25 0 003.75 6v1.5M16.5 3.75H18A2.25 2.25 0 0120.25 6v1.5m0 9V18A2.25 2.25 0 0118 20.25h-1.5m-9 0H6A2.25 2.25 0 013.75 18v-1.5" />
+                        <circle cx="12" cy="13" r="3" fill="currentColor" fill-opacity="0.2"></circle>
+                        <circle cx="8.5" cy="9.5" r="1" fill="currentColor"></circle>
+                        <circle cx="12" cy="8.5" r="1" fill="currentColor"></circle>
+                        <circle cx="15.5" cy="9.5" r="1" fill="currentColor"></circle>
+                    </svg>
+                </div>
+
+                <div>
+                    <span class="font-display font-extrabold text-xl tracking-tight text-slate-900">
+                        Wildlife Scan <span class="text-brand-500">AI</span>
+                    </span>
+                    <span class="block text-[11px] font-bold uppercase tracking-wider text-brand-600">
+                        Guide Portal
+                    </span>
+                </div>
+            </a>
+
+            <div class="flex items-center gap-3">
+
+                <a href="/myapp/guide_home/" class="px-4 py-2.5 rounded-full bg-brand-50 hover:bg-brand-100 text-brand-600 border border-brand-200 text-sm font-semibold">
+                    Back to Dashboard
+                </a>
+
+                <div class="relative" id="profileMenuWrapper">
+
+                    <button type="button" id="profileMenuButton"
+                        class="relative w-12 h-12 rounded-full flex items-center justify-center">
+
+                        <span class="absolute inset-0 rounded-full border-2 border-brand-500/70 animate-pulse-ring"></span>
+
+                        <span class="relative w-10 h-10 rounded-full bg-gradient-to-tr from-brand-600 to-brand-400 text-white flex items-center justify-center">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                            </svg>
+                        </span>
+                    </button>
+
+                    <div id="profileDropdownMenu"
+                        class="profile-dropdown absolute right-0 mt-3 w-64 rounded-2xl bg-white border border-brand-100 shadow-2xl py-2 z-50">
+
+                        <div class="px-4 py-3 border-b border-brand-50">
+                            <p class="text-sm font-bold text-slate-900">Guide Account</p>
+                            <p class="text-xs text-brand-600">Wildlife Scan AI</p>
+                        </div>
+
+                        <div class="p-2 space-y-1">
+                            <a href="/myapp/guideview_profile/" class="block px-3 py-2.5 rounded-xl text-sm hover:bg-brand-50">
+                                View Profile
+                            </a>
+
+                            <a href="/myapp/editguideprofile/" class="block px-3 py-2.5 rounded-xl text-sm hover:bg-brand-50">
+                                Edit Profile
+                            </a>
+
+                            <a href="/myapp/guidechange_password/" class="block px-3 py-2.5 rounded-xl text-sm hover:bg-brand-50">
+                                Change Password
+                            </a>
+
+                            <a href="/myapp/login_page/" class="block px-3 py-2.5 rounded-xl text-sm text-red-600 hover:bg-red-50">
+                                Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+
+        <!-- Page Heading -->
+        <section class="stagger-1 relative overflow-hidden rounded-3xl bg-white border border-brand-100 shadow-orange-soft p-6 sm:p-8 mb-7 bg-dot-orange">
+
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+
+                <div class="max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-600 text-xs font-bold uppercase tracking-wider mb-3">
+                        <span class="w-2 h-2 rounded-full bg-brand-500"></span>
+                        Tour Assignments
+                    </div>
+
+                    <h1 class="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900">
+                        Assigned Booking Details
+                    </h1>
+
+                    <p class="text-slate-600 text-sm sm:text-base mt-2">
+                        Review your assigned wildlife expedition packages, approve or reject traveler bookings, and submit post-tour reports.
+                    </p>
+                </div>
+
+                <a href="/myapp/guide_add_report/"
+                    class="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-brand-500 to-brand-600 text-white text-sm font-bold shadow-lg hover:from-brand-600 hover:to-brand-700">
+                    Write Tour Report
+                </a>
+            </div>
+
+            <!-- Search and Filters -->
+            <div class="relative z-10 mt-7 pt-6 border-t border-brand-100 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+
+                <div class="flex-grow max-w-md">
+                    <input type="text" id="packageSearchInput"
+                        placeholder="Search by package title, description, or date..."
+                        class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15">
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2" id="statusFilterGroup">
+
+                    <button type="button" data-filter="all"
+                        class="filter-pill active px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-500 text-white">
+                        All Bookings
+                    </button>
+
+                    <button type="button" data-filter="approved"
+                        class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200">
+                        Approved
+                    </button>
+
+                    <button type="button" data-filter="pending"
+                        class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200">
+                        Pending
+                    </button>
+
+                    <button type="button" data-filter="rejected"
+                        class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200">
+                        Rejected
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Django Messages -->
+        {% if messages %}
+        <div class="stagger-2 mb-6 space-y-3" id="djangoMessagesContainer">
+            {% for message in messages %}
+            <div class="flex items-center justify-between gap-4 px-5 py-4 rounded-2xl bg-white border border-brand-200 shadow-orange-soft">
+
+                <p class="text-sm font-medium text-slate-800">
+                    {{ message }}
+                </p>
+
+                <button type="button" onclick="this.parentElement.remove()"
+                    class="text-slate-400 hover:text-red-500">
+                    &times;
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Booking Table -->
+        <section class="stagger-3 rounded-3xl bg-white border border-brand-100 shadow-orange-soft overflow-hidden">
+
+            <div class="px-6 py-4 bg-white border-b border-brand-100 flex flex-wrap items-center justify-between gap-3">
+
+                <h2 class="font-display text-base sm:text-lg font-bold text-slate-900">
+                    Package Schedules & Traveler Requests
+                </h2>
+
+                <span id="visibleCountBadge"
+                    class="px-3 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-600 text-xs font-bold">
+                    Showing all records
+                </span>
+            </div>
+
+            <div class="overflow-x-auto custom-scrollbar">
+
+                <table class="w-full text-left border-collapse min-w-[920px]" id="bookingsTable">
+
+                    <thead>
+                        <tr class="bg-brand-50 border-b border-brand-100 text-[11px] font-bold uppercase tracking-wider text-brand-700">
+
+                            <th class="py-4 px-6">Package</th>
+                            <th class="py-4 px-5">Description</th>
+                            <th class="py-4 px-5">Price</th>
+                            <th class="py-4 px-5">Days</th>
+                            <th class="py-4 px-5">Travel Date</th>
+                            <th class="py-4 px-5">Status</th>
+                            <th class="py-4 px-5 text-center">Booking Decision</th>
+                            <th class="py-4 px-6 text-right">Field Report</th>
+
+                        </tr>
+                    </thead>
+
+                    <tbody class="divide-y divide-slate-100 text-sm" id="bookingsTableBody">
+
+                        {% for i in data %}
+
+                        <tr class="booking-row group hover:bg-brand-50/45 transition-colors"
+                            data-status="{{ i.status|lower }}"
+                            data-search="{{ i.PACKAGE.title|lower }} {{ i.PACKAGE.description|lower }} {{ i.BOOKING.from_date|lower }} {{ i.status|lower }}">
+
+                            <!-- Package -->
+                            <td class="py-4 px-6 align-top">
+                                <div>
+                                    <p class="font-display font-bold text-slate-900">
+                                        {{ i.PACKAGE.title }}
+                                    </p>
+
+                                    <span class="text-[11px] font-medium text-slate-400">
+                                        Booking #{{ i.BOOKING.id }}
+                                    </span>
+                                </div>
+                            </td>
+
+                            <!-- Description -->
+                            <td class="py-4 px-5 align-top max-w-xs">
+                                <p class="text-slate-600 text-xs sm:text-sm">
+                                    {{ i.PACKAGE.description }}
+                                </p>
+                            </td>
+
+                            <!-- Price -->
+                            <td class="py-4 px-5 align-top whitespace-nowrap">
+                                <span class="font-display font-bold text-xs sm:text-sm">
+                                    &#8377; {{ i.PACKAGE.price }}
+                                </span>
+                            </td>
+
+                            <!-- Days -->
+                            <td class="py-4 px-5 align-top whitespace-nowrap">
+                                <span class="text-xs sm:text-sm font-semibold text-slate-700">
+                                    {{ i.PACKAGE.days }} Days
+                                </span>
+                            </td>
+
+                            <!-- Travel Date -->
+                            <td class="py-4 px-5 align-top whitespace-nowrap">
+                                <span class="inline-flex items-center px-3 py-1 rounded-xl bg-brand-50 border border-brand-100 text-slate-700 text-xs font-semibold">
+                                    {{ i.BOOKING.from_date }}
+                                </span>
+                            </td>
+
+                            <!-- Status -->
+                            <td class="py-4 px-5 align-top whitespace-nowrap">
+                                <span class="status-badge inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border"
+                                    data-status-value="{{ i.status|lower }}">
+                                    <span class="status-dot w-1.5 h-1.5 rounded-full"></span>
+                                    {{ i.status }}
+                                </span>
+                            </td>
+
+                            <!-- Booking Decision -->
+                            <td class="py-4 px-5 align-top whitespace-nowrap">
+                                <div class="flex items-center justify-center gap-2">
+
+                                    {% if i.status|lower == 'pending' %}
+
+                                    <a href="/myapp/guide_approve_package/{{ i.id }}"
+                                        class="inline-flex items-center px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-500 text-emerald-700 hover:text-white border border-emerald-200 text-xs font-bold transition-all">
+                                        Approve
+                                    </a>
+
+                                    <a href="/myapp/guide_reject_package/{{ i.id }}"
+                                        onclick="return confirm('Are you sure you want to reject this booking?');"
+                                        class="inline-flex items-center px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-500 text-rose-700 hover:text-white border border-rose-200 text-xs font-bold transition-all">
+                                        Reject
+                                    </a>
+
+                                    {% else %}
+
+                                    <span class="inline-flex items-center px-3 py-1.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200 text-xs font-bold">
+                                        Decision Made
+                                    </span>
+
+                                    {% endif %}
+
+                                </div>
+                            </td>
+
+                            <!-- Add Report -->
+                            <td class="py-4 px-6 align-top whitespace-nowrap text-right">
+                                <a href="/myapp/guide_add_report/"
+                                    class="inline-flex items-center px-3.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-500 text-brand-600 hover:text-white border border-brand-200 text-xs font-bold transition-all">
+                                    Add Report
+                                </a>
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="8" class="py-12 text-center text-slate-500">
+                                No assigned bookings found.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Empty Search State -->
+            <div id="emptyBookingsState" class="hidden px-6 py-16 text-center bg-white">
+
+                <div class="w-16 h-16 rounded-3xl bg-brand-50 border border-brand-100 text-brand-500 flex items-center justify-center mx-auto mb-4 text-2xl">
+                    !
+                </div>
+
+                <h3 class="font-display text-lg font-bold text-slate-900 mb-1" id="emptyStateTitle">
+                    No Matching Bookings
+                </h3>
+
+                <p class="text-sm text-slate-500 max-w-md mx-auto mb-6" id="emptyStateSubtitle">
+                    No assigned package bookings matched your current search or status filter.
+                </p>
+
+                <button type="button" id="resetFiltersBtn"
+                    class="px-4 py-2.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-600 text-xs font-bold border border-brand-200">
+                    Reset Search & Filters
+                </button>
+
+            </div>
+
+            <!-- Footer -->
+            <div class="px-6 py-4 bg-brand-50/40 border-t border-brand-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+
+                <a href="/myapp/guide_home/"
+                    class="font-semibold text-slate-600 hover:text-brand-600 text-sm">
+                    Home Page
+                </a>
+
+                <p class="text-xs text-slate-500">
+                    Need to log sightings? Write a
+                    <a href="/myapp/guide_add_report/" class="font-semibold text-brand-600 hover:underline">
+                        Tour Report
+                    </a>
+                </p>
+
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-brand-100 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-slate-500">
+
+            <p class="font-medium">
+                Wildlife Scan AI — Guide Portal
+            </p>
+
+            <div class="flex items-center gap-5">
+                <a href="/myapp/guide_home/" class="hover:text-brand-600">
+                    Home Page
+                </a>
+
+                <a href="/myapp/guide_view_tour_reports/" class="hover:text-brand-600">
+                    View Reports
+                </a>
+
+                <a href="/myapp/guide_add_report/" class="hover:text-brand-600">
+                    Write Report
+                </a>
+            </div>
+
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // Profile Dropdown
+            const profileWrapper = document.getElementById('profileMenuWrapper');
+            const profileButton = document.getElementById('profileMenuButton');
+            const profileDropdown = document.getElementById('profileDropdownMenu');
+
+            if (profileWrapper && profileButton && profileDropdown) {
+
+                profileButton.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    profileDropdown.classList.toggle('is-open');
+                });
+
+                document.addEventListener('click', (event) => {
+                    if (!profileWrapper.contains(event.target)) {
+                        profileDropdown.classList.remove('is-open');
+                    }
+                });
+            }
+
+            // Status Badge Colors
+            const statusBadges = document.querySelectorAll('.status-badge');
+
+            statusBadges.forEach((badge) => {
+
+                const rawStatus = (badge.getAttribute('data-status-value') || '').trim().toLowerCase();
+                const dot = badge.querySelector('.status-dot');
+
+                if (rawStatus.includes('approve') || rawStatus.includes('accept') || rawStatus.includes('confirm')) {
+
+                    badge.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
+
+                    if (dot) dot.classList.add('bg-emerald-500');
+
+                } else if (rawStatus.includes('reject') || rawStatus.includes('cancel') || rawStatus.includes('declin')) {
+
+                    badge.classList.add('bg-rose-50', 'text-rose-700', 'border-rose-200');
+
+                    if (dot) dot.classList.add('bg-rose-500');
+
+                } else {
+
+                    badge.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200');
+
+                    if (dot) dot.classList.add('bg-amber-500');
+                }
+            });
+
+            // Search and Filters
+            const searchInput = document.getElementById('packageSearchInput');
+            const filterPills = document.querySelectorAll('.filter-pill');
+            const rows = Array.from(document.querySelectorAll('.booking-row'));
+            const emptyState = document.getElementById('emptyBookingsState');
+            const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+            const visibleCountBadge = document.getElementById('visibleCountBadge');
+            const bookingsTable = document.getElementById('bookingsTable');
+
+            let activeStatusFilter = 'all';
+
+            const applyFilters = () => {
+
+                const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+
+                let visibleCount = 0;
+
+                rows.forEach((row) => {
+
+                    const rowStatus = (row.getAttribute('data-status') || '').toLowerCase();
+                    const rowText = (row.getAttribute('data-search') || '').toLowerCase();
+
+                    const matchesStatus =
+                        activeStatusFilter === 'all' ||
+                        (activeStatusFilter === 'approved' && rowStatus.includes('approve')) ||
+                        (activeStatusFilter === 'rejected' && rowStatus.includes('reject')) ||
+                        (activeStatusFilter === 'pending' && !rowStatus.includes('approve') && !rowStatus.includes('reject'));
+
+                    const matchesSearch = !query || rowText.includes(query);
+
+                    if (matchesStatus && matchesSearch) {
+                        row.classList.remove('hidden');
+                        visibleCount++;
+                    } else {
+                        row.classList.add('hidden');
+                    }
+                });
+
+                if (visibleCountBadge) {
+                    visibleCountBadge.textContent = visibleCount + (visibleCount === 1 ? ' Booking' : ' Bookings');
+                }
+
+                if (emptyState && bookingsTable) {
+
+                    if (visibleCount === 0) {
+                        emptyState.classList.remove('hidden');
+                        bookingsTable.classList.add('hidden');
+                    } else {
+                        emptyState.classList.add('hidden');
+                        bookingsTable.classList.remove('hidden');
+                    }
+                }
+            };
+
+            filterPills.forEach((pill) => {
+
+                pill.addEventListener('click', () => {
+
+                    filterPills.forEach((p) => {
+                        p.classList.remove('active', 'bg-brand-500', 'text-white');
+                        p.classList.add('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+                    });
+
+                    pill.classList.add('active', 'bg-brand-500', 'text-white');
+                    pill.classList.remove('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+
+                    activeStatusFilter = pill.getAttribute('data-filter') || 'all';
+
+                    applyFilters();
+                });
+            });
+
+            if (searchInput) {
+                searchInput.addEventListener('input', applyFilters);
+            }
+
+            if (resetFiltersBtn) {
+
+                resetFiltersBtn.addEventListener('click', () => {
+
+                    if (searchInput) {
+                        searchInput.value = '';
+                    }
+
+                    activeStatusFilter = 'all';
+
+                    filterPills.forEach((p) => {
+
+                        const isAll = p.getAttribute('data-filter') === 'all';
+
+                        p.classList.toggle('active', isAll);
+                        p.classList.toggle('bg-brand-500', isAll);
+                        p.classList.toggle('text-white', isAll);
+
+                        p.classList.toggle('bg-white', !isAll);
+                        p.classList.toggle('text-slate-600', !isAll);
+                        p.classList.toggle('border', !isAll);
+                        p.classList.toggle('border-slate-200', !isAll);
+                    });
+
+                    applyFilters();
+                });
+            }
+
+            applyFilters();
+        });
+    </script>
+
+</body>
+</html>

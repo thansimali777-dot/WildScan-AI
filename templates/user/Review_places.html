@@ -1,0 +1,833 @@
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Title</title>#}
+{#</head>#}
+{#<body>#}
+{#<h1>Review</h1>#}
+{#<form action="/myapp/review_places_post/" method="post">#}
+{#    <label>Review</label><br><br>#}
+{#    <textarea rows="10" cols="20" name="review"></textarea><br><br>#}
+{#    <label>Rate</label><br><br>#}
+{#    <input type="number" name="rating"><br><br>#}
+{#    <button type="submit">Submit</button>#}
+{#</form>#}
+{#<a href="/myapp/user_home/">Home Page</a>#}
+{#</body>#}
+{#</html>#}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Write a Review — WildscanAi</title>
+
+    <!-- Google Fonts: Instrument Serif & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            /* Strictly 3 Colors: 60% #E9E8DC | 30% #101B19 | 10% #B7C99B */
+            --ivory: #E9E8DC;
+            --forest: #101B19;
+            --sage: #B7C99B;
+
+            --forest-06: rgba(16, 27, 25, 0.06);
+            --forest-12: rgba(16, 27, 25, 0.12);
+            --forest-22: rgba(16, 27, 25, 0.22);
+            --forest-62: rgba(16, 27, 25, 0.62);
+
+            --ivory-10: rgba(233, 232, 220, 0.1);
+            --ivory-18: rgba(233, 232, 220, 0.18);
+            --ivory-68: rgba(233, 232, 220, 0.68);
+
+            --sage-16: rgba(183, 201, 155, 0.16);
+            --sage-35: rgba(183, 201, 155, 0.35);
+
+            --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--ivory);
+            color: var(--forest);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Subtle Diagonal Hatching Backdrop */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image: radial-gradient(var(--forest-12) 1px, transparent 1px);
+            background-size: 28px 28px;
+            opacity: 0.55;
+        }
+
+        .ambient-glow {
+            position: fixed;
+            width: 520px;
+            height: 520px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--sage) 0%, transparent 70%);
+            filter: blur(95px);
+            opacity: 0.45;
+            top: -160px;
+            left: -120px;
+            pointer-events: none;
+            z-index: 0;
+            animation: drift 20s ease-in-out infinite alternate;
+        }
+
+        @keyframes drift {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(42px, 34px) scale(1.08); }
+        }
+
+        /* Django Messages Toast Stack */
+        .toast-stack {
+            position: fixed;
+            top: 22px;
+            right: 22px;
+            z-index: 120;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 360px;
+            width: calc(100% - 44px);
+        }
+
+        .toast {
+            background: var(--forest);
+            color: var(--ivory);
+            padding: 13px 15px;
+            border-radius: 14px;
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+            box-shadow: 0 18px 40px -12px rgba(16, 27, 25, 0.35);
+            border: 1px solid var(--sage-35);
+            animation: toastIn 0.55s var(--ease-out-expo) forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .toast.removing { animation: toastOut 0.35s var(--ease-out-expo) forwards; }
+
+        .toast-icon {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            background: var(--sage-16);
+            color: var(--sage);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .toast-body { flex: 1; font-size: 0.86rem; line-height: 1.45; padding-top: 2px; }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: var(--ivory-68);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 6px;
+        }
+
+        .toast-close:hover { color: var(--ivory); background: var(--ivory-10); }
+
+        .toast-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 2px;
+            background: var(--sage);
+            width: 100%;
+            transform-origin: left;
+            animation: shrinkBar 5.5s linear forwards;
+        }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(-16px) scale(0.96); filter: blur(6px); }
+            to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+        @keyframes toastOut { to { opacity: 0; transform: translateX(24px) scale(0.96); } }
+        @keyframes shrinkBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+        /* Top Navigation */
+        .topbar {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 24px 24px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand-mark {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .brand-emblem {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: var(--forest);
+            color: var(--sage);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.45s var(--ease-spring), background 0.25s, color 0.25s;
+        }
+
+        .brand-mark:hover .brand-emblem {
+            transform: rotate(-8deg) scale(1.06);
+            background: var(--sage);
+            color: var(--forest);
+        }
+
+        .brand-name {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 1.6rem;
+            color: var(--forest);
+        }
+
+        .brand-name span { font-style: italic; }
+
+        .home-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 16px;
+            border-radius: 999px;
+            border: 1.5px solid var(--forest-12);
+            background: var(--ivory);
+            color: var(--forest);
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 600;
+            transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.3s var(--ease-spring);
+        }
+
+        .home-link:hover {
+            background: var(--forest);
+            color: var(--ivory);
+            border-color: var(--forest);
+            transform: translateY(-1px);
+        }
+
+        /* Center Stage */
+        .stage {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 28px 20px 52px;
+        }
+
+        /* Journal Review Card */
+        .review-card {
+            width: 100%;
+            max-width: 580px;
+            background: var(--ivory);
+            border: 1.5px solid var(--forest);
+            border-radius: 26px;
+            overflow: hidden;
+            box-shadow:
+                0 30px 70px -28px rgba(16, 27, 25, 0.28),
+                0 0 0 6px var(--forest-06);
+            animation: cardRise 0.8s var(--ease-out-expo) both;
+        }
+
+        @keyframes cardRise {
+            from { opacity: 0; transform: translateY(24px) scale(0.97); filter: blur(8px); }
+            to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+
+        /* Dark Rating Header (#101B19) */
+        .review-header {
+            background: var(--forest);
+            color: var(--ivory);
+            padding: 32px 34px 28px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .review-header::after {
+            content: "";
+            position: absolute;
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--sage-16) 0%, transparent 70%);
+            right: -60px;
+            top: -80px;
+            pointer-events: none;
+        }
+
+        .header-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--sage);
+            margin-bottom: 6px;
+        }
+
+        .review-header h1 {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-weight: 400;
+            font-size: 2.55rem;
+            line-height: 1.04;
+            color: var(--ivory);
+        }
+
+        .sentiment-pill {
+            padding: 6px 13px;
+            border-radius: 999px;
+            background: var(--sage-16);
+            border: 1px solid var(--sage-35);
+            color: var(--sage);
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+            transition: background 0.3s ease, color 0.3s ease, transform 0.35s var(--ease-spring);
+        }
+
+        .sentiment-pill.active {
+            background: var(--sage);
+            color: var(--forest);
+            transform: scale(1.04);
+        }
+
+        /* Interactive 5-Star Selector */
+        .star-bar {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: var(--ivory-10);
+            border: 1px solid var(--ivory-18);
+            border-radius: 16px;
+            padding: 12px 18px;
+        }
+
+        .star-bar.shake { animation: shakeX 0.4s ease; }
+
+        @keyframes shakeX {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        .stars-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .star-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px;
+            color: var(--ivory-68);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.35s var(--ease-spring), color 0.2s ease;
+        }
+
+        .star-btn svg {
+            width: 28px;
+            height: 28px;
+            fill: transparent;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            transition: fill 0.25s ease, stroke 0.25s ease;
+        }
+
+        .star-btn.hovered,
+        .star-btn.selected {
+            color: var(--sage);
+            transform: scale(1.16);
+        }
+
+        .star-btn.hovered svg,
+        .star-btn.selected svg {
+            fill: var(--sage);
+        }
+
+        .star-btn.pop {
+            animation: starBurst 0.45s var(--ease-spring);
+        }
+
+        @keyframes starBurst {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.38) rotate(-10deg); }
+            100% { transform: scale(1.16) rotate(0deg); }
+        }
+
+        .rating-readout {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 1.55rem;
+            color: var(--ivory);
+            min-width: 48px;
+            text-align: right;
+        }
+
+        .rating-readout span {
+            font-size: 0.9rem;
+            color: var(--ivory-68);
+        }
+
+        /* Form Body (#E9E8DC) */
+        .review-body {
+            padding: 30px 34px 32px;
+            position: relative;
+            --mx: 50%;
+            --my: 50%;
+        }
+
+        .review-body::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(360px circle at var(--mx) var(--my), var(--sage-35), transparent 65%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+
+        .review-body:hover::before { opacity: 1; }
+
+        .form-inner { position: relative; z-index: 1; }
+
+        .label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .field-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            color: var(--forest);
+        }
+
+        /* Live Character Progress Ring */
+        .char-tracker {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: var(--forest-62);
+        }
+
+        .ring-svg {
+            width: 20px;
+            height: 20px;
+            transform: rotate(-90deg);
+        }
+
+        .ring-track {
+            fill: none;
+            stroke: var(--forest-12);
+            stroke-width: 2.5;
+        }
+
+        .ring-fill {
+            fill: none;
+            stroke: var(--forest);
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-dasharray: 50.26;
+            stroke-dashoffset: 50.26;
+            transition: stroke-dashoffset 0.25s ease;
+        }
+
+        /* Tactile Textarea */
+        .textarea-wrap {
+            background: var(--ivory);
+            border: 1.5px solid var(--forest-22);
+            border-radius: 16px;
+            padding: 14px 16px;
+            margin-bottom: 24px;
+            transition: border-color 0.25s ease, box-shadow 0.3s ease;
+        }
+
+        .textarea-wrap:focus-within {
+            border-color: var(--forest);
+            box-shadow: 0 0 0 4px var(--sage-35);
+        }
+
+        .textarea-wrap textarea {
+            width: 100%;
+            min-height: 150px;
+            border: none;
+            outline: none;
+            resize: vertical;
+            background: transparent;
+            font-family: inherit;
+            font-size: 0.94rem;
+            line-height: 1.65;
+            color: var(--forest);
+        }
+
+        .textarea-wrap textarea::placeholder {
+            color: rgba(16, 27, 25, 0.4);
+        }
+
+        /* Liquid Fill Submit Button */
+        .btn-submit {
+            position: relative;
+            width: 100%;
+            padding: 15px 24px;
+            border: none;
+            border-radius: 14px;
+            background: var(--forest);
+            color: var(--ivory);
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: transform 0.3s var(--ease-spring), color 0.35s ease;
+            box-shadow: 0 14px 28px -12px rgba(16, 27, 25, 0.45);
+        }
+
+        .btn-submit .liquid-fill {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: var(--sage);
+            transform: translate(-50%, -50%);
+            transition: width 0.55s var(--ease-out-expo), height 0.55s var(--ease-out-expo);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .btn-submit:hover .liquid-fill { width: 900px; height: 900px; }
+        .btn-submit:hover { color: var(--forest); transform: translateY(-2px); }
+        .btn-submit:active { transform: translateY(0) scale(0.99); }
+
+        .btn-submit span { position: relative; z-index: 1; display: inline-flex; align-items: center; }
+        .btn-submit .btn-arrow { transition: transform 0.35s var(--ease-spring); }
+        .btn-submit:hover .btn-arrow { transform: translateX(4px); }
+
+        @media (max-width: 560px) {
+            .review-header { padding: 26px 22px 22px; }
+            .review-body { padding: 24px 22px 26px; }
+            .header-top { flex-direction: column; gap: 10px; }
+            .star-btn svg { width: 24px; height: 24px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-glow" aria-hidden="true"></div>
+
+    <!-- Django Messages -->
+    {% if messages %}
+    <div class="toast-stack" id="toastStack">
+        {% for message in messages %}
+        <div class="toast" role="alert">
+            <div class="toast-icon">
+                <i data-lucide="sparkles" width="15" height="15" stroke-width="1.6"></i>
+            </div>
+            <div class="toast-body">{{ message }}</div>
+            <button type="button" class="toast-close" aria-label="Dismiss" onclick="dismissToast(this.parentElement)">
+                <i data-lucide="x" width="15" height="15" stroke-width="1.75"></i>
+            </button>
+            <div class="toast-progress"></div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Top Bar -->
+    <header class="topbar">
+        <a href="/myapp/user_home/" class="brand-mark">
+            <div class="brand-emblem">
+                <i data-lucide="scan-eye" width="20" height="20" stroke-width="1.6"></i>
+            </div>
+            <span class="brand-name">Wildscan<span>Ai</span></span>
+        </a>
+
+        <a href="/myapp/user_home/" class="home-link">
+            <i data-lucide="arrow-left" width="15" height="15" stroke-width="1.8"></i>
+            Home Page
+        </a>
+    </header>
+
+    <!-- Center Stage -->
+    <main class="stage">
+        <section class="review-card">
+            <form action="/myapp/review_places_post/" method="post" id="reviewForm">
+                {% csrf_token %}
+
+                <!-- Hidden Numeric Rating Input for Django POST -->
+                <input type="hidden" name="rating" id="ratingInput" value="" required>
+
+                <!-- Dark Rating Header -->
+                <header class="review-header">
+                    <div class="header-top">
+                        <div>
+                            <span class="eyebrow">
+                                <i data-lucide="feather" width="13" height="13"></i>
+                                Field Note
+                            </span>
+                            <h1>Share Your Review</h1>
+                        </div>
+                        <span class="sentiment-pill" id="sentimentPill">Rate experience</span>
+                    </div>
+
+                    <div class="star-bar" id="starBar" role="radiogroup" aria-label="Rate from 1 to 5">
+                        <div class="stars-group" id="starsGroup">
+                            <button type="button" class="star-btn" data-val="1" aria-label="1 star">
+                                <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                            </button>
+                            <button type="button" class="star-btn" data-val="2" aria-label="2 stars">
+                                <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                            </button>
+                            <button type="button" class="star-btn" data-val="3" aria-label="3 stars">
+                                <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                            </button>
+                            <button type="button" class="star-btn" data-val="4" aria-label="4 stars">
+                                <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                            </button>
+                            <button type="button" class="star-btn" data-val="5" aria-label="5 stars">
+                                <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                            </button>
+                        </div>
+
+                        <div class="rating-readout" id="ratingReadout">0<span>/5</span></div>
+                    </div>
+                </header>
+
+                <!-- Review Body -->
+                <div class="review-body" id="reviewBody">
+                    <div class="form-inner">
+                        <div class="label-row">
+                            <label class="field-label" for="reviewText">Your Review</label>
+                            <div class="char-tracker">
+                                <span id="charCount">0 chars</span>
+                                <svg class="ring-svg" viewBox="0 0 20 20">
+                                    <circle class="ring-track" cx="10" cy="10" r="8"/>
+                                    <circle class="ring-fill" id="ringFill" cx="10" cy="10" r="8"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="textarea-wrap">
+                            <textarea
+                                id="reviewText"
+                                name="review"
+                                rows="6"
+                                placeholder="Tell fellow explorers about the wildlife sightings, trails, and atmosphere..."
+                                required
+                            ></textarea>
+                        </div>
+
+                        <button type="submit" class="btn-submit" id="submitBtn">
+                            <span class="liquid-fill" id="liquidFill"></span>
+                            <span>Submit Review</span>
+                            <span class="btn-arrow">
+                                <i data-lucide="send" width="16" height="16" stroke-width="1.8"></i>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        // Cursor-Tracking Spotlight
+        const reviewBody = document.getElementById('reviewBody');
+        reviewBody.addEventListener('mousemove', (e) => {
+            const rect = reviewBody.getBoundingClientRect();
+            reviewBody.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+            reviewBody.style.setProperty('--my', `${e.clientY - rect.top}px`);
+        });
+
+        // Liquid Button Fill
+        const submitBtn = document.getElementById('submitBtn');
+        const liquidFill = document.getElementById('liquidFill');
+        submitBtn.addEventListener('mouseenter', (e) => {
+            const rect = submitBtn.getBoundingClientRect();
+            liquidFill.style.left = `${e.clientX - rect.left}px`;
+            liquidFill.style.top = `${e.clientY - rect.top}px`;
+        });
+
+        // Interactive 5-Star Rating
+        const starBtns = document.querySelectorAll('.star-btn');
+        const ratingInput = document.getElementById('ratingInput');
+        const ratingReadout = document.getElementById('ratingReadout');
+        const sentimentPill = document.getElementById('sentimentPill');
+        const starBar = document.getElementById('starBar');
+
+        const sentiments = {
+            1: 'Needs Work',
+            2: 'Fair',
+            3: 'Good',
+            4: 'Great',
+            5: 'Unforgettable'
+        };
+
+        let currentRating = 0;
+
+        function paintStars(hoverVal = 0) {
+            const activeVal = hoverVal || currentRating;
+            starBtns.forEach((btn) => {
+                const val = Number(btn.dataset.val);
+                btn.classList.toggle('hovered', hoverVal > 0 && val <= hoverVal);
+                btn.classList.toggle('selected', hoverVal === 0 && val <= currentRating);
+            });
+            ratingReadout.innerHTML = `${activeVal}<span>/5</span>`;
+            if (activeVal > 0) {
+                sentimentPill.textContent = sentiments[activeVal];
+                sentimentPill.classList.add('active');
+            } else {
+                sentimentPill.textContent = 'Rate experience';
+                sentimentPill.classList.remove('active');
+            }
+        }
+
+        starBtns.forEach((btn) => {
+            const val = Number(btn.dataset.val);
+            btn.addEventListener('mouseenter', () => paintStars(val));
+            btn.addEventListener('click', () => {
+                currentRating = val;
+                ratingInput.value = val;
+                btn.classList.remove('pop');
+                void btn.offsetWidth;
+                btn.classList.add('pop');
+                paintStars(0);
+            });
+        });
+
+        document.getElementById('starsGroup').addEventListener('mouseleave', () => paintStars(0));
+
+        // Guard Submit if Rating Not Picked
+        document.getElementById('reviewForm').addEventListener('submit', (e) => {
+            if (!ratingInput.value) {
+                e.preventDefault();
+                starBar.classList.remove('shake');
+                void starBar.offsetWidth;
+                starBar.classList.add('shake');
+            }
+        });
+
+        // Live Character Counter + SVG Progress Ring
+        const reviewText = document.getElementById('reviewText');
+        const charCount = document.getElementById('charCount');
+        const ringFill = document.getElementById('ringFill');
+        const maxRef = 300;
+        const circumference = 2 * Math.PI * 8; // 50.26
+
+        reviewText.addEventListener('input', () => {
+            const len = reviewText.value.length;
+            charCount.textContent = `${len} char${len === 1 ? '' : 's'}`;
+            const ratio = Math.min(1, len / maxRef);
+            ringFill.style.strokeDashoffset = circumference * (1 - ratio);
+        });
+
+        // Toast Auto-Dismiss
+        function dismissToast(el) {
+            if (!el || el.classList.contains('removing')) return;
+            el.classList.add('removing');
+            setTimeout(() => el.remove(), 350);
+        }
+        document.querySelectorAll('.toast').forEach((toast) => {
+            setTimeout(() => dismissToast(toast), 5500);
+        });
+    </script>
+</body>
+</html>

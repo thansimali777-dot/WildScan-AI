@@ -1,0 +1,591 @@
+{##}
+{#<!DOCTYPE html>#}
+{#<html>#}
+{#<head>#}
+{#    <title>View Assigned Guide</title>#}
+{#</head>#}
+{#<body>#}
+{##}
+{#<h1>Assigned Guide Details</h1>#}
+{##}
+{#<table border="1">#}
+{#    <tr>#}
+{#        <th>Package</th>#}
+{#        <th>Guide Name</th>#}
+{#        <th>Phone</th>#}
+{#    </tr>#}
+{##}
+{#    {% for i in data %}#}
+{#    <tr>#}
+{#        <td>{{ i.PACKAGE.title }}</td>#}
+{#        <td>{{ i.GUIDE.name }}</td>#}
+{#        <td>{{ i.GUIDE.phone }}</td>#}
+{#    </tr>#}
+{#    {% endfor %}#}
+{##}
+{#</table>#}
+{#<a href="/myapp/user_home/">Home Page</a>#}
+{#</body>#}
+{#</html>#}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Assigned Guide — WildscanAi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-sage-wash: #E4E9E0;
+            --bg-ivory: #F6F6F2;
+            --surface-card: #FAFBF8;
+            --surface-pill: #EAEDE6;
+            --surface-pill-hover: #DFE4D9;
+            --forest-charcoal: #141C18;
+            --text-primary: #141C18;
+            --text-muted: #5C6660;
+            --border-hairline: rgba(20, 28, 24, 0.08);
+            --border-strong: rgba(20, 28, 24, 0.18);
+            --success-sage: #2D5A3F;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: radial-gradient(circle at 12% 10%, var(--bg-ivory) 0%, var(--bg-sage-wash) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Glassmorphic Header */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 56px;
+            border-bottom: 1px solid var(--border-hairline);
+            background-color: rgba(246, 246, 242, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--forest-charcoal);
+        }
+
+        .brand-logo {
+            width: 36px;
+            height: 36px;
+            background-color: var(--forest-charcoal);
+            color: var(--bg-ivory);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(20, 28, 24, 0.12);
+        }
+
+        .brand-name {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 1.5rem;
+            letter-spacing: -0.01em;
+        }
+
+        .brand-name span {
+            font-style: italic;
+            color: var(--text-muted);
+        }
+
+        .home-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            background-color: var(--forest-charcoal);
+            color: var(--bg-ivory);
+            padding: 10px 20px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+            box-shadow: 0 4px 14px rgba(20, 28, 24, 0.12);
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, opacity 0.2s ease;
+        }
+
+        .home-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(20, 28, 24, 0.18);
+            opacity: 0.94;
+        }
+
+        /* Main Layout */
+        .main-wrapper {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 52px 32px 80px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .page-title-group h1 {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 2.35rem;
+            font-weight: 400;
+            color: var(--forest-charcoal);
+            letter-spacing: -0.015em;
+            line-height: 1.15;
+        }
+
+        .page-title-group p {
+            margin-top: 6px;
+            font-size: 0.92rem;
+            color: var(--text-muted);
+        }
+
+        .eyebrow-tag {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            background-color: rgba(250, 251, 248, 0.7);
+            border: 1px solid var(--border-hairline);
+            padding: 6px 14px;
+            border-radius: 999px;
+        }
+
+        /* Elevated Editorial Card */
+        .table-card {
+            background-color: var(--surface-card);
+            border: 1px solid var(--border-hairline);
+            border-radius: 24px;
+            padding: 12px 28px 20px;
+            box-shadow:
+                0 1px 2px rgba(20, 28, 24, 0.03),
+                0 16px 40px -12px rgba(20, 28, 24, 0.06);
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        thead th {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 18px 16px 16px;
+            border-bottom: 1px solid var(--border-hairline);
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--border-hairline);
+            transition: background-color 0.2s ease;
+        }
+
+        tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background-color: rgba(234, 237, 230, 0.55);
+        }
+
+        td {
+            padding: 20px 16px;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            vertical-align: middle;
+        }
+
+        /* Package Column */
+        .package-cell {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-weight: 600;
+            color: var(--forest-charcoal);
+        }
+
+        .icon-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background-color: var(--surface-pill);
+            border: 1px solid var(--border-hairline);
+            color: var(--forest-charcoal);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* Guide Column */
+        .guide-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+        }
+
+        .guide-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: var(--success-sage);
+            flex-shrink: 0;
+        }
+
+        /* Phone + Working Copy Group */
+        .phone-group {
+            display: inline-flex;
+            align-items: center;
+            background-color: var(--surface-pill);
+            border: 1px solid var(--border-hairline);
+            border-radius: 11px;
+            padding: 4px 6px 4px 12px;
+            gap: 8px;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .phone-group:hover {
+            border-color: var(--border-strong);
+            background-color: var(--surface-pill-hover);
+        }
+
+        .phone-link {
+            color: var(--forest-charcoal);
+            text-decoration: none;
+            font-size: 0.89rem;
+            font-weight: 500;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.01em;
+        }
+
+        .phone-link:hover {
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .copy-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            height: 30px;
+            padding: 0 9px;
+            border: none;
+            border-radius: 8px;
+            background-color: transparent;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 0.76rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
+        }
+
+        .copy-btn:hover {
+            background-color: var(--surface-card);
+            color: var(--forest-charcoal);
+            box-shadow: 0 2px 6px rgba(20, 28, 24, 0.06);
+        }
+
+        .copy-btn:active {
+            transform: scale(0.95);
+        }
+
+        .copy-btn.copied {
+            color: var(--success-sage);
+            background-color: var(--surface-card);
+            box-shadow: 0 2px 6px rgba(20, 28, 24, 0.06);
+        }
+
+        .copy-btn .icon-check,
+        .copy-btn .copied-label {
+            display: none;
+        }
+
+        .copy-btn.copied .icon-copy {
+            display: none;
+        }
+
+        .copy-btn.copied .icon-check,
+        .copy-btn.copied .copied-label {
+            display: inline-block;
+        }
+
+        /* Floating Toast Notification */
+        .copy-toast {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            background-color: var(--forest-charcoal);
+            color: var(--bg-ivory);
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 0.86rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            box-shadow: 0 10px 28px rgba(20, 28, 24, 0.22);
+            opacity: 0;
+            transform: translateY(12px);
+            pointer-events: none;
+            transition: opacity 0.22s ease, transform 0.22s ease;
+            z-index: 100;
+        }
+
+        .copy-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        @media (max-width: 680px) {
+            .navbar {
+                padding: 16px 20px;
+            }
+            .main-wrapper {
+                padding: 32px 16px 56px;
+            }
+            .page-title-group h1 {
+                font-size: 1.9rem;
+            }
+            .table-card {
+                padding: 8px 16px 16px;
+                border-radius: 18px;
+            }
+            td, thead th {
+                padding: 14px 12px;
+            }
+            .copy-toast {
+                left: 16px;
+                right: 16px;
+                bottom: 18px;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <a href="/myapp/user_home/" class="brand">
+            <div class="brand-logo" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                    <path d="M2 17l10 5 10-5"/>
+                    <path d="M2 12l10 5 10-5"/>
+                </svg>
+            </div>
+            <div class="brand-name">Wildscan<span>Ai</span></div>
+        </a>
+
+        <a href="/myapp/user_home/" class="home-btn">
+            <span>Home Page</span>
+            <span aria-hidden="true">&#8599;</span>
+        </a>
+    </header>
+
+    <main class="main-wrapper">
+        <div class="page-header">
+            <div class="page-title-group">
+                <h1>Assigned Guide Details</h1>
+                <p>Your expedition guide contacts and booked tour assignments.</p>
+            </div>
+            <span class="eyebrow-tag">Expeditions &amp; Tours</span>
+        </div>
+
+        <div class="table-card">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Package</th>
+                            <th>Guide Name</th>
+                            <th>Phone</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for i in data %}
+                        <tr>
+                            <td>
+                                <div class="package-cell">
+                                    <span class="icon-badge" aria-hidden="true">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                            <circle cx="12" cy="7" r="4"/>
+                                        </svg>
+                                    </span>
+                                    <span>{{ i.PACKAGE.title }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="guide-cell">
+                                    <span class="guide-dot" aria-hidden="true"></span>
+                                    <span>{{ i.GUIDE.name }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="phone-group">
+                                    <a href="tel:{{ i.GUIDE.phone }}" class="phone-link">{{ i.GUIDE.phone }}</a>
+                                    <button
+                                        type="button"
+                                        class="copy-btn"
+                                        onclick="copyPhoneNumber(this)"
+                                        data-phone="{{ i.GUIDE.phone }}"
+                                        aria-label="Copy phone number {{ i.GUIDE.phone }}"
+                                        title="Copy phone number"
+                                    >
+                                        <svg class="icon-copy" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                                        </svg>
+                                        <svg class="icon-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                            <polyline points="20 6 9 17 4 12"/>
+                                        </svg>
+                                        <span class="copied-label">Copied</span>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="empty-state">No guide assignments found for your expeditions yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <div id="copyToast" class="copy-toast" role="status" aria-live="polite">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        <span id="copyToastText">Phone number copied to clipboard</span>
+    </div>
+
+    <script>
+        let toastTimeout;
+
+        function fallbackCopyText(text) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.top = '0';
+            textArea.style.left = '0';
+            textArea.style.opacity = '0';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+        }
+
+        async function copyPhoneNumber(button) {
+            const phone = (button.getAttribute('data-phone') || '').trim();
+            if (!phone) return;
+
+            let copied = false;
+
+            if (navigator.clipboard && window.isSecureContext) {
+                try {
+                    await navigator.clipboard.writeText(phone);
+                    copied = true;
+                } catch (err) {
+                    copied = false;
+                }
+            }
+
+            if (!copied) {
+                try {
+                    fallbackCopyText(phone);
+                    copied = true;
+                } catch (err) {
+                    copied = false;
+                }
+            }
+
+            if (copied) {
+                button.classList.add('copied');
+                clearTimeout(button._resetTimer);
+                button._resetTimer = setTimeout(() => {
+                    button.classList.remove('copied');
+                }, 1800);
+
+                const toast = document.getElementById('copyToast');
+                const toastText = document.getElementById('copyToastText');
+                toastText.textContent = `Copied ${phone} to clipboard`;
+                toast.classList.add('show');
+
+                clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 2200);
+            }
+        }
+    </script>
+
+</body>
+</html>
+
+
+
+

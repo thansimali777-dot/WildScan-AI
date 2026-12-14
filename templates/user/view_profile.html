@@ -1,0 +1,988 @@
+{#<!DOCTYPE html>#}
+{#<html lang="en">#}
+{#<head>#}
+{#    <meta charset="UTF-8">#}
+{#    <title>Title</title>#}
+{#</head>#}
+{#<body>#}
+{#<h1>Profile</h1>#}
+{#<table border="1">#}
+{#    <tr>#}
+{#        <th>Name</th>#}
+{#        <th>Email</th>#}
+{#        <th>Phone Number</th>#}
+{#        <th>Place</th>#}
+{#        <th>DOB</th>#}
+{#        <th>Photo</th>#}
+{#        <th>Actions</th>#}
+{#    </tr>#}
+{#    {% for i in data %}#}
+{#        <tr>#}
+{#        <td>{{ i.name }}</td>#}
+{#        <td>{{ i.email }}</td>#}
+{#        <td>{{ i.phone }}</td>#}
+{#        <td>{{ i.place }}</td>#}
+{#        <td>{{ i.dob }}</td>#}
+{#            <td>#}
+{#            <img src="{{ i.photo.url }}" width="100" height="100">#}
+{#        </td>#}
+{#        <td>#}
+{#            <a href="/myapp/userchange_password/">Change_password#}
+{#                <a href="/myapp/edituserprofile/">Edit</a>#}
+{#        </td>#}
+{#        </tr>#}
+{#    {% endfor %}#}
+{#</table>#}
+{#<a href="/myapp/user_home/">Home Page</a>#}
+{#</body>#}
+{#</html>#}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile — WildscanAi</title>
+
+    <!-- Google Fonts: Instrument Serif & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Modern CSS @property for Smooth Animated Conic Halo */
+        @property --halo-angle {
+            syntax: '<angle>';
+            initial-value: 0deg;
+            inherits: false;
+        }
+
+        :root {
+            /* 60% #E9E8DC | 30% #101B19 | 10% #B7C99B */
+            --ivory: #E9E8DC;
+            --ivory-elevated: #F2F1E7;
+            --forest: #101B19;
+            --sage: #B7C99B;
+
+            --forest-06: rgba(16, 27, 25, 0.06);
+            --forest-12: rgba(16, 27, 25, 0.12);
+            --forest-20: rgba(16, 27, 25, 0.2);
+            --forest-62: rgba(16, 27, 25, 0.62);
+
+            --ivory-10: rgba(233, 232, 220, 0.1);
+            --ivory-18: rgba(233, 232, 220, 0.18);
+            --ivory-70: rgba(233, 232, 220, 0.7);
+
+            --sage-18: rgba(183, 201, 155, 0.18);
+            --sage-38: rgba(183, 201, 155, 0.38);
+
+            --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--ivory);
+            color: var(--forest);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Interactive Canvas Particle Field */
+        #sporeCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Django Messages Toast Stack */
+        .toast-stack {
+            position: fixed;
+            top: 22px;
+            right: 22px;
+            z-index: 120;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 360px;
+            width: calc(100% - 44px);
+        }
+
+        .toast {
+            background: var(--forest);
+            color: var(--ivory);
+            padding: 13px 15px;
+            border-radius: 14px;
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+            box-shadow: 0 18px 40px -12px rgba(16, 27, 25, 0.35);
+            border: 1px solid var(--sage-38);
+            animation: toastIn 0.55s var(--ease-out-expo) forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .toast.removing { animation: toastOut 0.35s var(--ease-out-expo) forwards; }
+
+        .toast-icon {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            background: var(--sage-18);
+            color: var(--sage);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .toast-body { flex: 1; font-size: 0.86rem; line-height: 1.45; padding-top: 2px; }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: var(--ivory-70);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 6px;
+        }
+
+        .toast-close:hover { color: var(--ivory); background: var(--ivory-10); }
+
+        .toast-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 2px;
+            background: var(--sage);
+            width: 100%;
+            transform-origin: left;
+            animation: shrinkBar 5.5s linear forwards;
+        }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(-16px) scale(0.96); filter: blur(6px); }
+            to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+        @keyframes toastOut { to { opacity: 0; transform: translateX(24px) scale(0.96); } }
+        @keyframes shrinkBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+        /* Floating Top Bar */
+        .topbar {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 24px 24px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand-mark {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .brand-emblem {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: var(--forest);
+            color: var(--sage);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.45s var(--ease-spring), background 0.25s, color 0.25s;
+        }
+
+        .brand-mark:hover .brand-emblem {
+            transform: rotate(-8deg) scale(1.06);
+            background: var(--sage);
+            color: var(--forest);
+        }
+
+        .brand-name {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 1.65rem;
+            color: var(--forest);
+        }
+
+        .brand-name span { font-style: italic; }
+
+        .home-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 16px;
+            border-radius: 999px;
+            border: 1.5px solid var(--forest-20);
+            background: rgba(233, 232, 220, 0.78);
+            backdrop-filter: blur(10px);
+            color: var(--forest);
+            text-decoration: none;
+            font-size: 0.82rem;
+            font-weight: 600;
+            transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.3s var(--ease-spring);
+        }
+
+        .home-link:hover {
+            background: var(--forest);
+            color: var(--ivory);
+            border-color: var(--forest);
+            transform: translateY(-2px);
+        }
+
+        /* Center Stage */
+        .stage {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 20px 64px;
+        }
+
+        /* Editorial Field Dossier Sheet */
+        .dossier-sheet {
+            width: 100%;
+            max-width: 980px;
+            background: var(--ivory-elevated);
+            border: 1.5px solid var(--forest);
+            border-radius: 28px;
+            padding: 12px;
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 12px;
+            box-shadow:
+                0 32px 72px -28px rgba(16, 27, 25, 0.24),
+                0 0 0 6px var(--forest-06);
+            animation: sheetReveal 0.85s var(--ease-out-expo) both;
+        }
+
+        @keyframes sheetReveal {
+            from { opacity: 0; transform: translateY(26px) scale(0.98); filter: blur(8px); }
+            to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+
+        /* LEFT: 3D Tilt Forest Portrait Card (#101B19) */
+        .portrait-panel {
+            background: var(--forest);
+            color: var(--ivory);
+            border-radius: 20px;
+            padding: 34px 28px 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            transition: transform 0.2s ease-out;
+            --gx: 50%;
+            --gy: 20%;
+        }
+
+        .portrait-panel::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(300px circle at var(--gx) var(--gy), var(--sage-18), transparent 65%);
+            pointer-events: none;
+        }
+
+        .panel-badge {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: var(--sage-18);
+            border: 1px solid var(--sage-38);
+            color: var(--sage);
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+            margin-bottom: 26px;
+        }
+
+        .pulse-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--sage);
+            animation: pulseDot 2.2s infinite;
+        }
+
+        @keyframes pulseDot {
+            0% { box-shadow: 0 0 0 0 rgba(183, 201, 155, 0.7); }
+            70% { box-shadow: 0 0 0 8px rgba(183, 201, 155, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(183, 201, 155, 0); }
+        }
+
+        /* CSS @property Conic Rotating Halo */
+        .halo-frame {
+            position: relative;
+            z-index: 1;
+            width: 164px;
+            height: 164px;
+            border-radius: 50%;
+            padding: 4px;
+            background: conic-gradient(
+                from var(--halo-angle),
+                var(--sage) 0deg,
+                transparent 75deg,
+                rgba(183, 201, 155, 0.25) 180deg,
+                var(--sage) 280deg,
+                transparent 360deg
+            );
+            animation: spinHalo 5.5s linear infinite;
+            margin-bottom: 22px;
+            box-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.5);
+        }
+
+        @keyframes spinHalo {
+            to { --halo-angle: 360deg; }
+        }
+
+        .halo-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            padding: 4px;
+            background: var(--forest);
+            overflow: hidden;
+        }
+
+        .halo-inner img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.55s var(--ease-out-expo);
+        }
+
+        .portrait-panel:hover .halo-inner img {
+            transform: scale(1.07);
+        }
+
+        .portrait-placeholder {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: var(--sage-18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--sage);
+        }
+
+        .identity-block {
+            position: relative;
+            z-index: 1;
+            margin-bottom: 24px;
+        }
+
+        .identity-name {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-weight: 400;
+            font-size: 2.35rem;
+            line-height: 1.06;
+            color: var(--ivory);
+            margin-bottom: 6px;
+        }
+
+        .identity-email {
+            font-size: 0.82rem;
+            color: var(--ivory-70);
+            word-break: break-all;
+        }
+
+        .panel-foot {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            padding-top: 16px;
+            border-top: 1px dashed var(--ivory-18);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--sage);
+        }
+
+        /* RIGHT: Editorial Spec Sheet (#E9E8DC) */
+        .spec-panel {
+            padding: 34px 36px 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .spec-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            padding-bottom: 18px;
+            border-bottom: 1.5px solid var(--forest);
+        }
+
+        .eyebrow {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.11em;
+            text-transform: uppercase;
+            color: var(--forest-62);
+            margin-bottom: 6px;
+        }
+
+        .spec-header h1 {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-weight: 400;
+            font-size: 2.6rem;
+            line-height: 1;
+            color: var(--forest);
+        }
+
+        .spec-header h1 em { font-style: italic; }
+
+        /* Kinetic Spec Rows */
+        .spec-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .spec-row {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 16px 14px 16px 18px;
+            border-bottom: 1px solid var(--forest-12);
+            border-radius: 12px;
+            transition: background 0.25s ease, transform 0.3s var(--ease-out-expo);
+            overflow: hidden;
+        }
+
+        .spec-row::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 20%;
+            bottom: 20%;
+            width: 3.5px;
+            border-radius: 999px;
+            background: var(--forest);
+            transform: scaleY(0);
+            transition: transform 0.3s var(--ease-spring), background 0.25s ease;
+        }
+
+        .spec-row:hover {
+            background: var(--sage-18);
+            transform: translateX(4px);
+        }
+
+        .spec-row:hover::before {
+            transform: scaleY(1);
+            background: var(--forest);
+        }
+
+        .spec-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .spec-ico {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--forest-06);
+            color: var(--forest);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background 0.25s ease, color 0.25s ease, transform 0.35s var(--ease-spring);
+        }
+
+        .spec-row:hover .spec-ico {
+            background: var(--forest);
+            color: var(--sage);
+            transform: scale(1.06);
+        }
+
+        .spec-key {
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--forest-62);
+        }
+
+        .spec-val-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-align: right;
+        }
+
+        .spec-val {
+            font-size: 0.96rem;
+            font-weight: 600;
+            color: var(--forest);
+            word-break: break-word;
+        }
+
+        .copy-mini {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            border: 1px solid var(--forest-12);
+            background: var(--ivory);
+            color: var(--forest);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease, transform 0.25s var(--ease-spring);
+        }
+
+        .copy-mini:hover,
+        .copy-mini.copied {
+            background: var(--forest);
+            color: var(--sage);
+            transform: scale(1.08);
+        }
+
+        /* Magnetic Action Buttons */
+        .action-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding-top: 4px;
+        }
+
+        .mag-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 14px 20px;
+            border-radius: 14px;
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: transform 0.2s ease-out, background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .mag-btn.primary {
+            background: var(--forest);
+            color: var(--ivory);
+            box-shadow: 0 12px 26px -12px rgba(16, 27, 25, 0.45);
+        }
+
+        .mag-btn.primary:hover {
+            background: var(--sage);
+            color: var(--forest);
+        }
+
+        .mag-btn.secondary {
+            background: var(--ivory);
+            color: var(--forest);
+            border: 1.5px solid var(--forest);
+        }
+
+        .mag-btn.secondary:hover {
+            background: var(--forest);
+            color: var(--sage);
+        }
+
+        /* Empty State */
+        .empty-card {
+            max-width: 520px;
+            width: 100%;
+            text-align: center;
+            padding: 56px 28px;
+            border-radius: 26px;
+            border: 1.5px dashed var(--forest);
+            background: var(--ivory-elevated);
+        }
+
+        .empty-card h2 {
+            font-family: 'Instrument Serif', Georgia, serif;
+            font-size: 2rem;
+            font-weight: 400;
+            margin-bottom: 6px;
+        }
+
+        .empty-card p {
+            font-size: 0.88rem;
+            color: var(--forest-62);
+        }
+
+        @media (max-width: 840px) {
+            .dossier-sheet {
+                grid-template-columns: 1fr;
+                max-width: 540px;
+            }
+            .spec-panel { padding: 26px 22px 22px; }
+        }
+
+        @media (max-width: 520px) {
+            .action-row { grid-template-columns: 1fr; }
+            .spec-row { flex-direction: column; align-items: flex-start; gap: 6px; }
+            .spec-val-wrap { padding-left: 46px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Interactive Canvas Particle Field -->
+    <canvas id="sporeCanvas" aria-hidden="true"></canvas>
+
+    <!-- Django Messages -->
+    {% if messages %}
+    <div class="toast-stack" id="toastStack">
+        {% for message in messages %}
+        <div class="toast" role="alert">
+            <div class="toast-icon">
+                <i data-lucide="sparkles" width="15" height="15" stroke-width="1.6"></i>
+            </div>
+            <div class="toast-body">{{ message }}</div>
+            <button type="button" class="toast-close" aria-label="Dismiss" onclick="dismissToast(this.parentElement)">
+                <i data-lucide="x" width="15" height="15" stroke-width="1.75"></i>
+            </button>
+            <div class="toast-progress"></div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Top Navigation -->
+    <header class="topbar">
+        <a href="/myapp/user_home/" class="brand-mark">
+            <div class="brand-emblem">
+                <i data-lucide="scan-eye" width="20" height="20" stroke-width="1.6"></i>
+            </div>
+            <span class="brand-name">Wildscan<span>Ai</span></span>
+        </a>
+
+        <a href="/myapp/user_home/" class="home-link">
+            <i data-lucide="arrow-left" width="15" height="15" stroke-width="1.8"></i>
+            Home Page
+        </a>
+    </header>
+
+    <!-- Main Center Stage -->
+    <main class="stage">
+        {% if data %}
+            {% for i in data %}
+            <section class="dossier-sheet">
+
+                <!-- Left: 3D Tilt Portrait Panel (#101B19) -->
+                <aside class="portrait-panel" id="portraitPanel">
+                    <span class="panel-badge">
+                        <span class="pulse-dot"></span>
+                        Explorer Dossier
+                    </span>
+
+                    <div class="halo-frame">
+                        <div class="halo-inner">
+                            {% if i.photo %}
+                                <img src="{{ i.photo.url }}" alt="{{ i.name }}">
+                            {% else %}
+                                <div class="portrait-placeholder">
+                                    <i data-lucide="user" width="52" height="52" stroke-width="1.4"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="identity-block">
+                        <h2 class="identity-name">{{ i.name }}</h2>
+                        <div class="identity-email">{{ i.email }}</div>
+                    </div>
+
+                    <div class="panel-foot">
+                        <span>WildscanAi</span>
+                        <span>Active Member</span>
+                    </div>
+                </aside>
+
+                <!-- Right: Editorial Spec Sheet (#E9E8DC) -->
+                <div class="spec-panel">
+                    <div>
+                        <header class="spec-header">
+                            <div>
+                                <span class="eyebrow">Account Record</span>
+                                <h1>My <em>Profile</em></h1>
+                            </div>
+                            <i data-lucide="compass" width="24" height="24" stroke-width="1.5"></i>
+                        </header>
+
+                        <div class="spec-list">
+                            <div class="spec-row">
+                                <span class="spec-left">
+                                    <span class="spec-ico"><i data-lucide="user" width="16" height="16" stroke-width="1.7"></i></span>
+                                    <span class="spec-key">Name</span>
+                                </span>
+                                <span class="spec-val-wrap">
+                                    <span class="spec-val">{{ i.name }}</span>
+                                </span>
+                            </div>
+
+                            <div class="spec-row">
+                                <span class="spec-left">
+                                    <span class="spec-ico"><i data-lucide="mail" width="16" height="16" stroke-width="1.7"></i></span>
+                                    <span class="spec-key">Email</span>
+                                </span>
+                                <span class="spec-val-wrap">
+                                    <span class="spec-val">{{ i.email }}</span>
+                                    <button type="button" class="copy-mini" data-copy="{{ i.email }}" title="Copy email" aria-label="Copy email">
+                                        <i data-lucide="copy" width="14" height="14"></i>
+                                    </button>
+                                </span>
+                            </div>
+
+                            <div class="spec-row">
+                                <span class="spec-left">
+                                    <span class="spec-ico"><i data-lucide="phone" width="16" height="16" stroke-width="1.7"></i></span>
+                                    <span class="spec-key">Phone</span>
+                                </span>
+                                <span class="spec-val-wrap">
+                                    <span class="spec-val">{{ i.phone }}</span>
+                                    <button type="button" class="copy-mini" data-copy="{{ i.phone }}" title="Copy phone" aria-label="Copy phone">
+                                        <i data-lucide="copy" width="14" height="14"></i>
+                                    </button>
+                                </span>
+                            </div>
+
+                            <div class="spec-row">
+                                <span class="spec-left">
+                                    <span class="spec-ico"><i data-lucide="map-pin" width="16" height="16" stroke-width="1.7"></i></span>
+                                    <span class="spec-key">Place</span>
+                                </span>
+                                <span class="spec-val-wrap">
+                                    <span class="spec-val">{{ i.place }}</span>
+                                </span>
+                            </div>
+
+                            <div class="spec-row">
+                                <span class="spec-left">
+                                    <span class="spec-ico"><i data-lucide="calendar" width="16" height="16" stroke-width="1.7"></i></span>
+                                    <span class="spec-key">Date of Birth</span>
+                                </span>
+                                <span class="spec-val-wrap">
+                                    <span class="spec-val">{{ i.dob }}</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="action-row">
+                        <a href="/myapp/edituserprofile/" class="mag-btn primary">
+                            <i data-lucide="user-pen" width="16" height="16" stroke-width="1.8"></i>
+                            Edit Profile
+                        </a>
+                        <a href="/myapp/userchange_password/" class="mag-btn secondary">
+                            <i data-lucide="key-round" width="16" height="16" stroke-width="1.8"></i>
+                            Change Password
+                        </a>
+                    </div>
+                </div>
+
+            </section>
+            {% endfor %}
+        {% else %}
+            <section class="empty-card">
+                <h2>Profile Not Found</h2>
+                <p>We couldn't load your profile details right now.</p>
+            </section>
+        {% endif %}
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        // 1. Lightweight Interactive Canvas Spore Field (Strictly #101B19 & #B7C99B)
+        const canvas = document.getElementById('sporeCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        const mouse = { x: -999, y: -999 };
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const count = Math.min(38, Math.floor((canvas.width * canvas.height) / 36000));
+            particles = Array.from({ length: count }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                vx: (Math.random() - 0.5) * 0.45,
+                vy: (Math.random() - 0.5) * 0.45,
+                r: Math.random() * 2.4 + 1.2,
+                isSage: Math.random() > 0.45
+            }));
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+        resizeCanvas();
+
+        function animateCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (const p of particles) {
+                const dx = p.x - mouse.x;
+                const dy = p.y - mouse.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist < 110 && dist > 0) {
+                    const force = (110 - dist) / 110;
+                    p.x += (dx / dist) * force * 2.2;
+                    p.y += (dy / dist) * force * 2.2;
+                }
+
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.x < 0) p.x = canvas.width;
+                if (p.x > canvas.width) p.x = 0;
+                if (p.y < 0) p.y = canvas.height;
+                if (p.y > canvas.height) p.y = 0;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = p.isSage ? 'rgba(183, 201, 155, 0.65)' : 'rgba(16, 27, 25, 0.14)';
+                ctx.fill();
+            }
+            requestAnimationFrame(animateCanvas);
+        }
+        animateCanvas();
+
+        // 2. 3D Tilt on Portrait Panel
+        const portraitPanel = document.getElementById('portraitPanel');
+        if (portraitPanel) {
+            portraitPanel.addEventListener('mousemove', (e) => {
+                const rect = portraitPanel.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const rx = ((y / rect.height) - 0.5) * -8;
+                const ry = ((x / rect.width) - 0.5) * 8;
+                portraitPanel.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+                portraitPanel.style.setProperty('--gx', `${(x / rect.width) * 100}%`);
+                portraitPanel.style.setProperty('--gy', `${(y / rect.height) * 100}%`);
+            });
+            portraitPanel.addEventListener('mouseleave', () => {
+                portraitPanel.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg)';
+            });
+        }
+
+        // 3. Magnetic Cursor Pull on Action Buttons
+        document.querySelectorAll('.mag-btn').forEach((btn) => {
+            btn.addEventListener('mousemove', (e) => {
+                const rect = btn.getBoundingClientRect();
+                const dx = (e.clientX - rect.left - rect.width / 2) * 0.14;
+                const dy = (e.clientY - rect.top - rect.height / 2) * 0.18;
+                btn.style.transform = `translate(${dx}px, ${dy}px)`;
+            });
+            btn.addEventListener('mouseleave', () => {
+                btn.style.transform = 'translate(0, 0)';
+            });
+        });
+
+        // 4. One-Click Copy for Email & Phone
+        document.querySelectorAll('.copy-mini').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+                const text = btn.dataset.copy || '';
+                if (!text) return;
+                try {
+                    await navigator.clipboard.writeText(text);
+                } catch {
+                    const t = document.createElement('textarea');
+                    t.value = text;
+                    document.body.appendChild(t);
+                    t.select();
+                    document.execCommand('copy');
+                    t.remove();
+                }
+
+                btn.classList.add('copied');
+                btn.innerHTML = `<i data-lucide="check" width="14" height="14" stroke-width="2.2"></i>`;
+                lucide.createIcons();
+
+                clearTimeout(btn._t);
+                btn._t = setTimeout(() => {
+                    btn.classList.remove('copied');
+                    btn.innerHTML = `<i data-lucide="copy" width="14" height="14"></i>`;
+                    lucide.createIcons();
+                }, 1600);
+            });
+        });
+
+        // 5. Toast Auto-Dismiss
+        function dismissToast(el) {
+            if (!el || el.classList.contains('removing')) return;
+            el.classList.add('removing');
+            setTimeout(() => el.remove(), 350);
+        }
+        document.querySelectorAll('.toast').forEach((toast) => {
+            setTimeout(() => dismissToast(toast), 5500);
+        });
+    </script>
+</body>
+</html>
